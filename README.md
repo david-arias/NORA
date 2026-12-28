@@ -44,7 +44,7 @@ La estructura completa y sus responsables están en [arquitectura](docs/architec
 
 ```text
 NORA/
-├── src/app/            # sitio público, /login, /admin y /api/keep-alive
+├── src/app/            # sitio público, /login y /admin
 ├── src/components/     # galería, sitio y panel
 ├── src/lib/            # sesión, contenido, imágenes y Supabase
 ├── supabase/           # esquema con RLS, reversión y pruebas

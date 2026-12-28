@@ -17,7 +17,6 @@ La aplicación está construida y probada en local. Falta crear los proyectos de
 | `/admin/proyectos/nuevo` | Administrador | Dinámica | Crear un borrador |
 | `/admin/proyectos/[id]` | Administrador | Dinámica | Ficha, datos extra, imágenes y publicación |
 | `/admin/proyectos/[id]/vista-previa` | Administrador | Dinámica | Último guardado con el aspecto del sitio |
-| `/api/keep-alive` | `CRON_SECRET` | Dinámica | Comprobación de actividad |
 
 Otras secciones públicas, como contacto o «sobre mí», están `[PENDIENTE]`.
 
@@ -25,9 +24,7 @@ Otras secciones públicas, como contacto o «sobre mí», están `[PENDIENTE]`.
 
 ```text
 NORA/
-├── .github/workflows/
-│   ├── ci.yml                    # tipos, lint, pruebas y build
-│   └── keep-alive.yml            # segunda vía anti-pausa
+├── .github/workflows/ci.yml      # tipos, lint, pruebas y build
 ├── docs/
 ├── fallback/content.json         # copia de lo publicado
 ├── public/fallback/              # imágenes de esa copia
@@ -43,14 +40,13 @@ NORA/
 │   │   │   ├── page.tsx
 │   │   │   ├── actions.ts
 │   │   │   └── mfa/page.tsx
-│   │   ├── admin/
-│   │   │   ├── layout.tsx
-│   │   │   ├── page.tsx
-│   │   │   ├── actions.ts
-│   │   │   └── proyectos/
-│   │   │       ├── nuevo/page.tsx
-│   │   │       └── [id]/page.tsx
-│   │   └── api/keep-alive/route.ts
+│   │   └── admin/
+│   │       ├── layout.tsx
+│   │       ├── page.tsx
+│   │       ├── actions.ts
+│   │       └── proyectos/
+│   │           ├── nuevo/page.tsx
+│   │           └── [id]/page.tsx
 │   ├── components/
 │   │   ├── gallery/              # disposiciones según la cantidad
 │   │   ├── site/                 # tarjetas y ficha de proyecto
@@ -67,8 +63,7 @@ NORA/
 │   └── tests/database/
 ├── tests/                        # pruebas del código
 ├── .env.example
-├── next.config.ts                # CSP, cabeceras y dominios de imagen
-└── vercel.json                   # cron
+└── next.config.ts                # CSP, cabeceras y dominios de imagen
 ```
 
 | Responsable | Carpetas |
@@ -77,7 +72,7 @@ NORA/
 | DEMÉTER | `src/components` y estilos |
 | POSEIDÓN | `supabase/migrations` y `supabase/rollback` |
 | HADES | `supabase/tests` y las pruebas de la aplicación |
-| ÉTER | `vercel.json` y las cabeceras de `next.config.ts` |
+| ÉTER | Las cabeceras de `next.config.ts` |
 
 ## Acceso al panel
 
@@ -131,8 +126,9 @@ Al guardar un proyecto publicado, el servidor llama a `revalidatePath` para `/`,
 | Entorno | Datos | Uso |
 | --- | --- | --- |
 | Local | Supabase local con datos ficticios | Desarrollo y pruebas |
-| Vista previa de Vercel | Copia de contingencia | Revisar el sitio público, sin acceso a los datos reales |
-| Producción | Proyecto de Supabase | Sitio y panel reales |
+| Producción | Proyecto de Supabase | Sitio y panel reales. Cada cambio en `main` se publica aquí |
+
+No hay entorno intermedio, por decisión de Devius (2026-12-27). Los borradores del panel permiten preparar un proyecto sin mostrarlo.
 
 ## Orden de construcción propuesto
 
@@ -141,5 +137,5 @@ Al guardar un proyecto publicado, el servidor llama a `revalidatePath` para `/`,
 3. Login, segundo factor y `/admin` protegido.
 4. Ficha de proyecto, datos extra e imágenes.
 5. Sitio público y galerías.
-6. Cron, copia de contingencia y simulacro de pausa.
+6. Copia de contingencia y simulacro de pausa.
 7. Revisión de MINERVA y veredicto de HADES antes de publicar.

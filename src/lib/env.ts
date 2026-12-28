@@ -10,7 +10,6 @@ export function supabaseEnv(): { url: string; key: string } | null {
 export function isSnapshotOnly(): boolean {
   return (
     process.env.CONTENT_SOURCE === 'snapshot' ||
-    process.env.VERCEL_ENV === 'preview' ||
     supabaseEnv() === null
   )
 }

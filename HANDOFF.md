@@ -14,7 +14,7 @@ NORA es un portafolio personal con presupuesto $0. Diez agentes, definidos media
 | Fase 1 | Cerrada | Cierre indicado por Devius |
 | Fase 2: catálogo de agentes | Redactada, sin pruebas reales | Hay 10 fichas con System Prompt; ningún prompt se ha probado con una tarea real |
 | Fase 3: stack gratuito y arquitectura | Cerrada | [ADR-002](docs/ADR-002-stack.md), [modelo de datos](docs/data-model.md) y [arquitectura](docs/architecture.md) |
-| Fase 4: construcción | Construida, sin publicar | Sitio, panel, subida de imágenes, cron y contingencia, probados en local |
+| Fase 4: construcción | Construida, sin publicar | Sitio, panel, subida de imágenes y contingencia, probados en local. Está en `main` |
 | Fase 5: publicación | Pendiente | Faltan los proyectos de Supabase y Vercel |
 
 Los diez System Prompts están en [docs/prompts/](docs/prompts/). El [Catálogo de agentes NORA](https://claude.ai/artifact/EGSEFrLpqyd5imH4eBJ5E8), un documento externo y privado, incluye además las fichas completas y el diagrama de flujo.
@@ -32,6 +32,8 @@ Los diez System Prompts están en [docs/prompts/](docs/prompts/). El [Catálogo 
 | Panel de control con login y subida de imágenes comprimidas | Tomada el 2026-12-27 | Devius |
 | MINERVA y POSEIDÓN activos en el MVP | Tomada el 2026-12-27 | Devius |
 | Detalles de [ADR-002](docs/ADR-002-stack.md): Next.js, segundo factor obligatorio, bucket público y contingencia | Tomada: aceptado el 2026-12-27 | Devius |
+| Eliminar el cron anti-pausa y replantearlo más adelante | Tomada el 2026-12-27 | Devius |
+| Un solo entorno publicado: `main` va directo a producción | Tomada el 2026-12-27 | Devius |
 | Dominio | `[PENDIENTE]` | Devius, con la propuesta de ÉTER |
 | Forma de contacto | `[PENDIENTE]` | Devius |
 | Dónde se ejecutan los agentes | `[PENDIENTE]` | Devius |
@@ -42,16 +44,15 @@ Los diez System Prompts están en [docs/prompts/](docs/prompts/). El [Catálogo 
 - **A tener en cuenta:** el repositorio es público. Cualquiera podrá leer estos documentos.
 - **Falta para los textos definitivos:** el público y la presentación de Devius.
 - **Riesgo:** Vercel Hobby solo admite uso personal o no comercial. El objetivo actual encaja; ofrecer servicios en el sitio obligaría a revisarlo.
-- **Riesgo:** el cron reduce las pausas de Supabase, pero no las evita con certeza. El plan alternativo está en ADR-002.
+- **Riesgo:** sin cron, es probable que Supabase se pause tras una semana de poca actividad. Se reanuda a mano; el plan está en ADR-002.
 - **Bloquea la curaduría:** falta la lista de proyectos candidatos y la evidencia de cada uno.
 - **Riesgo:** los prompts no se han probado. La primera tarea real puede obligar a ajustarlos.
 - **Riesgo:** los prompts están en `docs/prompts/` y en el catálogo externo, y pueden divergir. Si no coinciden, manda la versión de `docs/prompts/`.
 
 ## Siguiente acción exacta
 
-1. Devius revisa la rama `fase-4-aplicacion` y la incorpora a `main`.
-2. Seguir la [puesta en marcha](docs/deployment.md) desde el paso 1.
-3. Devius envía su presentación, su forma de contacto y los primeros proyectos.
+1. Seguir la [puesta en marcha](docs/deployment.md) desde el paso 1.
+2. Devius envía su presentación, su forma de contacto y los primeros proyectos.
 
 ## Cómo mantener este archivo
 

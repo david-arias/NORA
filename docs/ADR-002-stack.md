@@ -5,6 +5,7 @@
 - **Decide:** Devius
 - **Redacta:** APOLO, con las propuestas de HEFESTO, ÉTER, MINERVA y POSEIDÓN
 - **Fecha de aceptación:** 2026-12-27
+- **Modificado:** 2026-12-27. Devius retira el cron anti-pausa y el entorno intermedio
 
 Documentos relacionados: [modelo de datos](data-model.md) y [arquitectura](architecture.md).
 
@@ -21,7 +22,6 @@ Devius quiere administrar los proyectos desde un panel con login, sin editar có
 | Acceso al panel | Supabase Auth: correo, contraseña y segundo factor (TOTP) |
 | Imágenes | Supabase Storage, bucket público `project-images` |
 | Páginas públicas | Generadas y guardadas en caché; se renuevan cuando Devius guarda en el panel |
-| Actividad de la base de datos | Vercel Cron Jobs y, como segunda vía, GitHub Actions |
 | Contingencia | Copia de lo publicado dentro del repositorio |
 
 Next.js es la propuesta de HEFESTO: reúne en un solo proyecto las páginas públicas en caché, el panel y las operaciones de servidor.
@@ -44,7 +44,7 @@ Consultados el 2026-12-27 en la documentación oficial. Hay que volver a comprob
 | Supabase | 500 MB de base de datos | Holgado para texto |
 | Supabase | 1 GB de archivos | Unas 500 imágenes si todas pesaran el máximo de 2 MB |
 | Supabase | 5 GB de tráfico al mes, más 5 GB servidos desde caché | Conviene que las imágenes pesen poco |
-| Supabase | Pausa tras una semana de poca actividad | Ver [Estrategia anti-pausa](#estrategia-anti-pausa) |
+| Supabase | Pausa tras una semana de poca actividad | Ver [Pausas de Supabase](#pausas-de-supabase) |
 | Supabase | Sin copias de seguridad automáticas | Hay que exportar los datos |
 | Supabase | 2 proyectos activos | Basta con uno de producción; el desarrollo se hace en local |
 | Vercel Hobby | 100 GB de transferencia, 1 millón de invocaciones y 5.000 transformaciones de imagen al mes | Limitar los tamaños de imagen que se generan |
@@ -55,7 +55,7 @@ Consultados el 2026-12-27 en la documentación oficial. Hay que volver a comprob
 
 ### Qué está expuesto
 
-El sitio público, `/login`, `/admin`, la API de datos de Supabase, el bucket de imágenes y `/api/keep-alive`. No hay registro de usuarios ni formularios para visitantes. El contacto sigue `[PENDIENTE]`.
+El sitio público, `/login`, `/admin`, la API de datos de Supabase y el bucket de imágenes. No hay registro de usuarios ni formularios para visitantes. El contacto sigue `[PENDIENTE]`.
 
 ### Claves
 
@@ -63,10 +63,9 @@ El sitio público, `/login`, `/admin`, la API de datos de Supabase, el bucket de
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Navegador y servidor | Pública |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Navegador y servidor | Pública: solo alcanza lo que permite RLS |
-| `CRON_SECRET` | Vercel y secretos de GitHub Actions | Solo activa la comprobación de actividad |
 | `SUPABASE_DB_URL` | Solo el equipo de Devius, para respaldos | **Elevado:** acceso completo a la base de datos |
 
-**El MVP no usa la clave secreta de Supabase** (`sb_secret_…`), que se salta RLS. El panel actúa con la sesión de Devius y el cron lee con la clave pública. Así, una filtración en Vercel no entrega el control de los datos. Si una función futura la necesitara, nunca llevaría el prefijo `NEXT_PUBLIC_` y requeriría un nuevo ADR.
+**El MVP no usa la clave secreta de Supabase** (`sb_secret_…`), que se salta RLS. El panel actúa con la sesión de Devius y el sitio lee con la clave pública. Así, una filtración en Vercel no entrega el control de los datos. Si una función futura la necesitara, nunca llevaría el prefijo `NEXT_PUBLIC_` y requeriría un nuevo ADR.
 
 Se usan las claves nuevas porque Supabase retirará `anon` y `service_role` a principios de 2027.
 
@@ -82,90 +81,19 @@ Se usan las claves nuevas porque Supabase retirará `anon` y `service_role` a pr
 | Media | Un enlace malicioso en los datos extra | La base de datos solo acepta enlaces `https://`. Los textos se muestran como texto, nunca como HTML | POSEIDÓN, DEMÉTER |
 | Media | Una imagen de un borrador se ve si alguien obtiene su URL | Las rutas son aleatorias y no se pueden listar, pero el bucket es público. **No subas imágenes sin permiso de publicación, tampoco en borradores** | Devius |
 | Media | Datos internos visibles en la API | El visitante no recibe permiso sobre `permission_confirmed` ni ve los datos extra marcados como privados | POSEIDÓN |
-| Baja | Llamadas ajenas a `/api/keep-alive` | Exige `CRON_SECRET`, rechaza la petición si falta la variable y solo devuelve `ok` | HEFESTO |
 | Baja | Scripts externos | CSP limitada al propio sitio y al dominio de Supabase para imágenes y subidas; `/admin` no se puede incrustar ni indexar | ÉTER |
 
 **Bloquean la publicación:** los cuatro hallazgos de severidad alta.
 
 **Orden de alta de Devius:** crear su usuario en el panel de Supabase, desactivar el registro, añadir su identificador a `private.admins` y activar el segundo factor de inmediato. Si pierde el teléfono, puede quitar el factor desde el panel de Supabase.
 
-## Estrategia anti-pausa
+## Pausas de Supabase
 
-### Evaluación
+Supabase pausa los proyectos gratuitos tras una semana de poca actividad y avisa por correo aproximadamente una semana antes. Las visitas al sitio apenas cuentan, porque las páginas se sirven desde la caché. Sin una tarea automática, **es probable que el proyecto se pause** en semanas en las que Devius no use el panel.
 
-Supabase no publica un umbral exacto. Indica que «unas pocas» peticiones diarias a la base de datos suelen bastar y avisa por correo aproximadamente una semana antes de pausar. Por tanto, **el cron reduce la probabilidad de pausa, pero no la elimina**.
+El diseño inicial incluía un cron en Vercel y otro en GitHub Actions. Devius lo retiró el 2026-12-27 para replantearlo más adelante. El código está en el historial de Git, en el commit `5927063`.
 
-| Opción | Límite gratuito | Decisión |
-| --- | --- | --- |
-| Vercel Cron Jobs | Cada tarea corre una vez al día, con hasta 100 tareas por proyecto. No reintenta | `[MVP]` Vía principal, con tres tareas diarias |
-| GitHub Actions | Puede retrasarse. En repositorios públicos se desactiva tras 60 días sin actividad | `[MVP]` Segunda vía. Una ejecución fallida se puede notificar por correo |
-| Vercel Schedules | Cada 15 minutos como máximo, en beta | `[REFERENCIA]` Vercel califica los Cron Jobs de función heredada y los migrará a Schedules. Cambiar cuando salga de beta |
-
-### Diseño
-
-La ruta hace tres lecturas mínimas y responde 503 si alguna falla. No escribe nada, así que repetirla no tiene efectos.
-
-```ts
-// src/app/api/keep-alive/route.ts
-import { createClient } from '@supabase/supabase-js'
-
-export const dynamic = 'force-dynamic'
-
-export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET
-  if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) {
-    return new Response('Unauthorized', { status: 401 })
-  }
-
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    { auth: { persistSession: false } },
-  )
-  const results = await Promise.all(
-    ['projects', 'project_metadata', 'project_images'].map((table) =>
-      supabase.from(table).select('id').limit(1).abortSignal(AbortSignal.timeout(10_000)),
-    ),
-  )
-  const ok = results.every(({ error }) => !error)
-  return Response.json({ ok }, { status: ok ? 200 : 503 })
-}
-```
-
-```json
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "crons": [
-    { "path": "/api/keep-alive", "schedule": "0 5 * * *" },
-    { "path": "/api/keep-alive", "schedule": "0 13 * * *" },
-    { "path": "/api/keep-alive", "schedule": "0 21 * * *" }
-  ]
-}
-```
-
-Los horarios están en UTC: medianoche, 8:00 y 16:00 en Bogotá, dentro de la hora indicada.
-
-```yaml
-# .github/workflows/keep-alive.yml
-name: keep-alive
-on:
-  schedule:
-    - cron: '17 9,17 * * *'
-  workflow_dispatch:
-permissions: {}
-jobs:
-  ping:
-    if: vars.SITE_URL != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - run: curl --fail --silent --show-error --max-time 30 --retry 2 -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/keep-alive"
-        env:
-          CRON_SECRET: ${{ secrets.CRON_SECRET }}
-          SITE_URL: ${{ vars.SITE_URL }}
-```
-
-La ruta se probó con un Supabase local: 401 sin secreto, 200 con el servicio disponible y 503 con él detenido. Las páginas ya generadas siguieron en línea. El cron y el flujo de GitHub no se han ejecutado, porque aún no hay aplicación desplegada.
+Mientras tanto, cuando llegue el aviso basta con entrar al panel de Supabase. Si ya se pausó, se aplica el plan siguiente.
 
 ## Plan de contingencia
 
@@ -196,7 +124,7 @@ supabase db dump --db-url "$SUPABASE_DB_URL" --data-only -f backups/datos.sql
 
 | Situación | Acción |
 | --- | --- |
-| Llega el aviso de pausa | Entrar al panel de Supabase o usar el sitio, y revisar por qué no corrió el cron |
+| Llega el aviso de pausa | Entrar al panel de Supabase para generar actividad |
 | El proyecto está pausado | Pulsar **Resume project** en Supabase. El plazo actual es de un año y, en el plan gratuito, la base de datos no puede superar 1 GB |
 | Las imágenes fallan mientras tanto | Cambiar `CONTENT_SOURCE` a `snapshot` en Vercel y volver a desplegar. El sitio usa solo la copia del repositorio |
 | Se supera una cuota de Supabase | Las peticiones pueden devolver 402. Activar `snapshot`, borrar imágenes sobrantes y esperar al siguiente ciclo. El tamaño se mide como promedio, así que borrar no lo arregla al instante |
@@ -220,6 +148,6 @@ supabase db dump --db-url "$SUPABASE_DB_URL" --data-only -f backups/datos.sql
 
 Supabase: [precios](https://supabase.com/pricing), [pausas](https://supabase.com/docs/guides/platform/free-project-pausing), [claves de API](https://supabase.com/docs/guides/getting-started/api-keys), [seguridad de la API](https://supabase.com/docs/guides/api/securing-your-api), [acceso a Storage](https://supabase.com/docs/guides/storage/security/access-control), [TOTP](https://supabase.com/docs/guides/auth/auth-mfa/totp), [copias](https://supabase.com/docs/guides/platform/backups) y [uso justo](https://supabase.com/docs/guides/platform/billing-faq).
 
-Vercel: [plan Hobby](https://vercel.com/docs/plans/hobby), [términos](https://vercel.com/legal/terms), [Cron Jobs](https://vercel.com/docs/cron-jobs/usage-and-pricing), [Schedules](https://vercel.com/docs/schedules/limits) y [autoría de commits](https://vercel.com/docs/deployments/troubleshoot-project-collaboration).
+Vercel: [plan Hobby](https://vercel.com/docs/plans/hobby), [términos](https://vercel.com/legal/terms) y [autoría de commits](https://vercel.com/docs/deployments/troubleshoot-project-collaboration).
 
-Otras: [Next.js ISR](https://nextjs.org/docs/app/guides/incremental-static-regeneration), [eventos de GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows), [Cloudflare Workers](https://developers.cloudflare.com/workers/platform/pricing/), [Neon y D1](https://neon.com/guides/neon-free-plan-vs-cloudflare-d1-workers-free) (comparativa escrita por Neon) y [Firebase Storage](https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024).
+Otras: [Next.js ISR](https://nextjs.org/docs/app/guides/incremental-static-regeneration), [Cloudflare Workers](https://developers.cloudflare.com/workers/platform/pricing/), [Neon y D1](https://neon.com/guides/neon-free-plan-vs-cloudflare-d1-workers-free) (comparativa escrita por Neon) y [Firebase Storage](https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024).
