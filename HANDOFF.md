@@ -1,7 +1,7 @@
 # HANDOFF: estado de NORA
 
 **Fecha del estado:** 2026-12-27
-**Siguiente acción:** crear el usuario de Devius y activar el segundo factor ([ver los pasos](#siguiente-acción-exacta)).
+**Siguiente acción:** cerrar el registro de usuarios en Supabase y cargar los proyectos reales ([ver los pasos](#siguiente-acción-exacta)).
 
 ## Contexto mínimo
 
@@ -15,7 +15,7 @@ NORA es un portafolio personal con presupuesto $0. Diez agentes, definidos media
 | Fase 2: catálogo de agentes | Redactada, sin pruebas reales | Hay 10 fichas con System Prompt; ningún prompt se ha probado con una tarea real |
 | Fase 3: stack gratuito y arquitectura | Cerrada | [ADR-002](docs/ADR-002-stack.md), [modelo de datos](docs/data-model.md) y [arquitectura](docs/architecture.md) |
 | Fase 4: construcción | Construida | Sitio, panel, subida de imágenes y contingencia, probados en local. Está en `main` |
-| Fase 5: publicación | En curso | Vercel publica `main` de forma automática y Supabase está conectado. Falta el usuario de Devius |
+| Fase 5: publicación | En curso | Sitio y panel funcionan en producción. Devius entró con segundo factor y publicó un proyecto de prueba con imagen. Falta cerrar el registro y cargar contenido real |
 
 Los diez System Prompts están en [docs/prompts/](docs/prompts/). El [Catálogo de agentes NORA](https://claude.ai/artifact/EGSEFrLpqyd5imH4eBJ5E8), un documento externo y privado, incluye además las fichas completas y el diagrama de flujo.
 
@@ -41,6 +41,7 @@ Los diez System Prompts están en [docs/prompts/](docs/prompts/). El [Catálogo 
 
 ## Bloqueos y riesgos
 
+- **Pendiente de seguridad:** el registro de Supabase Auth está abierto. Una cuenta ajena no entra al panel porque no está en `private.admins`, pero debe cerrarse.
 - **A tener en cuenta:** el repositorio es público. Cualquiera podrá leer estos documentos.
 - **Falta para los textos definitivos:** el público y la presentación de Devius.
 - **Riesgo:** Vercel Hobby solo admite uso personal o no comercial. El objetivo actual encaja; ofrecer servicios en el sitio obligaría a revisarlo.
@@ -51,8 +52,9 @@ Los diez System Prompts están en [docs/prompts/](docs/prompts/). El [Catálogo 
 
 ## Siguiente acción exacta
 
-1. Seguir la [puesta en marcha](docs/deployment.md) desde el paso 1.
-2. Devius envía su presentación, su forma de contacto y los primeros proyectos.
+1. Devius desactiva **Allow new users to sign up** en Supabase ([puesta en marcha](docs/deployment.md)). Seguía abierto en la última comprobación.
+2. Devius envía su presentación, su forma de contacto y los primeros proyectos, y retira el proyecto de prueba.
+3. Con proyectos reales publicados, generar la copia de contingencia con `npm run snapshot` y subirla.
 
 ## Cómo mantener este archivo
 

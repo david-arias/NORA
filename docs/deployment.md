@@ -6,11 +6,11 @@
 
 Hecho el 2026-12-27: el proyecto `NORA` está en la organización personal de Devius (`devius dev`, plan Free, región us-east-1), con el esquema de `supabase/migrations/` aplicado.
 
-Falta, en el panel de Supabase:
+La cuenta de Devius está creada, autorizada en `private.admins` y con el segundo factor activo.
 
-1. En la configuración de Auth, **desactiva el registro de usuarios nuevos** y exige contraseñas de 12 caracteres o más.
-2. En **Authentication > Users**, crea tu usuario con correo confirmado.
-3. Autoriza tu cuenta. Puede hacerlo Claude por el conector o tú en el editor SQL:
+**Falta:** en la configuración de Auth de Supabase, desactivar el registro de usuarios nuevos (**Allow new users to sign up**) y exigir contraseñas de 12 caracteres o más.
+
+Para autorizar otra cuenta, créala en **Authentication > Users** y ejecuta en el editor SQL:
 
 ```sql
 insert into private.admins (user_id)
@@ -32,9 +32,9 @@ Entra en `/login` y activa el segundo factor **de inmediato**: hasta entonces, q
 ## 4. Comprobación final
 
 - [ ] No es posible crear una cuenta nueva.
-- [ ] `/admin` sin sesión lleva a `/login`.
+- [x] `/admin` sin sesión lleva a `/login`.
 - [ ] Un borrador no aparece en el sitio.
-- [ ] Un proyecto publicado se ve con sus imágenes.
+- [x] Un proyecto publicado se ve con sus imágenes.
 - [ ] `npm run snapshot` genera la copia, y está subida al repositorio.
 
 ## Volver atrás
