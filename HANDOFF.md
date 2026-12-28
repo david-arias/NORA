@@ -1,7 +1,7 @@
 # HANDOFF: estado de NORA
 
 **Fecha del estado:** 2026-12-27
-**Siguiente acción:** construir la aplicación ([ver los pasos](#siguiente-acción-exacta)).
+**Siguiente acción:** crear los proyectos de Supabase y Vercel ([ver los pasos](#siguiente-acción-exacta)).
 
 ## Contexto mínimo
 
@@ -13,8 +13,9 @@ NORA es un portafolio personal con presupuesto $0. Diez agentes, definidos media
 | --- | --- | --- |
 | Fase 1 | Cerrada | Cierre indicado por Devius |
 | Fase 2: catálogo de agentes | Redactada, sin pruebas reales | Hay 10 fichas con System Prompt; ningún prompt se ha probado con una tarea real |
-| Fase 3: stack gratuito y arquitectura | Cerrada | [ADR-002](docs/ADR-002-stack.md), [modelo de datos](docs/data-model.md) y [arquitectura](docs/architecture.md). Esquema probado en un entorno simulado; nada desplegado |
-| Fase 4: construcción | En curso | Autorizada por Devius el 2026-12-27 |
+| Fase 3: stack gratuito y arquitectura | Cerrada | [ADR-002](docs/ADR-002-stack.md), [modelo de datos](docs/data-model.md) y [arquitectura](docs/architecture.md) |
+| Fase 4: construcción | Construida, sin publicar | Sitio, panel, subida de imágenes, cron y contingencia, probados en local |
+| Fase 5: publicación | Pendiente | Faltan los proyectos de Supabase y Vercel |
 
 Los diez System Prompts están en [docs/prompts/](docs/prompts/). El [Catálogo de agentes NORA](https://claude.ai/artifact/EGSEFrLpqyd5imH4eBJ5E8), un documento externo y privado, incluye además las fichas completas y el diagrama de flujo.
 
@@ -48,7 +49,9 @@ Los diez System Prompts están en [docs/prompts/](docs/prompts/). El [Catálogo 
 
 ## Siguiente acción exacta
 
-Seguir el [orden de construcción](docs/architecture.md#orden-de-construcción-propuesto) desde el paso 1.
+1. Devius revisa la rama `fase-4-aplicacion` y la incorpora a `main`.
+2. Seguir la [puesta en marcha](docs/deployment.md) desde el paso 1.
+3. Devius envía su presentación, su forma de contacto y los primeros proyectos.
 
 ## Cómo mantener este archivo
 

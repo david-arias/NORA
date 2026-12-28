@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(29);
+select plan(37);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'admin@example.test'),
@@ -46,12 +46,17 @@ select throws_ok($$insert into projects (slug, title) values ('x', 'x')$$, '4250
 select throws_ok('select * from private.admins', '42501', null, 'anon no lee admins');
 select is((select count(*)::int from storage.objects), 0, 'anon no lista archivos');
 
+select throws_ok('select public.is_admin()', '42501', null, 'anon no llama a is_admin');
+
 -- Cuenta con sesión que no es administradora
 set local role authenticated;
 set local request.jwt.claims = '{"role":"authenticated","aal":"aal2","sub":"00000000-0000-0000-0000-00000000000b"}';
 select is((select count(*)::int from projects), 0, 'otra cuenta no ve el panel');
 select throws_ok($$insert into projects (slug, title) values ('x', 'x')$$, '42501', null, 'otra cuenta no escribe');
 select throws_ok($$insert into storage.objects (bucket_id, name) values ('project-images', '10000000-0000-0000-0000-000000000001/20000000-0000-0000-0000-000000000003.webp')$$, '42501', null, 'otra cuenta no sube archivos');
+
+select is(public.is_admin(), false, 'otra cuenta no es administradora');
+select throws_ok($$select public.save_project('10000000-0000-0000-0000-000000000001', '{}', '[]', '[]')$$, 'P0002', null, 'otra cuenta no guarda con save_project');
 
 -- Administrador sin segundo factor
 set local request.jwt.claims = '{"role":"authenticated","aal":"aal1","sub":"00000000-0000-0000-0000-00000000000a"}';
@@ -67,6 +72,17 @@ select lives_ok($$insert into storage.objects (bucket_id, name) values ('project
 select throws_ok($$insert into storage.objects (bucket_id, name) values ('project-images', 'suelto.svg')$$, '42501', null, 'admin no sube fuera del formato');
 select lives_ok($$update project_images set alt_text = 'Alt' where alt_text is null$$, 'admin edita imágenes');
 select lives_ok($$update projects set status = 'published', permission_confirmed = true, summary='r', problem='p', role='x', solution='s' where slug = 'borrador'$$, 'admin publica un proyecto completo');
+
+select is(public.is_admin(), true, 'admin con MFA es administrador');
+select lives_ok($$select public.save_project('10000000-0000-0000-0000-000000000002',
+  '{"slug":"publicado","title":"Nuevo título","summary":"r","problem":"p","role":"x","solution":"s","outcome":"","technologies":["Figma"],"started_on":null,"ended_on":null,"is_featured":true,"sort_order":1,"permission_confirmed":true,"status":"published"}',
+  '[{"label":"Año","value":"2026","kind":"text","is_public":true}]',
+  (select jsonb_agg(jsonb_build_object('id', id, 'alt_text', 'Alt', 'caption', '', 'is_cover', true)) from project_images where project_id = '10000000-0000-0000-0000-000000000002'))$$,
+  'admin guarda un proyecto publicado');
+select results_eq($$select label from project_metadata where project_id = '10000000-0000-0000-0000-000000000002'$$, array['Año'], 'save_project reemplaza los datos extra');
+select throws_ok($$select public.save_project('10000000-0000-0000-0000-000000000002',
+  '{"slug":"publicado","title":"[PENDIENTE]","summary":"r","problem":"p","role":"x","solution":"s","technologies":[],"is_featured":false,"sort_order":1,"permission_confirmed":true,"status":"published"}', '[]', '[]')$$, '23514', null, 'save_project aplica las reglas de publicación');
+select results_eq($$select title, status from projects where slug = 'publicado'$$, $$values ('Nuevo título', 'published')$$, 'un guardado rechazado no deja cambios');
 
 select * from finish();
 rollback;

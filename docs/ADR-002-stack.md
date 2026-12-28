@@ -155,6 +155,7 @@ on:
 permissions: {}
 jobs:
   ping:
+    if: vars.SITE_URL != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -164,7 +165,7 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL }}
 ```
 
-La ruta se probó de forma aislada con un servidor simulado: 401 sin secreto, 200 con la base de datos disponible y 503 con ella caída. El cron y el flujo de GitHub no se han ejecutado, porque aún no hay aplicación desplegada.
+La ruta se probó con un Supabase local: 401 sin secreto, 200 con el servicio disponible y 503 con él detenido. Las páginas ya generadas siguieron en línea. El cron y el flujo de GitHub no se han ejecutado, porque aún no hay aplicación desplegada.
 
 ## Plan de contingencia
 

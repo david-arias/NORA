@@ -2,7 +2,7 @@
 
 **Responsables:** HEFESTO, DEMÉTER y ÉTER · **Alcance:** `[MVP]` · **Decisión:** [ADR-002](ADR-002-stack.md)
 
-Es un diseño: el código de la aplicación todavía no existe. Ya existen la migración, su reversión y las pruebas de `supabase/`.
+La aplicación está construida y probada en local. Falta crear los proyectos de Supabase y Vercel: ver [puesta en marcha](deployment.md).
 
 ## Rutas
 
@@ -15,7 +15,8 @@ Es un diseño: el código de la aplicación todavía no existe. Ya existen la mi
 | `/login/mfa` | Sesión iniciada | Dinámica | Alta del segundo factor y código de acceso |
 | `/admin` | Administrador | Dinámica | Lista de proyectos con su estado |
 | `/admin/proyectos/nuevo` | Administrador | Dinámica | Crear un borrador |
-| `/admin/proyectos/[id]` | Administrador | Dinámica | Ficha, datos extra, imágenes, vista previa y publicación |
+| `/admin/proyectos/[id]` | Administrador | Dinámica | Ficha, datos extra, imágenes y publicación |
+| `/admin/proyectos/[id]/vista-previa` | Administrador | Dinámica | Último guardado con el aspecto del sitio |
 | `/api/keep-alive` | `CRON_SECRET` | Dinámica | Comprobación de actividad |
 
 Otras secciones públicas, como contacto o «sobre mí», están `[PENDIENTE]`.
@@ -51,8 +52,8 @@ NORA/
 │   │   │       └── [id]/page.tsx
 │   │   └── api/keep-alive/route.ts
 │   ├── components/
-│   │   ├── ui/                   # botones, campos y avisos
 │   │   ├── gallery/              # disposiciones según la cantidad
+│   │   ├── site/                 # tarjetas y ficha de proyecto
 │   │   └── admin/                # formularios y subida
 │   ├── lib/
 │   │   ├── auth.ts               # requireAdmin()
@@ -64,6 +65,7 @@ NORA/
 │   ├── migrations/
 │   ├── rollback/
 │   └── tests/database/
+├── tests/                        # pruebas del código
 ├── .env.example
 ├── next.config.ts                # CSP, cabeceras y dominios de imagen
 └── vercel.json                   # cron
@@ -80,7 +82,7 @@ NORA/
 ## Acceso al panel
 
 1. Devius entra en `/login` con correo y contraseña.
-2. `/login/mfa` pide el código. La primera vez muestra el QR de alta.
+2. `/login/mfa` pide el código. La primera vez permite mostrar el QR de alta.
 3. `requireAdmin()` valida la sesión con `getClaims()` y llama a la base de datos para confirmar la autorización.
 4. Cada página de `/admin` y cada acción del servidor llaman a `requireAdmin()`. No basta con hacerlo en `layout.tsx`, porque las acciones se pueden invocar directamente.
 5. RLS vuelve a comprobarlo en cada consulta. Si el código falla, la base de datos sigue cerrada.

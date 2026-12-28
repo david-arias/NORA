@@ -80,8 +80,12 @@ El sitio público lee siempre como visitante, aunque haya una sesión abierta. D
 
 La base de datos rechaza la publicación si falta el permiso, falta un campo obligatorio, queda un `[PENDIENTE]` visible o una imagen no tiene texto alternativo. También impide que un proyecto publicado pierda esas condiciones al editarlo. Son las reglas de [ADR-001](ADR-001-curadoria.md) que se pueden comprobar automáticamente; que los datos sean ciertos lo confirma Devius.
 
+## Guardado desde el panel
+
+`save_project` guarda la ficha, los datos extra y el orden de las imágenes en una sola transacción. Si una regla falla, no cambia nada. Se ejecuta con los permisos de quien la llama, así que RLS sigue vigente.
+
 ## Pruebas y reversión
 
-La migración, su reversión y las [29 pruebas de permisos y reglas](../supabase/tests/database/rls.test.sql) se ejecutaron el 2026-12-27 sobre la imagen Postgres 17 de Supabase, con las tablas de Storage y las funciones de sesión simuladas. Pasaron todas. Falta repetirlas en un entorno completo de Supabase con `supabase test db`.
+La migración y las [37 pruebas de permisos y reglas](../supabase/tests/database/rls.test.sql) se ejecutaron el 2026-12-27 en un Supabase local completo, y pasaron todas. Se repiten en cada cambio desde GitHub Actions.
 
 La [reversión](../supabase/rollback/20261228000000_esquema_inicial.down.sql) borra todos los proyectos. Requiere un respaldo previo y la aprobación de Devius.

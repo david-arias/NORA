@@ -40,33 +40,59 @@ Las entradas, salidas y límites de cada uno están en el [registro de agentes](
 
 ## Estructura de carpetas
 
-Esto es lo que existe hoy. La estructura prevista para el código está en [arquitectura](docs/architecture.md).
+La estructura completa y sus responsables están en [arquitectura](docs/architecture.md).
 
 ```text
 NORA/
-├── .gitignore
-├── README.md
-├── HANDOFF.md
-├── docs/
-│   ├── agents-registry.md
-│   ├── ADR-001-curadoria.md
-│   ├── ADR-002-stack.md
-│   ├── architecture.md
-│   ├── data-model.md
-│   └── prompts/                  # 01-gaia.md a 10-hades.md
-└── supabase/
-    ├── migrations/               # esquema inicial con RLS
-    ├── rollback/                 # reversión del esquema
-    └── tests/database/           # pruebas de permisos
+├── src/app/            # sitio público, /login, /admin y /api/keep-alive
+├── src/components/     # galería, sitio y panel
+├── src/lib/            # sesión, contenido, imágenes y Supabase
+├── supabase/           # esquema con RLS, reversión y pruebas
+├── fallback/           # copia de lo publicado, para emergencias
+├── scripts/            # generador de esa copia
+├── tests/              # pruebas del código
+└── docs/               # decisiones, arquitectura, agentes y prompts
 ```
 
 | Ubicación | Contenido | Estado |
 | --- | --- | --- |
 | `docs/` | Registro de agentes, decisiones (ADR), arquitectura, modelo de datos y System Prompts | Vigente |
-| `supabase/` | Esquema, reversión y pruebas | Escrito y probado con un entorno simulado; sin aplicar a un proyecto real |
-| Código de la aplicación | Diseñado en [arquitectura](docs/architecture.md) | Por construir |
+| `supabase/` | Esquema, reversión y pruebas | Probado en un Supabase local completo; sin aplicar a un proyecto real |
+| `src/` | Sitio público y panel | Construido y probado en local; sin publicar |
 | Contenido de proyectos | Se cargará desde el panel | `[PENDIENTE]` |
 
 ## Instalación y uso
 
-`[PENDIENTE]`: todavía no hay aplicación que ejecutar. Los nombres de las variables de entorno están en [ADR-002](docs/ADR-002-stack.md#claves).
+Necesitas Node.js 22.18 o posterior y Docker.
+
+```bash
+npm ci
+npx supabase start            # muestra la URL y la clave pública locales
+cp .env.example .env.local    # copia ahí esos dos valores
+npm run dev                   # http://localhost:3000
+```
+
+Para entrar al panel en local, crea tu cuenta y autorízala. Usa la `SECRET_KEY` que muestra `supabase start`; es solo del entorno local:
+
+```bash
+curl -X POST http://127.0.0.1:54321/auth/v1/admin/users \
+  -H "apikey: $SECRET_KEY" -H "Content-Type: application/json" \
+  -d '{"email":"tu@correo.test","password":"una-clave-larga","email_confirm":true}'
+
+docker exec -it supabase_db_nora psql -U postgres -c \
+  "insert into private.admins (user_id) select id from auth.users where email = 'tu@correo.test'"
+```
+
+| Comando | Uso |
+| --- | --- |
+| `npm run lint`, `npm run typecheck`, `npm test` | Comprobaciones del código |
+| `npx supabase test db` | Pruebas de permisos y publicación |
+| `npm run snapshot` | Actualiza la copia de contingencia con lo publicado |
+
+Los pasos para publicar el sitio están en [puesta en marcha](docs/deployment.md).
+
+## Personalizar
+
+- **Aspecto:** los colores, la tipografía y los espacios son variables al principio de `src/app/globals.css`.
+- **Nombre y textos generales:** `src/lib/site.ts`.
+- **Proyectos:** desde `/admin`.
