@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
-import { Archivo } from 'next/font/google'
+import { Ubuntu } from 'next/font/google'
 import { siteUrl } from '@/lib/env'
 import { site } from '@/lib/site'
 import './globals.css'
 
-const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-archivo' })
+const ubuntu = Ubuntu({ subsets: ['latin'], weight: ['400', '500', '700'], variable: '--font-ubuntu' })
 
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={archivo.variable}>
+    <html lang="es" className={ubuntu.variable}>
       <body>{children}</body>
     </html>
   )

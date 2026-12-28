@@ -1,7 +1,7 @@
 # HANDOFF: estado de NORA
 
 **Fecha del estado:** 2026-12-27
-**Siguiente acción:** definir la identidad visual y cargar los proyectos reales ([ver los pasos](#siguiente-acción-exacta)).
+**Siguiente acción:** definir la composición del sitio y cargar los proyectos reales ([ver los pasos](#siguiente-acción-exacta)).
 
 ## Contexto mínimo
 
@@ -34,6 +34,8 @@ Los diez System Prompts están en [docs/prompts/](docs/prompts/). El [Catálogo 
 | Detalles de [ADR-002](docs/ADR-002-stack.md): Next.js, segundo factor obligatorio, bucket público y contingencia | Tomada: aceptado el 2026-12-27 | Devius |
 | Eliminar el cron anti-pausa y replantearlo más adelante | Tomada el 2026-12-27 | Devius |
 | Un solo entorno publicado: `main` va directo a producción | Tomada el 2026-12-27 | Devius |
+| Base visual: Ubuntu, paleta propia sobre fondo negro, detalles azules y Tailwind en todo el proyecto | Tomada el 2026-12-27 | Devius |
+| Composición del sitio | `[PENDIENTE]`: Devius la describirá por partes | Devius |
 | Dominio | `[PENDIENTE]` | Devius, con la propuesta de ÉTER |
 | Forma de contacto | `[PENDIENTE]` | Devius |
 | Dónde se ejecutan los agentes | `[PENDIENTE]` | Devius |
@@ -51,7 +53,7 @@ Los diez System Prompts están en [docs/prompts/](docs/prompts/). El [Catálogo 
 
 ## Siguiente acción exacta
 
-1. Definir la identidad visual del portafolio.
+1. Devius describe la composición del sitio y envía las URLs de referencia. La base visual ya está aplicada.
 2. Devius envía su presentación, su forma de contacto y los primeros proyectos, y retira el proyecto de prueba.
 3. Con proyectos reales publicados, generar la copia de contingencia con `npm run snapshot` y subirla.
 
