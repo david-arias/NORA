@@ -2,7 +2,7 @@
 
 **Responsable:** POSEIDÓN · **Alcance:** `[MVP]` · **Decisión:** [ADR-002](ADR-002-stack.md)
 
-La definición ejecutable está en la [migración inicial](../supabase/migrations/20261228000000_esquema_inicial.sql) y en la del [contenido del sitio](../supabase/migrations/20261228050000_contenido_del_sitio.sql). Si este documento y las migraciones no coinciden, mandan las migraciones.
+La definición ejecutable está en la [migración inicial](../supabase/migrations/20261228000000_esquema_inicial.sql) y en la del [contenido del sitio](../supabase/migrations/20261228040843_contenido_del_sitio.sql). Si este documento y las migraciones no coinciden, mandan las migraciones.
 
 ## Relaciones
 
@@ -101,4 +101,4 @@ La base de datos rechaza la publicación si falta el permiso, falta un campo obl
 
 Las migraciones y las [50 pruebas de permisos y reglas](../supabase/tests/database/rls.test.sql) se ejecutaron en un Supabase local completo antes de publicarse, y pasaron todas. Se repiten en cada cambio desde GitHub Actions.
 
-La [reversión](../supabase/rollback/20261228000000_esquema_inicial.down.sql) borra todos los proyectos. La del [contenido del sitio](../supabase/rollback/20261228050000_contenido_del_sitio.down.sql) borra los textos generales y conserva los proyectos. Ambas requieren un respaldo previo y la aprobación de Devius.
+La [reversión](../supabase/rollback/20261228000000_esquema_inicial.down.sql) borra todos los proyectos. La del [contenido del sitio](../supabase/rollback/20261228040843_contenido_del_sitio.down.sql) borra los textos generales y conserva los proyectos. Ambas requieren un respaldo previo y la aprobación de Devius.

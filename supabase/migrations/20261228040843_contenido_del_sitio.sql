@@ -1,6 +1,6 @@
 -- NORA · Contenido general del sitio administrable (POSEIDÓN + MINERVA)
 -- Solo añade: no modifica ni borra proyectos, datos extra ni imágenes existentes.
--- Reversión: supabase/rollback/20261228050000_contenido_del_sitio.down.sql
+-- Reversión: supabase/rollback/20261228040843_contenido_del_sitio.down.sql
 
 -- 1. Una sola fila con los textos generales y la foto ----------------------------
 
