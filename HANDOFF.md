@@ -1,7 +1,7 @@
 # HANDOFF: estado de NORA
 
 **Fecha del estado:** 2026-12-27
-**Siguiente acción:** crear los proyectos de Supabase y Vercel ([ver los pasos](#siguiente-acción-exacta)).
+**Siguiente acción:** crear el proyecto de Supabase y conectarlo al sitio ([ver los pasos](#siguiente-acción-exacta)).
 
 ## Contexto mínimo
 
@@ -14,8 +14,8 @@ NORA es un portafolio personal con presupuesto $0. Diez agentes, definidos media
 | Fase 1 | Cerrada | Cierre indicado por Devius |
 | Fase 2: catálogo de agentes | Redactada, sin pruebas reales | Hay 10 fichas con System Prompt; ningún prompt se ha probado con una tarea real |
 | Fase 3: stack gratuito y arquitectura | Cerrada | [ADR-002](docs/ADR-002-stack.md), [modelo de datos](docs/data-model.md) y [arquitectura](docs/architecture.md) |
-| Fase 4: construcción | Construida, sin publicar | Sitio, panel, subida de imágenes y contingencia, probados en local. Está en `main` |
-| Fase 5: publicación | Pendiente | Faltan los proyectos de Supabase y Vercel |
+| Fase 4: construcción | Construida | Sitio, panel, subida de imágenes y contingencia, probados en local. Está en `main` |
+| Fase 5: publicación | En curso | Vercel publica `main` de forma automática. Falta Supabase: hasta entonces no hay login ni proyectos |
 
 Los diez System Prompts están en [docs/prompts/](docs/prompts/). El [Catálogo de agentes NORA](https://claude.ai/artifact/EGSEFrLpqyd5imH4eBJ5E8), un documento externo y privado, incluye además las fichas completas y el diagrama de flujo.
 

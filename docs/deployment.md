@@ -24,10 +24,10 @@ select id from auth.users where email = 'TU_CORREO';
 
 ## 2. Vercel
 
-1. Crea la cuenta con el GitHub `david-arias`, en el plan Hobby.
-2. Importa `david-arias/NORA`. Vercel detecta Next.js.
-3. Añade las variables `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Usa la clave que empieza por `sb_publishable_`, nunca la que empieza por `sb_secret_`.
-4. Publica. Desde entonces, cada cambio en `main` se publica solo.
+El proyecto `nora` ya existe en la cuenta personal de Devius (plan Hobby) y está conectado a `david-arias/NORA` desde el 2026-12-27. Cada cambio en `main` se publica solo. Mientras falten las variables, el sitio usa la copia de contingencia, que está vacía.
+
+1. Añade las variables `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Usa la clave que empieza por `sb_publishable_`, nunca la que empieza por `sb_secret_`.
+2. Vuelve a publicar: las variables se aplican al construir el sitio.
 
 ## 3. Primer acceso
 
