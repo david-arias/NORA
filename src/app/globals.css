@@ -72,10 +72,43 @@
   --color-action: var(--color-ocean-blue-400);
   --color-action-hover: var(--color-yale-blue-500);
   --color-danger: var(--color-red-400);
+
+  --ease-expo: cubic-bezier(.16, 1, .3, 1);
+  --animate-lift: lift 1s var(--ease-expo) backwards;
+  --animate-rise: rise .6s var(--ease-expo) backwards;
+}
+
+@keyframes lift { from { transform: translateY(115%); } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes reveal { from { opacity: 0; transform: translateY(40px); } }
+
+/* Cristal: cabecera al bajar y rótulos sobre las portadas */
+@utility glass {
+  border: 1px solid rgb(255 255 255 / .14);
+  background: rgb(10 18 25 / .6);
+  backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 18px 40px -22px #000;
+}
+
+/* Aparece al entrar en pantalla. Sin soporte del navegador, el contenido se ve desde el principio. */
+@utility reveal {
+  @supports (animation-timeline: view()) {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0s !important;
+  }
 }
 
 :root {
-  --gutter: clamp(1rem, 4vw, 4rem);
+  --gutter: clamp(1.25rem, 5vw, 4.5rem);
   --gap: clamp(1rem, 2.5vw, 2.25rem);
 }
 
@@ -110,32 +143,9 @@
   .empty { padding: 3rem 0; font-size: 1.25rem; color: var(--color-muted); }
 
   /* Sitio público */
-  .site-header, .site-footer {
-    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-    padding: 1rem var(--gutter);
-  }
-  .site-header a, .site-footer a { display: inline-flex; align-items: center; min-height: 44px; }
-  .site-footer { margin-top: 4rem; border-top: 1px solid var(--color-line); }
-  .skip-link { position: absolute; left: -999px; z-index: 2; padding: 0.75rem 1rem; background: var(--color-action); color: var(--color-ink); }
-  .skip-link:focus { left: 0.5rem; top: 0.5rem; }
-  .hero {
-    display: grid; align-items: end; min-height: min(68svh, 44rem);
-    padding: 4rem var(--gutter) 2rem;
-  }
-  .hero h1 { font-size: clamp(2.6rem, 9.5vw, 9rem); line-height: 0.95; max-width: 15ch; }
+  .skip-link { position: absolute; left: -999px; z-index: 40; padding: 0.75rem 1rem; background: var(--color-action); color: var(--color-ink); }
+  .skip-link:focus { position: fixed; left: 0.5rem; top: 0.5rem; }
   .band { display: grid; gap: 2rem; padding: clamp(2.5rem, 6vw, 5rem) var(--gutter); }
-  .project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 5vw, 4rem) var(--gap); }
-  .project-grid li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
-  .project-grid li:first-child:nth-last-child(odd) .cover { aspect-ratio: 16 / 8; }
-  .project-grid a { display: grid; gap: 0.9rem; text-decoration: none; }
-  .project-grid a:hover h3 { text-decoration: underline; }
-  .project-grid p { margin-top: 0.35rem; color: var(--color-muted); }
-  .cover { position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: var(--color-surface); }
-  .cover img { object-fit: cover; }
-  .cover span {
-    position: absolute; inset: auto 1.25rem 1.25rem; font-weight: 700; color: var(--color-accent);
-    font-size: clamp(1.75rem, 4vw, 3.5rem); line-height: 1; overflow-wrap: anywhere;
-  }
   .project-header { display: grid; gap: 1.25rem; padding: clamp(2.5rem, 7vw, 6rem) var(--gutter) clamp(1.5rem, 4vw, 3rem); }
   .lead { font-size: clamp(1.15rem, 2vw, 1.5rem); max-width: 48ch; }
   .project-body { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(2rem, 6vw, 6rem); }
@@ -231,7 +241,7 @@
   .save-bar p { flex: 1 1 14rem; }
 
   @media (max-width: 700px) {
-    .project-grid, .project-body, .gallery-pair { grid-template-columns: minmax(0, 1fr); }
+    .project-body, .gallery-pair { grid-template-columns: minmax(0, 1fr); }
     .gallery-lead li { grid-column: 1 / -1 !important; }
     .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .extra { grid-template-columns: minmax(0, 1fr); }

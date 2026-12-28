@@ -55,7 +55,7 @@ Consultados el 2026-12-27 en la documentación oficial. Hay que volver a comprob
 
 ### Qué está expuesto
 
-El sitio público, `/login`, `/admin`, la API de datos de Supabase y el bucket de imágenes. No hay registro de usuarios ni formularios para visitantes. El contacto sigue `[PENDIENTE]`.
+El sitio público, `/login`, `/admin`, la API de datos de Supabase y el bucket de imágenes. No hay registro de usuarios ni formularios para visitantes. El formulario de contacto solo prepara un correo en el dispositivo del visitante: no envía datos al servidor.
 
 ### Claves
 

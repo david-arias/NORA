@@ -1,4 +1,6 @@
 export const IMAGE_BUCKET = 'project-images'
+/** Carpeta del bucket para la foto del sitio. No corresponde a ningún proyecto. */
+export const SITE_FOLDER = '00000000-0000-4000-8000-000000000000'
 
 /** Devuelve null si Supabase todavía no está configurado. */
 export function supabaseEnv(): { url: string; key: string } | null {

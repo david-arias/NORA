@@ -4,10 +4,11 @@ import { randomUUID } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { requireAdmin } from '@/lib/auth'
-import { IMAGE_BUCKET } from '@/lib/env'
+import { IMAGE_BUCKET, SITE_FOLDER } from '@/lib/env'
 import { inspectImage } from '@/lib/images/inspect'
 import { IMAGE_TYPES, isImageMime, isProjectImagePath, isUuid, rejectReason } from '@/lib/images/rules'
 import { saveErrorMessage, type ProjectInput } from '@/lib/project-form'
+import { parseContent, type SiteContent } from '@/lib/site'
 import { slugify } from '@/lib/slug'
 
 export type ActionResult = { ok: true } | { ok: false; error: string }
@@ -189,4 +190,73 @@ export async function cleanOrphans(projectId: string): Promise<ActionResult> {
   )
   revalidatePath(`/admin/proyectos/${projectId}`)
   return ok ? { ok: true } : { ok: false, error: 'No se pudieron borrar. Vuelve a intentarlo.' }
+}
+
+/** Los textos generales aparecen en todas las páginas: cabecera, menú y metadatos. */
+function revalidateEverything() {
+  revalidatePath('/', 'layout')
+}
+
+export async function saveSite(input: SiteContent, photoAlt: string): Promise<ActionResult> {
+  const supabase = await requireAdmin()
+  const parsed = parseContent(input)
+  if (!parsed.ok) return parsed
+
+  const { data: current } = await supabase.from('site_content').select('photo_path').single()
+  if (!current) return { ok: false, error: 'No se pudo guardar. Vuelve a intentarlo.' }
+  const alt = String(photoAlt).trim()
+  if (current.photo_path && !alt) return { ok: false, error: 'Describe tu foto: necesita texto alternativo.' }
+
+  const { error } = await supabase
+    .from('site_content')
+    .update({
+      content: parsed.content,
+      photo_alt: current.photo_path ? alt : null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', true)
+  if (error) return { ok: false, error: 'No se pudo guardar. Tus cambios siguen en pantalla; vuelve a intentarlo.' }
+  revalidateEverything()
+  return { ok: true }
+}
+
+export async function setSitePhoto(path: string, altText: string): Promise<ActionResult> {
+  const supabase = await requireAdmin()
+  const alt = String(altText).trim()
+  if (!isProjectImagePath(path, SITE_FOLDER) || alt.length > 300) return { ok: false, error: 'Petición no válida.' }
+  if (!alt) return { ok: false, error: 'Describe tu foto antes de subirla.' }
+
+  const bucket = supabase.storage.from(IMAGE_BUCKET)
+  const { data: blob, error: downloadError } = await bucket.download(path)
+  if (downloadError) return { ok: false, error: 'La subida no terminó. Vuelve a intentarlo.' }
+  const image = await inspectImage(Buffer.from(await blob.arrayBuffer()))
+  if (!image || !path.endsWith(`.${IMAGE_TYPES[image.mime]}`)) {
+    await bucket.remove([path])
+    return { ok: false, error: 'El archivo no es una imagen válida o su extensión no coincide.' }
+  }
+
+  const { error } = await supabase
+    .from('site_content')
+    .update({ photo_path: path, photo_alt: alt, photo_width: image.width, photo_height: image.height })
+    .eq('id', true)
+  if (error) {
+    await bucket.remove([path])
+    return { ok: false, error: 'No se pudo guardar la foto. Vuelve a intentarlo.' }
+  }
+  // La nueva ya está en uso: se retira la anterior. Si falla, solo queda un archivo sin usar.
+  await removeFiles(supabase, SITE_FOLDER, (file) => file.path !== path).catch(() => false)
+  revalidateEverything()
+  return { ok: true }
+}
+
+export async function removeSitePhoto(): Promise<ActionResult> {
+  const supabase = await requireAdmin()
+  const { error } = await supabase
+    .from('site_content')
+    .update({ photo_path: null, photo_alt: null, photo_width: null, photo_height: null })
+    .eq('id', true)
+  if (error) return { ok: false, error: 'No se pudo quitar la foto. Vuelve a intentarlo.' }
+  revalidateEverything()
+  const removed = await removeFiles(supabase, SITE_FOLDER, () => true).catch(() => false)
+  return removed ? { ok: true } : { ok: false, error: 'La foto ya no se muestra, pero el archivo no se pudo borrar.' }
 }

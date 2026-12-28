@@ -1,7 +1,165 @@
-// Textos generales del sitio. Los de cada proyecto se editan en /admin.
-export const site = {
-  name: 'Devius',
-  disciplines: 'diseño gráfico, UX/UI y desarrollo frontend',
-  headline: 'Diseño gráfico, UX/UI y desarrollo frontend',
-  description: 'Portafolio de Devius: proyectos de diseño gráfico, UX/UI y desarrollo frontend.',
+// Contenido general del sitio. Se edita en /admin/contenido y se guarda en site_content.
+// Lo que falta en la base de datos usa estos textos iniciales; lo que se guarda vacío no se muestra.
+
+export const DISCIPLINE_ART = {
+  composition: 'Composición gráfica',
+  flow: 'Pantallas conectadas',
+  code: 'Líneas de código',
+} as const
+export type DisciplineArt = keyof typeof DISCIPLINE_ART
+
+export type Discipline = { id: string; title: string; text: string; art: DisciplineArt }
+export type SiteLink = { label: string; url: string }
+
+/** Textos de una sola pieza: etiqueta en el panel, longitud máxima y si es obligatorio. */
+export const TEXT_FIELDS = {
+  name: { label: 'Nombre público', max: 60, required: true },
+  description: { label: 'Descripción para buscadores', max: 200 },
+  headline: { label: 'Titular', max: 120, required: true },
+  intro: { label: 'Presentación breve', max: 300 },
+  statement: { label: 'Frase grande', max: 200 },
+  aboutTitle: { label: 'Título', max: 60 },
+  aboutText: { label: 'Tu historia', max: 4000 },
+  disciplinesTitle: { label: 'Título', max: 60 },
+  projectsTitle: { label: 'Título', max: 60, required: true },
+  contactTitle: { label: 'Título', max: 80 },
+  contactLabel: { label: 'Texto del botón', max: 30, required: true },
+  email: { label: 'Correo de contacto', max: 200 },
+  availability: { label: 'Disponibilidad', max: 160 },
+  menuHome: { label: 'Inicio', max: 20, required: true },
+  menuProjects: { label: 'Proyectos', max: 20, required: true },
+  menuAbout: { label: 'Sobre mí', max: 20, required: true },
+  menuContact: { label: 'Contacto', max: 20, required: true },
+  reasonTitle: { label: 'Pregunta 1: motivo', max: 80, required: true },
+  topicTitle: { label: 'Pregunta 2: tema', max: 80, required: true },
+  topicOther: { label: 'Opción extra de la pregunta 2', max: 60, required: true },
+  personTitle: { label: 'Pregunta 3: datos', max: 80, required: true },
+  reviewTitle: { label: 'Título de la revisión', max: 80, required: true },
+  mailSubject: { label: 'Asunto del correo', max: 100, required: true },
+} as const satisfies Record<string, { label: string; max: number; required?: boolean }>
+
+export type TextKey = keyof typeof TEXT_FIELDS
+export type SiteContent = Record<TextKey, string> & {
+  disciplines: Discipline[]
+  reasons: string[]
+  links: SiteLink[]
 }
+export type SitePhoto = { path: string; alt: string; width: number; height: number }
+export type Site = SiteContent & { photo: SitePhoto | null }
+
+export const defaultContent: SiteContent = {
+  name: 'Devius',
+  description: 'Portafolio de Devius: proyectos de diseño gráfico, UX/UI y desarrollo frontend.',
+  headline: 'Diseño gráfico, UX/UI y desarrollo frontend',
+  intro: '',
+  statement: 'Diseño la pieza, pienso cómo se usa y la convierto en código.',
+  aboutTitle: 'Sobre mí',
+  aboutText: '',
+  disciplinesTitle: 'Lo que hago',
+  projectsTitle: 'Proyectos',
+  contactTitle: '¿Hablamos?',
+  contactLabel: 'Escríbeme',
+  email: '',
+  availability: '',
+  menuHome: 'Inicio',
+  menuProjects: 'Proyectos',
+  menuAbout: 'Sobre mí',
+  menuContact: 'Contacto',
+  reasonTitle: '¿De qué quieres hablar?',
+  topicTitle: '¿Con qué tiene que ver?',
+  topicOther: 'Aún no lo sé',
+  personTitle: '¿A quién le respondo?',
+  reviewTitle: 'Revisa tu mensaje',
+  mailSubject: 'Contacto desde el portafolio',
+  disciplines: [
+    { id: 'diseno-grafico', title: 'Diseño gráfico', text: 'Identidad, composición y piezas visuales.', art: 'composition' },
+    { id: 'ux-ui', title: 'UX/UI', text: 'Recorridos, interfaces y prototipos que se entienden.', art: 'flow' },
+    { id: 'frontend', title: 'Desarrollo frontend', text: 'Del diseño al navegador, con código propio.', art: 'code' },
+  ],
+  reasons: ['Una oferta de trabajo', 'Una colaboración', 'Un proyecto que viste aquí', 'Otra cosa'],
+  links: [],
+}
+
+const MAX_ITEMS = 12
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
+const list = (value: unknown) => (Array.isArray(value) ? value : [])
+
+export const isEmail = (value: string) => /^[^\s@?&,;:<>"]+@[^\s@?&,;:<>"]+\.[^\s@?&,;:<>"]+$/.test(value)
+export function isHttpsUrl(value: string): boolean {
+  return /^https:\/\/\S+$/.test(value) && URL.canParse(value)
+}
+
+/** Completa y limpia lo guardado. Nunca falla: un dato mal formado no debe tirar el sitio. */
+export function readContent(raw: unknown): SiteContent {
+  const input = isRecord(raw) ? raw : {}
+  const content = { ...defaultContent }
+  for (const key of Object.keys(TEXT_FIELDS) as TextKey[]) {
+    if (typeof input[key] !== 'string') continue
+    const value = text(input[key])
+    if (value || !('required' in TEXT_FIELDS[key])) content[key] = value
+  }
+  if (Array.isArray(input.disciplines)) {
+    content.disciplines = input.disciplines.filter(isRecord).map((item) => ({
+      id: text(item.id),
+      title: text(item.title),
+      text: text(item.text),
+      art: Object.hasOwn(DISCIPLINE_ART, text(item.art)) ? (text(item.art) as DisciplineArt) : 'composition',
+    })).filter((item) => item.id && item.title)
+  }
+  if (Array.isArray(input.reasons)) {
+    const reasons = input.reasons.map(text).filter(Boolean)
+    if (reasons.length > 0) content.reasons = reasons
+  }
+  if (Array.isArray(input.links)) {
+    content.links = input.links.filter(isRecord)
+      .map((item) => ({ label: text(item.label), url: text(item.url) }))
+      .filter((item) => item.label && isHttpsUrl(item.url))
+  }
+  return content
+}
+
+/** Comprueba lo que llega del panel. Devuelve el contenido listo para guardar o el primer aviso. */
+export function parseContent(raw: unknown): { ok: true; content: SiteContent } | { ok: false; error: string } {
+  const fail = (error: string) => ({ ok: false as const, error })
+  if (!isRecord(raw)) return fail('Petición no válida.')
+
+  for (const [key, field] of Object.entries(TEXT_FIELDS)) {
+    const value = text(raw[key])
+    if ('required' in field && !value) return fail(`«${field.label}» no puede quedar vacío.`)
+    if (value.length > field.max) return fail(`«${field.label}» admite ${field.max} caracteres como máximo.`)
+  }
+  const email = text(raw.email)
+  if (email && !isEmail(email)) return fail('Revisa el correo de contacto: no parece válido.')
+
+  const disciplines = list(raw.disciplines).filter(isRecord)
+  if (disciplines.length > 6) return fail('El bento admite 6 disciplinas como máximo.')
+  if (disciplines.some((item) => !/^[a-z0-9-]{1,80}$/.test(text(item.id)))) return fail('Petición no válida.')
+  if (new Set(disciplines.map((item) => item.id)).size !== disciplines.length) return fail('Petición no válida.')
+  if (disciplines.some((item) => !text(item.title) || text(item.title).length > 40 || text(item.text).length > 200)) {
+    return fail('Cada disciplina necesita un nombre de hasta 40 caracteres y un texto de hasta 200.')
+  }
+
+  const reasons = list(raw.reasons).map(text).filter(Boolean)
+  if (reasons.length === 0) return fail('El formulario necesita al menos un motivo.')
+  if (reasons.length > MAX_ITEMS || reasons.some((item) => item.length > 60)) {
+    return fail(`Los motivos pueden ser ${MAX_ITEMS} como máximo, de hasta 60 caracteres.`)
+  }
+
+  const links = list(raw.links).filter(isRecord)
+  if (links.length > MAX_ITEMS) return fail(`Puedes añadir ${MAX_ITEMS} enlaces como máximo.`)
+  if (links.some((item) => !text(item.label) || text(item.label).length > 40 || text(item.url).length > 500 || !isHttpsUrl(text(item.url)))) {
+    return fail('Cada enlace necesita un nombre y una dirección que empiece por https://')
+  }
+
+  const content = readContent({ ...raw, reasons })
+  if (/\[PENDIENTE/i.test(JSON.stringify(content))) {
+    return fail('Queda un [PENDIENTE]. Déjalo vacío si aún no tienes el dato: lo vacío no se muestra.')
+  }
+  return { ok: true, content }
+}
+
+/** Qué partes tienen contenido suficiente para mostrarse. */
+export const hasAbout = (site: Site) => Boolean(site.aboutText || site.photo)
+export const hasContact = (site: Site) => Boolean(site.email)

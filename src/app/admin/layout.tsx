@@ -14,6 +14,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <header className="panel-header">
         <Link href="/admin" className="wordmark">Panel</Link>
         <nav aria-label="Panel">
+          <Link href="/admin">Proyectos</Link>
+          <Link href="/admin/contenido">Contenido del sitio</Link>
           <a href="/" target="_blank" rel="noopener">Ver el sitio</a>
           <form action={logout}><button className="link-button">Cerrar sesión</button></form>
         </nav>

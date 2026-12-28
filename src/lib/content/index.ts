@@ -4,14 +4,16 @@ import snapshot from '../../../fallback/content.json'
 import { IMAGE_BUCKET, isSnapshotOnly, supabaseEnv } from '../env'
 import { createPublicClient } from '../supabase/public'
 import type { Project } from '../types'
-import { fetchPublished } from './query'
+import { readContent, type Site } from '../site'
+import { fetchPublished, fetchSite } from './query'
 
 const isBuild = process.env.NEXT_PHASE === 'phase-production-build'
 
-export type Content = { projects: Project[]; imageUrl: (path: string) => string }
+export type Content = { projects: Project[]; site: Site; imageUrl: (path: string) => string }
 
 const fromSnapshot = (): Content => ({
   projects: snapshot.projects as Project[],
+  site: { photo: null, ...(snapshot.site as Partial<Site> | null), ...readContent(snapshot.site) },
   imageUrl: (path) => `/fallback/${path}`,
 })
 
@@ -26,7 +28,9 @@ export const publicImageUrl = (path: string) =>
 export const getContent = cache(async (): Promise<Content> => {
   if (isSnapshotOnly()) return fromSnapshot()
   try {
-    return { projects: await fetchPublished(createPublicClient(supabaseEnv()!)), imageUrl: publicImageUrl }
+    const client = createPublicClient(supabaseEnv()!)
+    const [projects, site] = await Promise.all([fetchPublished(client), fetchSite(client)])
+    return { projects, site, imageUrl: publicImageUrl }
   } catch (error) {
     if (!isBuild) throw error
     console.warn('Build con la copia de contingencia:', error)

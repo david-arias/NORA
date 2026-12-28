@@ -28,6 +28,7 @@ export type Project = {
   solution: string | null
   outcome: string | null
   technologies: string[]
+  discipline: string | null
   started_on: string | null
   ended_on: string | null
   is_featured: boolean

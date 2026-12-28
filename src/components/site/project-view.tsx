@@ -24,8 +24,8 @@ export function ProjectView({
   ].filter((section): section is [string, string] => Boolean(section[1]))
 
   return (
-    <article>
-      <header className="project-header">
+    <article className="mx-auto max-w-[1360px]">
+      <header className="project-header pt-[clamp(120px,14vw,170px)]">
         <h1>{project.title}</h1>
         {project.summary && <p className="lead">{project.summary}</p>}
       </header>

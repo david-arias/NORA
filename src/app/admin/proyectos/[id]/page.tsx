@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { ProjectEditor } from '@/components/admin/project-editor'
 import { getAdminProject } from '@/lib/admin-project'
 import { publicImageUrl } from '@/lib/content'
+import { fetchSite } from '@/lib/content/query'
 import { IMAGE_BUCKET } from '@/lib/env'
 
 export const metadata: Metadata = { title: 'Editar proyecto' }
@@ -14,5 +15,13 @@ export default async function EditProjectPage({ params }: { params: Promise<{ id
   const imageUrls = Object.fromEntries(
     project.images.map((image) => [image.id, publicImageUrl(image.storage_path)]),
   )
-  return <ProjectEditor project={project} imageUrls={imageUrls} orphanCount={orphanCount} />
+  const { disciplines } = await fetchSite(supabase)
+  return (
+    <ProjectEditor
+      project={project}
+      imageUrls={imageUrls}
+      orphanCount={orphanCount}
+      disciplines={disciplines}
+    />
+  )
 }

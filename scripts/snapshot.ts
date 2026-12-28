@@ -2,7 +2,7 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { createClient } from '@supabase/supabase-js'
-import { fetchPublished } from '../src/lib/content/query.ts'
+import { fetchPublished, fetchSite } from '../src/lib/content/query.ts'
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
@@ -13,16 +13,16 @@ const imagesDir = join(root, 'public', 'fallback')
 const client = createClient(url, key, { auth: { persistSession: false } })
 
 // Se descarga todo antes de tocar la copia anterior: si algo falla, sigue intacta.
-const projects = await fetchPublished(client)
+const [projects, site] = await Promise.all([fetchPublished(client), fetchSite(client)])
+const paths = projects.flatMap((project) => project.images.map((image) => image.storage_path))
+if (site.photo) paths.push(site.photo.path)
 const files = await Promise.all(
-  projects.flatMap((project) =>
-    project.images.map(async ({ storage_path }) => {
-      const { data } = client.storage.from('project-images').getPublicUrl(storage_path)
-      const response = await fetch(data.publicUrl)
-      if (!response.ok) throw new Error(`No se pudo descargar ${storage_path}`)
-      return { path: storage_path, bytes: Buffer.from(await response.arrayBuffer()) }
-    }),
-  ),
+  paths.map(async (path) => {
+    const { data } = client.storage.from('project-images').getPublicUrl(path)
+    const response = await fetch(data.publicUrl)
+    if (!response.ok) throw new Error(`No se pudo descargar ${path}`)
+    return { path, bytes: Buffer.from(await response.arrayBuffer()) }
+  }),
 )
 
 await rm(imagesDir, { recursive: true, force: true })
@@ -32,6 +32,6 @@ for (const { path, bytes } of files) {
   await mkdir(dirname(join(imagesDir, path)), { recursive: true })
   await writeFile(join(imagesDir, path), bytes)
 }
-const content = { generatedAt: new Date().toISOString(), projects }
+const content = { generatedAt: new Date().toISOString(), site, projects }
 await writeFile(join(root, 'fallback', 'content.json'), `${JSON.stringify(content, null, 2)}\n`)
 console.log(`Copia lista: ${projects.length} proyectos y ${files.length} imágenes.`)

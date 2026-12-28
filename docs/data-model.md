@@ -2,7 +2,7 @@
 
 **Responsable:** POSEIDÓN · **Alcance:** `[MVP]` · **Decisión:** [ADR-002](ADR-002-stack.md)
 
-La definición ejecutable está en la [migración inicial](../supabase/migrations/20261228000000_esquema_inicial.sql). Si este documento y la migración no coinciden, manda la migración.
+La definición ejecutable está en la [migración inicial](../supabase/migrations/20261228000000_esquema_inicial.sql) y en la del [contenido del sitio](../supabase/migrations/20261228050000_contenido_del_sitio.sql). Si este documento y las migraciones no coinciden, mandan las migraciones.
 
 ## Relaciones
 
@@ -24,6 +24,7 @@ erDiagram
 | `problem`, `role`, `solution` | Ficha de ADR-001 | Obligatorios para publicar |
 | `outcome` | Resultado confirmado | Opcional: se deja vacío si no hay evidencia |
 | `technologies` | Lista de tecnologías | Puede estar vacía |
+| `discipline` | Disciplina del bento a la que pertenece | Opcional. Si esa disciplina se borra, el proyecto queda sin categoría |
 | `started_on`, `ended_on` | Fechas | El fin no puede ser anterior al inicio |
 | `status` | `draft`, `published` o `archived` | Solo `published` es visible |
 | `is_featured`, `sort_order` | Destacado y posición | Los decide Devius |
@@ -45,6 +46,18 @@ Datos extra que varían por proyecto, como cliente, duración o demo. Cada uno t
 | `mime_type`, `byte_size` | Formato y peso | WebP, AVIF, JPEG o PNG; hasta 2 MB |
 | `is_cover` | Portada | Una por proyecto como máximo. Si no hay, se usa la primera |
 | `sort_order` | Posición en la galería | La decide Devius |
+
+### `site_content`
+
+Una sola fila con todo lo que no pertenece a un proyecto. Se edita en `/admin/contenido`.
+
+| Campo | Uso | Regla |
+| --- | --- | --- |
+| `content` | Textos, bento, enlaces, menú y formulario, en JSON | La forma y los límites están en [`src/lib/site.ts`](../src/lib/site.ts). No admite `[PENDIENTE` |
+| `photo_path`, `photo_width`, `photo_height` | Foto de «Sobre mí», en una carpeta propia del bucket | Al cambiarla se borra la anterior |
+| `photo_alt` | Texto alternativo | Obligatorio si hay foto |
+
+Todo lo guardado es público al instante; no hay borradores. Un dato vacío no se muestra: sin historia ni foto no aparece «Sobre mí», y sin correo no aparecen el botón, la página ni el formulario de contacto. Mientras no se guarde nada, el sitio usa los textos iniciales del código. Los visitantes solo leen y nadie puede crear ni borrar la fila desde la API.
 
 ### `private.admins`
 
@@ -86,6 +99,6 @@ La base de datos rechaza la publicación si falta el permiso, falta un campo obl
 
 ## Pruebas y reversión
 
-La migración y las [37 pruebas de permisos y reglas](../supabase/tests/database/rls.test.sql) se ejecutaron el 2026-12-27 en un Supabase local completo, y pasaron todas. Se repiten en cada cambio desde GitHub Actions.
+Las migraciones y las [50 pruebas de permisos y reglas](../supabase/tests/database/rls.test.sql) se ejecutaron en un Supabase local completo antes de publicarse, y pasaron todas. Se repiten en cada cambio desde GitHub Actions.
 
-La [reversión](../supabase/rollback/20261228000000_esquema_inicial.down.sql) borra todos los proyectos. Requiere un respaldo previo y la aprobación de Devius.
+La [reversión](../supabase/rollback/20261228000000_esquema_inicial.down.sql) borra todos los proyectos. La del [contenido del sitio](../supabase/rollback/20261228050000_contenido_del_sitio.down.sql) borra los textos generales y conserva los proyectos. Ambas requieren un respaldo previo y la aprobación de Devius.

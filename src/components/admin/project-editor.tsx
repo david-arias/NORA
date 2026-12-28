@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState, useTransition } from 'react'
 import { deleteProject, saveProject } from '@/app/admin/actions'
 import type { ProjectInput } from '@/lib/project-form'
+import type { Discipline } from '@/lib/site'
 import type { AdminProject, ProjectStatus } from '@/lib/types'
 import { ImageManager, type ImageDraft } from './image-manager'
 import { MetadataEditor, type MetadataDraft } from './metadata-editor'
@@ -19,6 +20,7 @@ const toFields = (project: AdminProject): Fields => ({
   solution: project.solution ?? '',
   outcome: project.outcome ?? '',
   technologies: project.technologies.join(', '),
+  discipline: project.discipline,
   started_on: project.started_on,
   ended_on: project.ended_on,
   is_featured: project.is_featured,
@@ -38,10 +40,12 @@ export function ProjectEditor({
   project,
   imageUrls,
   orphanCount,
+  disciplines,
 }: {
   project: AdminProject
   imageUrls: Record<string, string>
   orphanCount: number
+  disciplines: Discipline[]
 }) {
   const [fields, setFields] = useState(() => toFields(project))
   const [metadata, setMetadata] = useState<MetadataDraft[]>(() =>
@@ -180,6 +184,16 @@ export function ProjectEditor({
             />
           </label>
         </div>
+        <label className="field">
+          <span>Disciplina<small>Ordena los filtros de la página de proyectos.</small></span>
+          <select
+            value={disciplines.some(({ id }) => id === fields.discipline) ? fields.discipline! : ''}
+            onChange={(e) => set('discipline', e.target.value || null)}
+          >
+            <option value="">Sin disciplina</option>
+            {disciplines.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
+          </select>
+        </label>
         <label className="check">
           <input type="checkbox" checked={fields.is_featured} onChange={(e) => set('is_featured', e.target.checked)} />
           Destacar en la portada

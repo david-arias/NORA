@@ -1,7 +1,7 @@
 # HANDOFF: estado de NORA
 
-**Fecha del estado:** 2026-12-27
-**Siguiente acción:** definir la composición del sitio y cargar los proyectos reales ([ver los pasos](#siguiente-acción-exacta)).
+**Fecha del estado:** 2026-12-28
+**Siguiente acción:** completar el contenido desde el panel y mejorar cada elemento del diseño ([ver los pasos](#siguiente-acción-exacta)).
 
 ## Contexto mínimo
 
@@ -35,9 +35,10 @@ Los diez System Prompts están en [docs/prompts/](docs/prompts/). El [Catálogo 
 | Eliminar el cron anti-pausa y replantearlo más adelante | Tomada el 2026-12-27 | Devius |
 | Un solo entorno publicado: `main` va directo a producción | Tomada el 2026-12-27 | Devius |
 | Base visual: Ubuntu, paleta propia sobre fondo negro, detalles azules y Tailwind en todo el proyecto | Tomada el 2026-12-27 | Devius |
-| Composición del sitio | `[PENDIENTE]`: Devius la describirá por partes | Devius |
+| Composición del sitio: menú de cristal, transición con la D, frase, bento, carrusel y formulario por pasos | Tomada: Devius aprobó el prototipo. Se mejora elemento por elemento | Devius |
+| Todo el contenido se administra desde el panel | Tomada: `/admin/contenido` para lo general y una ficha por proyecto | Devius |
 | Dominio | `[PENDIENTE]` | Devius, con la propuesta de ÉTER |
-| Forma de contacto | `[PENDIENTE]` | Devius |
+| Forma de contacto | Formulario que prepara un correo, sin servidor. El correo es `[PENDIENTE]`: se escribe en el panel | Devius |
 | Dónde se ejecutan los agentes | `[PENDIENTE]` | Devius |
 | Métricas de éxito | `[PENDIENTE]` | Devius |
 
@@ -53,8 +54,8 @@ Los diez System Prompts están en [docs/prompts/](docs/prompts/). El [Catálogo 
 
 ## Siguiente acción exacta
 
-1. Devius describe la composición del sitio y envía las URLs de referencia. La base visual ya está aplicada.
-2. Devius envía su presentación, su forma de contacto y los primeros proyectos, y retira el proyecto de prueba.
+1. Devius completa en `/admin/contenido` su presentación, historia, foto, correo y enlaces. Lo vacío no se muestra.
+2. Devius carga los primeros proyectos, les asigna disciplina y retira el proyecto de prueba.
 3. Con proyectos reales publicados, generar la copia de contingencia con `npm run snapshot` y subirla.
 
 ## Cómo mantener este archivo

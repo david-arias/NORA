@@ -1,6 +1,9 @@
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
+import { mailLink, personError } from '../src/lib/contact'
 import { moveItem } from '../src/lib/move-item'
 import { saveErrorMessage } from '../src/lib/project-form'
+import { mosaic } from '../src/lib/shapes'
+import { defaultContent, parseContent, readContent } from '../src/lib/site'
 import { slugify } from '../src/lib/slug'
 
 it('crea direcciones válidas', () => {
@@ -19,4 +22,54 @@ it('muestra los avisos de publicación y oculta los errores internos', () => {
   const rule = 'No se puede publicar: falta confirmar el permiso'
   expect(saveErrorMessage({ code: '23514', message: rule })).toBe(rule)
   expect(saveErrorMessage({ message: 'relation "x" does not exist' })).not.toContain('relation')
+})
+
+describe('contenido del sitio', () => {
+  it('sin nada guardado usa los textos iniciales, sin inventar presentación, historia ni correo', () => {
+    const content = readContent({})
+    expect(content).toEqual(defaultContent)
+    expect([content.intro, content.aboutText, content.email, content.links]).toEqual(['', '', '', []])
+  })
+
+  it('respeta lo que se deja vacío a propósito, salvo lo obligatorio', () => {
+    const content = readContent({ statement: '', name: ' ', disciplines: [] })
+    expect(content.statement).toBe('')
+    expect(content.disciplines).toEqual([])
+    expect(content.name).toBe(defaultContent.name)
+  })
+
+  it('ignora datos mal formados en lugar de fallar', () => {
+    const content = readContent({ links: [{ label: 'x', url: 'javascript:alert(1)' }, null], disciplines: [{ id: 'a' }], intro: 3 })
+    expect(content.links).toEqual([])
+    expect(content.disciplines).toEqual([])
+    expect(content.intro).toBe('')
+    expect(readContent(null)).toEqual(defaultContent)
+  })
+
+  it('no deja guardar datos no válidos', () => {
+    const save = (change: object) => parseContent({ ...defaultContent, ...change })
+    expect(save({}).ok).toBe(true)
+    expect(save({ email: 'a@b.co' }).ok).toBe(true)
+    for (const change of [
+      { headline: '' }, { email: 'sin-arroba' }, { email: 'a@b.co?bcc=x@y.zz' }, { intro: '[Pendiente: texto]' },
+      { reasons: [' '] }, { links: [{ label: 'Web', url: 'http://a.co' }] }, { name: 'a'.repeat(61) },
+      { disciplines: [defaultContent.disciplines[0], defaultContent.disciplines[0]] },
+    ]) expect(save(change).ok, JSON.stringify(change)).toBe(false)
+  })
+})
+
+it('prepara el correo sin que los datos alteren el enlace', () => {
+  const answers = { reason: 'Otra cosa', topics: ['UX/UI'], name: 'Ana & cc=x', mail: 'ana@example.com' }
+  const link = new URL(mailLink({ email: 'yo@example.com', mailSubject: 'Hola' }, answers))
+  expect(link.pathname).toBe('yo@example.com')
+  expect([...link.searchParams.keys()]).toEqual(['subject', 'body'])
+  expect(link.searchParams.get('body')).toContain('Ana & cc=x')
+  expect(personError({ name: '', mail: '' })?.field).toBe('name')
+  expect(personError({ name: 'Ana', mail: 'ana@' })?.field).toBe('mail')
+  expect(personError(answers)).toBeNull()
+})
+
+it('la composición de una portada es siempre la misma', () => {
+  expect(mosaic('proyecto', 4, 3)).toEqual(mosaic('proyecto', 4, 3))
+  expect(mosaic('proyecto', 4, 3)).not.toEqual(mosaic('otro', 4, 3))
 })

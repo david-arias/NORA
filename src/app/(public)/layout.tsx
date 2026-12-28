@@ -1,19 +1,38 @@
 import Link from 'next/link'
-import { site } from '@/lib/site'
+import { Chrome } from '@/components/site/chrome'
+import { wrap } from '@/components/site/ui'
+import { getContent } from '@/lib/content'
+import { hasAbout, hasContact } from '@/lib/site'
 
-export default function PublicLayout({ children }: { children: React.ReactNode }) {
+export default async function PublicLayout({ children }: { children: React.ReactNode }) {
+  const { site } = await getContent()
+  const contact = hasContact(site)
+  const items = [
+    { href: '/', label: site.menuHome },
+    { href: '/proyectos', label: site.menuProjects },
+    ...(hasAbout(site) ? [{ href: '/#sobre-mi', label: site.menuAbout }] : []),
+    ...(contact ? [{ href: '/contacto', label: site.menuContact }] : []),
+  ]
+
   return (
-    <div className="site">
-      <a className="skip-link" href="#contenido">Saltar al contenido</a>
-      <header className="site-header">
-        <Link href="/" className="wordmark">{site.name}</Link>
-        <nav aria-label="Principal"><Link href="/proyectos">Proyectos</Link></nav>
-      </header>
-      <main id="contenido">{children}</main>
-      <footer className="site-footer">
-        <p>{site.name}</p>
-        <Link href="/proyectos">Todos los proyectos</Link>
+    <Chrome
+      name={site.name}
+      items={items}
+      cta={contact ? { href: '/contacto', label: site.contactLabel } : null}
+      note={site.availability}
+    >
+      <main>{children}</main>
+      <footer className="border-t border-iron-grey-300 py-6">
+        <div className={`${wrap} flex flex-wrap items-center justify-between gap-x-8 gap-y-2 text-muted`}>
+          <p>{site.name}</p>
+          <ul className="flex flex-wrap gap-x-6">
+            <li><Link href="/proyectos" className="inline-flex min-h-11 items-center">{site.menuProjects}</Link></li>
+            {site.links.map(({ label, url }) => (
+              <li key={url}><a href={url} rel="me noopener" className="inline-flex min-h-11 items-center">{label}</a></li>
+            ))}
+          </ul>
+        </div>
       </footer>
-    </div>
+    </Chrome>
   )
 }

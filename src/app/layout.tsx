@@ -1,16 +1,19 @@
 import type { Metadata } from 'next'
 import { Ubuntu } from 'next/font/google'
 import { siteUrl } from '@/lib/env'
-import { site } from '@/lib/site'
+import { getContent } from '@/lib/content'
 import './globals.css'
 
 const ubuntu = Ubuntu({ subsets: ['latin'], weight: ['400', '500', '700'], variable: '--font-ubuntu' })
 
-export const metadata: Metadata = {
-  metadataBase: siteUrl(),
-  title: { default: `${site.name}: ${site.disciplines}`, template: `%s · ${site.name}` },
-  description: site.description,
-  openGraph: { siteName: site.name, locale: 'es', type: 'website' },
+export async function generateMetadata(): Promise<Metadata> {
+  const { site } = await getContent()
+  return {
+    metadataBase: siteUrl(),
+    title: { default: `${site.name}: ${site.headline}`, template: `%s · ${site.name}` },
+    description: site.description || undefined,
+    openGraph: { siteName: site.name, locale: 'es', type: 'website' },
+  }
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

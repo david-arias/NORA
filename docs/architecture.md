@@ -14,11 +14,12 @@ La aplicación está construida y probada en local. Falta crear los proyectos de
 | `/login` | Público | Dinámica | Correo y contraseña. Sin opción de registro |
 | `/login/mfa` | Sesión iniciada | Dinámica | Alta del segundo factor y código de acceso |
 | `/admin` | Administrador | Dinámica | Lista de proyectos con su estado |
+| `/admin/contenido` | Administrador | Dinámica | Textos generales, foto, bento, contacto, formulario y menú |
 | `/admin/proyectos/nuevo` | Administrador | Dinámica | Crear un borrador |
 | `/admin/proyectos/[id]` | Administrador | Dinámica | Ficha, datos extra, imágenes y publicación |
 | `/admin/proyectos/[id]/vista-previa` | Administrador | Dinámica | Último guardado con el aspecto del sitio |
 
-Otras secciones públicas, como contacto o «sobre mí», están `[PENDIENTE]`.
+La página pública `/contacto` existe solo si hay un correo guardado, y «sobre mí» es una sección de la portada que aparece cuando tiene texto o foto.
 
 ## Carpetas
 
