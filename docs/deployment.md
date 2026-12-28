@@ -8,7 +8,7 @@ Hecho el 2026-12-27: el proyecto `NORA` está en la organización personal de De
 
 La cuenta de Devius está creada, autorizada en `private.admins` y con el segundo factor activo.
 
-**Falta:** en la configuración de Auth de Supabase, desactivar el registro de usuarios nuevos (**Allow new users to sign up**) y exigir contraseñas de 12 caracteres o más.
+El registro de usuarios nuevos está desactivado (comprobado el 2026-12-27). Mantenlo así.
 
 Para autorizar otra cuenta, créala en **Authentication > Users** y ejecuta en el editor SQL:
 
@@ -31,7 +31,7 @@ Entra en `/login` y activa el segundo factor **de inmediato**: hasta entonces, q
 
 ## 4. Comprobación final
 
-- [ ] No es posible crear una cuenta nueva.
+- [x] No es posible crear una cuenta nueva.
 - [x] `/admin` sin sesión lleva a `/login`.
 - [ ] Un borrador no aparece en el sitio.
 - [x] Un proyecto publicado se ve con sus imágenes.
