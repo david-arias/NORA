@@ -1,33 +1,29 @@
 # Puesta en marcha
 
-**Responsables:** ÉTER y ELEUTIA · Los pasos de cuentas y claves los hace Devius.
+**Responsables:** ÉTER y ELEUTIA · Devius crea su usuario y su contraseña.
 
 ## 1. Supabase
 
-1. Crea un proyecto gratuito y guarda la contraseña de la base de datos en tu gestor de contraseñas.
-2. Aplica el esquema desde esta carpeta:
+Hecho el 2026-12-27: el proyecto `NORA` está en la organización personal de Devius (`devius dev`, plan Free, región us-east-1), con el esquema de `supabase/migrations/` aplicado.
 
-```bash
-npx supabase login
-npx supabase link --project-ref REFERENCIA_DEL_PROYECTO
-npx supabase db push
-```
+Falta, en el panel de Supabase:
 
-3. En la configuración de Auth, **desactiva el registro de usuarios nuevos** y exige contraseñas de 12 caracteres o más.
-4. En **Authentication > Users**, crea tu usuario con correo confirmado.
-5. En el editor SQL, autoriza tu cuenta:
+1. En la configuración de Auth, **desactiva el registro de usuarios nuevos** y exige contraseñas de 12 caracteres o más.
+2. En **Authentication > Users**, crea tu usuario con correo confirmado.
+3. Autoriza tu cuenta. Puede hacerlo Claude por el conector o tú en el editor SQL:
 
 ```sql
 insert into private.admins (user_id)
 select id from auth.users where email = 'TU_CORREO';
 ```
 
+Los cambios de esquema futuros van en un archivo nuevo de `supabase/migrations/` y se aplican por el conector o con `npx supabase db push`.
+
 ## 2. Vercel
 
-El proyecto `nora` ya existe en la cuenta personal de Devius (plan Hobby) y está conectado a `david-arias/NORA` desde el 2026-12-27. Cada cambio en `main` se publica solo. Mientras falten las variables, el sitio usa la copia de contingencia, que está vacía.
+Hecho el 2026-12-27: el proyecto `nora` está en la cuenta personal de Devius (plan Hobby), conectado a `david-arias/NORA`, con `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` en producción. Cada cambio en `main` se publica solo.
 
-1. Añade las variables `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Usa la clave que empieza por `sb_publishable_`, nunca la que empieza por `sb_secret_`.
-2. Vuelve a publicar: las variables se aplican al construir el sitio.
+Usa siempre la clave que empieza por `sb_publishable_`, nunca la que empieza por `sb_secret_`. Si cambias una variable, vuelve a publicar: se aplica al construir el sitio.
 
 ## 3. Primer acceso
 
