@@ -1,0 +1,33 @@
+# Secretos: solo se versiona la plantilla sin valores
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# macOS
+.DS_Store
+
+# Editores
+.idea/
+.vscode/
+*.swp
+
+# Registros y temporales
+*.log
+tmp/
+
+# Dependencias y salida del build
+node_modules/
+.next/
+.vercel/
+next-env.d.ts
+*.tsbuildinfo
+coverage/
+
+# Supabase local
+supabase/.temp/
+supabase/.branches/
+
+# Respaldos: contienen borradores y datos internos
+backups/

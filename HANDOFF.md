@@ -1,0 +1,55 @@
+# HANDOFF: estado de NORA
+
+**Fecha del estado:** 2026-12-27
+**Siguiente acción:** construir la aplicación ([ver los pasos](#siguiente-acción-exacta)).
+
+## Contexto mínimo
+
+NORA es un portafolio personal con presupuesto $0. Diez agentes, definidos mediante prompts, se reparten el trabajo. GAIA coordina y Devius aprueba. Las reglas están en [README.md](README.md) y los límites de cada agente en el [registro](docs/agents-registry.md).
+
+## Estado por fase
+
+| Fase | Estado | Detalle |
+| --- | --- | --- |
+| Fase 1 | Cerrada | Cierre indicado por Devius |
+| Fase 2: catálogo de agentes | Redactada, sin pruebas reales | Hay 10 fichas con System Prompt; ningún prompt se ha probado con una tarea real |
+| Fase 3: stack gratuito y arquitectura | Cerrada | [ADR-002](docs/ADR-002-stack.md), [modelo de datos](docs/data-model.md) y [arquitectura](docs/architecture.md). Esquema probado en un entorno simulado; nada desplegado |
+| Fase 4: construcción | En curso | Autorizada por Devius el 2026-12-27 |
+
+Los diez System Prompts están en [docs/prompts/](docs/prompts/). El [Catálogo de agentes NORA](https://claude.ai/artifact/EGSEFrLpqyd5imH4eBJ5E8), un documento externo y privado, incluye además las fichas completas y el diagrama de flujo.
+
+## Decisiones
+
+| Decisión | Estado | Quién la cierra |
+| --- | --- | --- |
+| Mantener diez agentes, sin crear un undécimo | Tomada | Devius |
+| APOLO propone la curaduría y Devius aprueba | Tomada: [ADR-001](docs/ADR-001-curadoria.md) aceptado el 2026-12-27 | Devius |
+| Objetivo: portafolio personal para presentar habilidades y proyectos | Tomada el 2026-12-27 | Devius |
+| Público del portafolio | `[PENDIENTE]` | Devius |
+| Proyectos que se mostrarán | `[PENDIENTE]` | Devius, con la propuesta de APOLO |
+| Hosting en Vercel; datos, login e imágenes en Supabase | Tomada el 2026-12-27 | Devius |
+| Panel de control con login y subida de imágenes comprimidas | Tomada el 2026-12-27 | Devius |
+| MINERVA y POSEIDÓN activos en el MVP | Tomada el 2026-12-27 | Devius |
+| Detalles de [ADR-002](docs/ADR-002-stack.md): Next.js, segundo factor obligatorio, bucket público y contingencia | Tomada: aceptado el 2026-12-27 | Devius |
+| Dominio | `[PENDIENTE]` | Devius, con la propuesta de ÉTER |
+| Forma de contacto | `[PENDIENTE]` | Devius |
+| Dónde se ejecutan los agentes | `[PENDIENTE]` | Devius |
+| Métricas de éxito | `[PENDIENTE]` | Devius |
+
+## Bloqueos y riesgos
+
+- **A tener en cuenta:** el repositorio es público. Cualquiera podrá leer estos documentos.
+- **Falta para los textos definitivos:** el público y la presentación de Devius.
+- **Riesgo:** Vercel Hobby solo admite uso personal o no comercial. El objetivo actual encaja; ofrecer servicios en el sitio obligaría a revisarlo.
+- **Riesgo:** el cron reduce las pausas de Supabase, pero no las evita con certeza. El plan alternativo está en ADR-002.
+- **Bloquea la curaduría:** falta la lista de proyectos candidatos y la evidencia de cada uno.
+- **Riesgo:** los prompts no se han probado. La primera tarea real puede obligar a ajustarlos.
+- **Riesgo:** los prompts están en `docs/prompts/` y en el catálogo externo, y pueden divergir. Si no coinciden, manda la versión de `docs/prompts/`.
+
+## Siguiente acción exacta
+
+Seguir el [orden de construcción](docs/architecture.md#orden-de-construcción-propuesto) desde el paso 1.
+
+## Cómo mantener este archivo
+
+Actualízalo al cerrar cada fase o al dejar el trabajo a medias. Cambia la fecha, el estado, las decisiones, los bloqueos y la siguiente acción. El historial queda en Git, así que aquí solo va el estado vigente.
