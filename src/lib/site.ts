@@ -1,14 +1,9 @@
 // Contenido general del sitio. Se edita en /admin/contenido y se guarda en site_content.
 // Lo que falta en la base de datos usa estos textos iniciales; lo que se guarda vacío no se muestra.
 
-export const DISCIPLINE_ART = {
-  composition: 'Composición gráfica',
-  flow: 'Pantallas conectadas',
-  code: 'Líneas de código',
-} as const
-export type DisciplineArt = keyof typeof DISCIPLINE_ART
+import { GLYPHS, type GlyphName } from './glyphs'
 
-export type Discipline = { id: string; title: string; text: string; art: DisciplineArt }
+export type Discipline = { id: string; title: string; text: string; glyph: GlyphName; tools: string[] }
 export type SiteLink = { label: string; url: string }
 
 /** Textos de una sola pieza: etiqueta en el panel, longitud máxima y si es obligatorio. */
@@ -23,8 +18,11 @@ export const TEXT_FIELDS = {
   heroButton: { label: 'Texto del botón', max: 30, required: true },
   ringText: { label: 'Texto del sello giratorio', max: 60 },
   statement: { label: 'Frase grande', max: 200 },
-  aboutTitle: { label: 'Título', max: 60 },
-  aboutText: { label: 'Tu historia', max: 4000 },
+  storyTitle: { label: 'Título', max: 60 },
+  storyText: { label: 'Tu historia', max: 4000 },
+  numbersText: { label: 'Texto', max: 600 },
+  teamsTitle: { label: 'Título', max: 80 },
+  teamsNote: { label: 'Etiqueta', max: 60 },
   disciplinesTitle: { label: 'Título', max: 60 },
   projectsTitle: { label: 'Título', max: 60, required: true },
   contactTitle: { label: 'Título', max: 80 },
@@ -49,6 +47,8 @@ export type SiteContent = Record<TextKey, string> & {
   heroWords: string[]
   wavePhrases: string[]
   statementAccents: string[]
+  numbersLines: string[]
+  teams: string[]
   reasons: string[]
   links: SiteLink[]
 }
@@ -58,12 +58,24 @@ export const STATEMENT_SLOTS = [
   'statement-1', 'statement-2', 'statement-3', 'statement-4',
   'statement-5', 'statement-6', 'statement-7', 'statement-8',
 ] as const
-export const IMAGE_SLOTS = ['hero-main', 'hero-second', 'about', ...STATEMENT_SLOTS] as const
-export type ImageSlot = (typeof IMAGE_SLOTS)[number]
+export const IMAGE_SLOTS = ['hero-main', 'hero-second', 'about', 'numbers-object', ...STATEMENT_SLOTS] as const
+export type FixedSlot = (typeof IMAGE_SLOTS)[number]
+/** Cada disciplina tiene además su propio hueco. */
+export type DisciplineSlot = `discipline-${string}`
+export type ImageSlot = FixedSlot | DisciplineSlot
+
+export const disciplineSlot = (id: string): DisciplineSlot => `discipline-${id}`
+export const isDisciplineSlot = (slot: string): slot is DisciplineSlot => /^discipline-[a-z0-9-]{1,80}$/.test(slot)
+export const isImageSlot = (slot: string): slot is ImageSlot =>
+  (IMAGE_SLOTS as readonly string[]).includes(slot) || isDisciplineSlot(slot)
+
 export type SiteImage = { path: string; alt: string; width: number; height: number }
-export type SiteImages = Partial<Record<ImageSlot, SiteImage>>
+/** Datos por hueco. Los de disciplina no se conocen de antemano. */
+export type BySlot<T> = { [slot in FixedSlot]?: T } & { [slot: DisciplineSlot]: T }
+export type SiteImages = BySlot<SiteImage>
 export type Site = SiteContent & { images: SiteImages }
 
+// Los textos de «Sobre mí» son de relleno a propósito: Devius los cambia desde el panel.
 export const defaultContent: SiteContent = {
   name: 'Devius',
   description: 'Portafolio de Devius: proyectos de diseño gráfico, UX/UI y desarrollo frontend.',
@@ -78,8 +90,13 @@ export const defaultContent: SiteContent = {
   ringText: 'Diseño gráfico ✳ UX/UI ✳ Frontend ✳',
   statement: 'Diseño la pieza, pienso cómo se usa y la convierto en código.',
   statementAccents: ['pieza', 'usa', 'código'],
-  aboutTitle: 'Sobre mí',
-  aboutText: '',
+  storyTitle: 'Aquí va tu título',
+  storyText: ':estrella: Este es un texto de ejemplo. :trebol: Aquí contarás quién eres :molino: y cómo llegaste a lo que haces hoy. Cada icono :estrella: se coloca desde el panel, en el punto de la frase que quieras. :globo:\n\n:estallido: Este es otro párrafo de ejemplo. Sirve para ver cómo respira la sección cuando la historia es más larga :flor: y se reparte en varias partes.',
+  numbersLines: ['00 años. :medias:', '00 proyectos :puntos:', 'de ejemplo. :estrella:'],
+  numbersText: 'Texto de ejemplo: aquí irán tus sectores :aro:, tus especialidades :puntos:, tus intereses :atomo: y los lugares donde trabajas :globo:. Una o dos frases son suficientes :ondas:, sin prisa.',
+  teamsTitle: 'Equipos con los que he trabajado',
+  teamsNote: '00 equipos · texto de ejemplo',
+  teams: ['Equipo uno', 'Equipo dos', 'Equipo tres', 'Equipo cuatro', 'Equipo cinco', 'Equipo seis', 'Equipo siete', 'Equipo ocho', 'Equipo nueve', 'Equipo diez'],
   disciplinesTitle: 'Lo que hago',
   projectsTitle: 'Proyectos',
   contactTitle: '¿Hablamos?',
@@ -97,9 +114,9 @@ export const defaultContent: SiteContent = {
   reviewTitle: 'Revisa tu mensaje',
   mailSubject: 'Contacto desde el portafolio',
   disciplines: [
-    { id: 'diseno-grafico', title: 'Diseño gráfico', text: 'Identidad, composición y piezas visuales.', art: 'composition' },
-    { id: 'ux-ui', title: 'UX/UI', text: 'Recorridos, interfaces y prototipos que se entienden.', art: 'flow' },
-    { id: 'frontend', title: 'Desarrollo frontend', text: 'Del diseño al navegador, con código propio.', art: 'code' },
+    { id: 'diseno-grafico', title: 'Diseño gráfico', text: 'Identidad, composición y piezas visuales.', glyph: 'd', tools: ['Herramienta 1', 'Herramienta 2', 'Herramienta 3'] },
+    { id: 'ux-ui', title: 'UX/UI', text: 'Recorridos, interfaces y prototipos que se entienden.', glyph: 'puntos', tools: ['Herramienta 1', 'Herramienta 2', 'Herramienta 3'] },
+    { id: 'frontend', title: 'Desarrollo frontend', text: 'Del diseño al navegador, con código propio.', glyph: 'molino', tools: ['HTML', 'CSS', 'React', 'Next.js'] },
   ],
   reasons: ['Una oferta de trabajo', 'Una colaboración', 'Un proyecto que viste aquí', 'Otra cosa'],
   links: [],
@@ -126,16 +143,23 @@ export function readContent(raw: unknown): SiteContent {
     if (value || !('required' in TEXT_FIELDS[key])) content[key] = value
   }
   if (Array.isArray(input.disciplines)) {
-    content.disciplines = input.disciplines.filter(isRecord).map((item) => ({
-      id: text(item.id),
-      title: text(item.title),
-      text: text(item.text),
-      art: Object.hasOwn(DISCIPLINE_ART, text(item.art)) ? (text(item.art) as DisciplineArt) : 'composition',
-    })).filter((item) => item.id && item.title)
+    content.disciplines = input.disciplines.filter(isRecord).map((item) => {
+      // Lo guardado antes de que existieran el icono y las herramientas usa los iniciales.
+      const initial = defaultContent.disciplines.find(({ id }) => id === item.id)
+      return {
+        id: text(item.id),
+        title: text(item.title),
+        text: text(item.text),
+        glyph: Object.hasOwn(GLYPHS, text(item.glyph)) ? (text(item.glyph) as GlyphName) : initial?.glyph ?? 'd',
+        tools: Array.isArray(item.tools) ? item.tools.map(text).filter(Boolean) : initial?.tools ?? [],
+      }
+    }).filter((item) => item.id && item.title)
   }
   if (Array.isArray(input.heroWords)) content.heroWords = input.heroWords.map(text).filter(Boolean)
   if (Array.isArray(input.wavePhrases)) content.wavePhrases = input.wavePhrases.map(text).filter(Boolean)
   if (Array.isArray(input.statementAccents)) content.statementAccents = input.statementAccents.map(text).filter(Boolean)
+  if (Array.isArray(input.numbersLines)) content.numbersLines = input.numbersLines.map(text).filter(Boolean)
+  if (Array.isArray(input.teams)) content.teams = input.teams.map(text).filter(Boolean)
   if (Array.isArray(input.reasons)) {
     const reasons = input.reasons.map(text).filter(Boolean)
     if (reasons.length > 0) content.reasons = reasons
@@ -167,6 +191,20 @@ export function parseContent(raw: unknown): { ok: true; content: SiteContent } |
   if (new Set(disciplines.map((item) => item.id)).size !== disciplines.length) return fail('Petición no válida.')
   if (disciplines.some((item) => !text(item.title) || text(item.title).length > 40 || text(item.text).length > 200)) {
     return fail('Cada disciplina necesita un nombre de hasta 40 caracteres y un texto de hasta 200.')
+  }
+
+  if (disciplines.some((item) => {
+    const tools = list(item.tools).map(text).filter(Boolean)
+    return tools.length > 8 || tools.some((tool) => tool.length > 30)
+  })) return fail('Cada disciplina admite 8 herramientas como máximo, de hasta 30 caracteres.')
+
+  const numbersLines = list(raw.numbersLines).map(text).filter(Boolean)
+  if (numbersLines.length > 4 || numbersLines.some((item) => item.length > 50)) {
+    return fail('El titular de cifras admite 4 líneas como máximo, de hasta 50 caracteres con sus iconos.')
+  }
+  const teams = list(raw.teams).map(text).filter(Boolean)
+  if (teams.length > 30 || teams.some((item) => item.length > 40)) {
+    return fail('Los equipos pueden ser 30 como máximo, de hasta 40 caracteres.')
   }
 
   const heroWords = list(raw.heroWords).map(text).filter(Boolean)
@@ -204,5 +242,5 @@ export function parseContent(raw: unknown): { ok: true; content: SiteContent } |
 }
 
 /** Qué partes tienen contenido suficiente para mostrarse. */
-export const hasAbout = (site: Site) => Boolean(site.aboutText || site.images.about)
+export const hasAbout = (site: Site) => Boolean(site.storyTitle || site.storyText || site.images.about)
 export const hasContact = (site: Site) => Boolean(site.email)

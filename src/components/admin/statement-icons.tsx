@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import { removeSiteImage, type ActionResult } from '@/app/admin/actions'
 import { IMAGE_TYPES } from '@/lib/images/rules'
-import { STATEMENT_SLOTS, type ImageSlot } from '@/lib/site'
+import { STATEMENT_SLOTS, type BySlot } from '@/lib/site'
 import { Icon } from './icons'
 import { dangerButton, iconButton } from './ui'
 import { uploadSiteImage } from './upload-site-image'
@@ -11,7 +11,7 @@ import { uploadSiteImage } from './upload-site-image'
 const accept = Object.keys(IMAGE_TYPES).join(',')
 
 /** Iconos que aparecen alrededor de la frase. Se pueden subir varios a la vez. */
-export function StatementIcons({ images }: { images: Partial<Record<ImageSlot, { url: string }>> }) {
+export function StatementIcons({ images }: { images: BySlot<{ url: string }> }) {
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   const used = STATEMENT_SLOTS.filter((slot) => images[slot])

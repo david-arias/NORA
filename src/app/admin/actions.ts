@@ -9,7 +9,7 @@ import { IMAGE_BUCKET, SITE_FOLDER } from '@/lib/env'
 import { inspectImage } from '@/lib/images/inspect'
 import { IMAGE_TYPES, isImageMime, isProjectImagePath, isUuid, rejectReason } from '@/lib/images/rules'
 import { saveErrorMessage, type ProjectInput } from '@/lib/project-form'
-import { IMAGE_SLOTS, parseContent, type ImageSlot, type SiteContent } from '@/lib/site'
+import { disciplineSlot, isDisciplineSlot, isImageSlot, parseContent, type BySlot, type ImageSlot, type SiteContent } from '@/lib/site'
 import { slugify } from '@/lib/slug'
 
 export type ActionResult = { ok: true } | { ok: false; error: string }
@@ -203,7 +203,7 @@ function revalidateEverything() {
   revalidatePath('/', 'layout')
 }
 
-export async function saveSite(input: SiteContent, alts: Partial<Record<ImageSlot, string>>): Promise<ActionResult> {
+export async function saveSite(input: SiteContent, alts: BySlot<string>): Promise<ActionResult> {
   const supabase = await requireAdmin()
   const parsed = parseContent(input)
   if (!parsed.ok) return parsed
@@ -227,6 +227,11 @@ export async function saveSite(input: SiteContent, alts: Partial<Record<ImageSlo
   if (results.some(({ error }) => error)) {
     return { ok: false, error: 'No se pudo guardar. Tus cambios siguen en pantalla; vuelve a intentarlo.' }
   }
+  // La imagen de una tarjeta que ya no existe no se vería en ningún sitio: se retira con ella.
+  const kept = new Set<string>(parsed.content.disciplines.map(({ id }) => disciplineSlot(id)))
+  for (const { slot } of images) {
+    if (isDisciplineSlot(slot) && !kept.has(slot)) await removeSiteImage(slot)
+  }
   revalidateEverything()
   return { ok: true }
 }
@@ -234,7 +239,7 @@ export async function saveSite(input: SiteContent, alts: Partial<Record<ImageSlo
 export async function setSiteImage(slot: ImageSlot, path: string, altText: string): Promise<ActionResult> {
   const supabase = await requireAdmin()
   const alt = String(altText).trim()
-  if (!IMAGE_SLOTS.includes(slot) || !isProjectImagePath(path, SITE_FOLDER) || alt.length > 300) {
+  if (!isImageSlot(slot) || !isProjectImagePath(path, SITE_FOLDER) || alt.length > 300) {
     return { ok: false, error: 'Petición no válida.' }
   }
   if (slot === 'about' && !alt) return { ok: false, error: 'Describe tu foto antes de subirla.' }

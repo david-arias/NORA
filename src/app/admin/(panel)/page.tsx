@@ -9,8 +9,8 @@ import { requireAdmin } from '@/lib/auth'
 import { publicImageUrl } from '@/lib/content'
 import { fetchSite } from '@/lib/content/query'
 import { count, fileSize, timeAgo } from '@/lib/format'
-import { SLOT_INFO } from '@/lib/media'
-import { IMAGE_SLOTS } from '@/lib/site'
+import { slotInfo } from '@/lib/media'
+import { defaultContent, disciplineSlot, type ImageSlot } from '@/lib/site'
 
 export const metadata: Metadata = { title: 'Resumen' }
 
@@ -29,11 +29,18 @@ export default async function OverviewPage() {
   const ready = drafts.filter((project) => project.missing.length === 0)
   const images = projects.reduce((total, project) => total + project.imageCount, 0)
   const bytes = projects.reduce((total, project) => total + project.imageBytes, 0)
-  const slots = IMAGE_SLOTS.filter((slot) => site.images[slot])
+  const slots = Object.keys(site.images) as ImageSlot[]
+  const sample = [
+    site.storyText === defaultContent.storyText && 'historia',
+    site.numbersText === defaultContent.numbersText && 'cifras',
+    site.teams.join() === defaultContent.teams.join() && 'equipos',
+  ].filter(Boolean)
+  const plainCards = site.disciplines.filter(({ id }) => !site.images[disciplineSlot(id)])
 
   const todo: { href: string; label: string; note: string }[] = [
     !site.email && { href: sectionHref('contacto'), label: 'Añade tu correo', note: 'Sin él no aparece la página de contacto' },
-    !site.aboutText && { href: sectionHref('sobre-mi'), label: 'Cuenta tu historia', note: site.images.about ? 'La sección solo muestra tu foto' : 'Sin texto ni foto, la sección no aparece' },
+    sample.length > 0 && { href: sectionHref('sobre-mi'), label: 'Cambia los textos de ejemplo', note: `El sitio aún los muestra en: ${sample.join(', ')}` },
+    plainCards.length > 0 && { href: sectionHref('bento'), label: 'Sube las imágenes de «Lo que hago»', note: `Con dibujo provisional: ${plainCards.map(({ title }) => title).join(', ')}` },
     !site.images.about && { href: sectionHref('sobre-mi'), label: 'Sube tu foto', note: 'Acompaña a tu historia' },
     !site.intro && { href: sectionHref('portada'), label: 'Escribe tu presentación breve', note: 'Va debajo del titular' },
     (!site.images['hero-main'] || !site.images['hero-second']) && { href: sectionHref('portada'), label: 'Completa las imágenes de la portada', note: 'Se ve una ilustración provisional' },
@@ -98,17 +105,17 @@ export default async function OverviewPage() {
               )}
             </Card>
           </div>
-          <Card title="Imágenes del sitio" hint="Las que están puestas en la portada y en «Sobre mí».">
+          <Card title="Imágenes del sitio" hint="Las que has puesto fuera de los proyectos.">
             {slots.length === 0 ? (
               <Link href={sectionHref('portada')} className="button button-quiet w-fit">Subir la primera</Link>
             ) : (
               <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                 {slots.map((slot) => (
                   <li key={slot}>
-                    <Link href={sectionHref(SLOT_INFO[slot].section)} className="grid gap-2 no-underline">
+                    <Link href={sectionHref(slotInfo(slot).section)} className="grid gap-2 no-underline">
                       {/* eslint-disable-next-line @next/next/no-img-element -- miniatura del panel: no gasta transformaciones */}
                       <img src={publicImageUrl(site.images[slot]!.path)} alt="" className="aspect-square w-full rounded-xl border border-white/10 bg-black/30 object-contain p-2" />
-                      {SLOT_INFO[slot].label}
+                      {slotInfo(slot, site.disciplines).label}
                     </Link>
                   </li>
                 ))}

@@ -1,15 +1,18 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import { Numbers, Story, Teams } from '@/components/site/about'
 import { Bento } from '@/components/site/bento'
 import { toCard } from '@/components/site/cover'
+import { DisciplinePanel } from '@/components/site/discipline-panel'
 import { Hero } from '@/components/site/hero'
 import { ProjectRail } from '@/components/site/project-rail'
 import { Statement } from '@/components/site/statement'
 import { FIGURE_COUNT, StatementFigure } from '@/components/site/statement-figures'
+import { SwapTitle } from '@/components/site/swap-title'
 import { WaveBand } from '@/components/site/wave-band'
 import { quietButton, sectionTitle, wrap } from '@/components/site/ui'
 import { getContent } from '@/lib/content'
-import { hasAbout, hasContact, STATEMENT_SLOTS } from '@/lib/site'
+import { disciplineSlot, hasAbout, hasContact, STATEMENT_SLOTS } from '@/lib/site'
 import { splitBeats } from '@/lib/statement'
 
 const section = 'py-[clamp(72px,10vw,150px)]'
@@ -22,7 +25,6 @@ export default async function HomePage() {
     label: site.disciplines.find(({ id }) => id === project.discipline)?.title ?? null,
   }))
   const contact = hasContact(site)
-  const photo = site.images.about
   const uploaded = STATEMENT_SLOTS.flatMap((slot) => site.images[slot] ?? [])
   const icons = uploaded.length > 0
     ? uploaded.map(({ path }) => (
@@ -38,31 +40,24 @@ export default async function HomePage() {
 
       {site.statement && <Statement text={site.statement} beats={splitBeats(site.statement, site.statementAccents)} icons={icons} />}
 
-      {hasAbout(site) && (
-        <section id="sobre-mi" className={`${wrap} ${section} grid scroll-mt-10 items-center gap-[clamp(28px,6vw,100px)] ${photo ? 'md:grid-cols-[1fr_1.5fr]' : ''}`}>
-          {photo && (
-            <Image
-              src={imageUrl(photo.path)}
-              alt={photo.alt}
-              width={photo.width}
-              height={photo.height}
-              sizes="(max-width: 768px) 260px, 520px"
-              className="reveal aspect-[.85] w-full rounded-r-full bg-surface object-cover max-md:max-w-[260px]"
-            />
-          )}
-          <div className="reveal">
-            <h2 className={sectionTitle}>{site.aboutTitle || site.menuAbout}</h2>
-            {site.aboutText.split(/\n\s*\n/).filter(Boolean).map((paragraph, index) => (
-              <p key={index} className="mt-6 max-w-[58ch] text-[clamp(1.125rem,1.7vw,1.4375rem)] whitespace-pre-line">{paragraph}</p>
-            ))}
-          </div>
-        </section>
-      )}
+      {hasAbout(site) && <Story site={site} imageUrl={imageUrl} />}
+
+      {(site.numbersLines.length > 0 || site.numbersText) && <Numbers site={site} imageUrl={imageUrl} />}
+
+      {site.teams.length > 0 && <Teams site={site} />}
 
       {site.disciplines.length > 0 && (
-        <section className={`${wrap} ${section} grid gap-12`} aria-label={site.disciplinesTitle || 'Disciplinas'}>
-          {site.disciplinesTitle && <h2 className={`${sectionTitle} reveal`}>{site.disciplinesTitle}</h2>}
-          <Bento items={site.disciplines} label={site.disciplinesTitle || 'Disciplinas'} />
+        <section className={`${wrap} ${section} grid gap-[clamp(28px,4vw,56px)]`} aria-label={site.disciplinesTitle || 'Disciplinas'}>
+          {site.disciplinesTitle && <SwapTitle text={site.disciplinesTitle} />}
+          <Bento
+            label={site.disciplinesTitle || 'Disciplinas'}
+            items={site.disciplines.map((item, index) => ({
+              id: item.id,
+              title: item.title,
+              glyph: item.glyph,
+              panel: <DisciplinePanel item={item} index={index} image={site.images[disciplineSlot(item.id)]} imageUrl={imageUrl} />,
+            }))}
+          />
         </section>
       )}
 

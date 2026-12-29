@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { splitGlyphs } from '../src/lib/glyphs'
 import { mailLink, personError } from '../src/lib/contact'
 import { moveItem } from '../src/lib/move-item'
 import { saveErrorMessage } from '../src/lib/project-form'
@@ -6,6 +7,7 @@ import { mosaic } from '../src/lib/shapes'
 import { defaultContent, parseContent, readContent } from '../src/lib/site'
 import { slugify } from '../src/lib/slug'
 import { splitBeats } from '../src/lib/statement'
+import { toolLogo } from '../src/lib/tools'
 
 it('crea direcciones válidas', () => {
   expect(slugify('  Diseño & Ilustración: Año 2026! ')).toBe('diseno-ilustracion-ano-2026')
@@ -26,10 +28,10 @@ it('muestra los avisos de publicación y oculta los errores internos', () => {
 })
 
 describe('contenido del sitio', () => {
-  it('sin nada guardado usa los textos iniciales, sin inventar presentación, historia ni correo', () => {
+  it('sin nada guardado usa los textos iniciales, sin inventar presentación ni correo', () => {
     const content = readContent({})
     expect(content).toEqual(defaultContent)
-    expect([content.intro, content.aboutText, content.email, content.links]).toEqual(['', '', '', []])
+    expect([content.intro, content.email, content.links]).toEqual(['', '', []])
   })
 
   it('respeta lo que se deja vacío a propósito, salvo lo obligatorio', () => {
@@ -37,6 +39,14 @@ describe('contenido del sitio', () => {
     expect(content.statement).toBe('')
     expect(content.disciplines).toEqual([])
     expect(content.name).toBe(defaultContent.name)
+  })
+
+  it('completa las disciplinas guardadas antes de tener icono y herramientas', () => {
+    const [saved, other] = readContent({
+      disciplines: [{ id: 'ux-ui', title: 'Mi UX', text: 'Mío', art: 'flow' }, { id: 'x', title: 'Otra', glyph: 'nada', tools: [' Figma ', ''] }],
+    }).disciplines
+    expect(saved).toEqual({ ...defaultContent.disciplines[1], title: 'Mi UX', text: 'Mío' })
+    expect(other).toMatchObject({ glyph: 'd', tools: ['Figma'] })
   })
 
   it('ignora datos mal formados en lugar de fallar', () => {
@@ -55,9 +65,24 @@ describe('contenido del sitio', () => {
       { headline: '' }, { email: 'sin-arroba' }, { email: 'a@b.co?bcc=x@y.zz' }, { intro: '[Pendiente: texto]' },
       { reasons: [' '] }, { links: [{ label: 'Web', url: 'http://a.co' }] }, { name: 'a'.repeat(61) },
       { wavePhrases: ['a'.repeat(41)] }, { wavePhrases: Array(9).fill('a') }, { statementAccents: Array(9).fill('a') },
+      { teams: Array(31).fill('a') }, { numbersLines: Array(5).fill('a') },
+      { disciplines: [{ ...defaultContent.disciplines[0], tools: Array(9).fill('a') }] },
       { disciplines: [defaultContent.disciplines[0], defaultContent.disciplines[0]] },
     ]) expect(save(change).ok, JSON.stringify(change)).toBe(false)
   })
+})
+
+it('separa los iconos del texto y deja intacto lo que no es un icono', () => {
+  expect(splitGlyphs('Hola :estrella:, son las 10:30:45 :nada: :aro:')).toEqual([
+    { text: 'Hola ' }, { glyph: 'estrella', after: ',' }, { text: ' son las 10:30:45 :nada: ' }, { glyph: 'aro', after: '' },
+  ])
+  expect(splitGlyphs('')).toEqual([])
+})
+
+it('reconoce herramientas aunque se escriban distinto', () => {
+  expect(toolLogo('next.js')).toBe(toolLogo('NextJS'))
+  expect(toolLogo('CSS3')).toBe(toolLogo('css'))
+  expect(toolLogo('constructor')).toBeNull()
 })
 
 describe('frase animada', () => {

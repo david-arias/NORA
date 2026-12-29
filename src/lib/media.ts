@@ -1,19 +1,29 @@
 import { sectionHref, type SectionId } from './admin-sections'
-import { STATEMENT_SLOTS, type ImageSlot } from './site'
+import { disciplineSlot, isDisciplineSlot, STATEMENT_SLOTS, type Discipline, type FixedSlot, type ImageSlot } from './site'
 import type { ProjectStatus } from './types'
 
 type SlotInfo = { label: string; section: SectionId; effect: string }
 
-/** Nombre de cada hueco del sitio, dónde se edita y qué pasa si se queda sin imagen. */
-export const SLOT_INFO: Record<ImageSlot, SlotInfo> = {
+/** Nombre de cada hueco fijo del sitio, dónde se edita y qué pasa si se queda sin imagen. */
+export const SLOT_INFO: Record<FixedSlot, SlotInfo> = {
   'hero-main': { label: 'Imagen principal', section: 'portada', effect: 'La portada volverá a mostrar la ilustración provisional en su lugar.' },
   'hero-second': { label: 'Imagen secundaria', section: 'portada', effect: 'La portada volverá a mostrar la ilustración provisional en su lugar.' },
   about: { label: 'Tu foto', section: 'sobre-mi', effect: 'La sección «Sobre mí» se quedará sin foto.' },
+  'numbers-object': { label: 'Objeto flotante', section: 'sobre-mi', effect: 'Junto a las cifras volverá a verse el dibujo provisional.' },
   ...(Object.fromEntries(STATEMENT_SLOTS.map((slot, index) => [slot, {
     label: `Icono ${index + 1} de la frase`,
     section: 'portada',
     effect: 'Dejará de aparecer alrededor de la frase. Si era el último icono, vuelven los dibujos provisionales.',
   }])) as Record<(typeof STATEMENT_SLOTS)[number], SlotInfo>),
+}
+
+/** Datos de cualquier hueco. Uno que este mapa aún no conozca sigue contando como en uso. */
+export function slotInfo(slot: ImageSlot, disciplines: Pick<Discipline, 'id' | 'title'>[] = []): SlotInfo {
+  if (isDisciplineSlot(slot)) {
+    const title = disciplines.find(({ id }) => disciplineSlot(id) === slot)?.title
+    return { label: `Tarjeta ${title ? `«${title}»` : 'de disciplina'}`, section: 'bento', effect: 'La tarjeta volverá a mostrar el dibujo provisional.' }
+  }
+  return SLOT_INFO[slot] ?? { label: slot, section: 'portada', effect: 'Dejará de verse en el sitio.' }
 }
 
 export type MediaUse =
@@ -35,6 +45,7 @@ export function matchUses(
   files: MediaFile[],
   projectImages: ProjectImageRow[],
   siteImages: { slot: ImageSlot; path: string }[],
+  disciplines: Pick<Discipline, 'id' | 'title'>[] = [],
 ): MediaItem[] {
   const uses = new Map<string, MediaUse>()
   for (const { id, storage_path, is_cover, project } of projectImages) {
@@ -50,9 +61,8 @@ export function matchUses(
     })
   }
   for (const { slot, path } of siteImages) {
-    // Un hueco que este mapa aún no conozca sigue contando como en uso.
-    const info = SLOT_INFO[slot] ?? { label: slot, section: 'portada', effect: 'Dejará de verse en el sitio.' }
-    uses.set(path, { kind: 'site', slot, label: `Sitio: ${info.label.toLowerCase()}`, href: sectionHref(info.section), effect: info.effect })
+    const info = slotInfo(slot, disciplines)
+    uses.set(path, { kind: 'site', slot, label: `Sitio: ${info.label[0].toLowerCase()}${info.label.slice(1)}`, href: sectionHref(info.section), effect: info.effect })
   }
   return files.map((file) => ({ ...file, use: uses.get(file.path) ?? null }))
 }

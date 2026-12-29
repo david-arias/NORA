@@ -35,3 +35,19 @@ export const GLYPHS = {
 
 export type GlyphName = keyof typeof GLYPHS
 export const GLYPH_NAMES = Object.keys(GLYPHS) as GlyphName[]
+
+export type RichPart = { text: string } | { glyph: GlyphName; after: string }
+
+/** Separa los iconos escritos como :nombre: del texto. La puntuación que sigue a un icono va pegada a él. */
+export function splitGlyphs(text: string): RichPart[] {
+  const parts: RichPart[] = []
+  let end = 0
+  for (const match of text.matchAll(/:([a-z]+):([.,;:!?…)»]*)/g)) {
+    if (!Object.hasOwn(GLYPHS, match[1])) continue
+    if (match.index > end) parts.push({ text: text.slice(end, match.index) })
+    parts.push({ glyph: match[1] as GlyphName, after: match[2] })
+    end = match.index + match[0].length
+  }
+  if (end < text.length) parts.push({ text: text.slice(end) })
+  return parts
+}

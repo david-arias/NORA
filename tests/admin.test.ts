@@ -36,6 +36,10 @@ describe('matchUses', () => {
     expect(b.use).toMatchObject({ kind: 'site', slot: 'about' })
     expect(c.use).toBeNull()
   })
+  it('nombra la tarjeta a la que pertenece una imagen', () => {
+    const [item] = matchUses([file('a')], [], [{ slot: 'discipline-ux-ui', path: 'a' }], [{ id: 'ux-ui', title: 'UX/UI' }])
+    expect(item.use).toMatchObject({ label: 'Sitio: tarjeta «UX/UI»', href: '/admin/contenido?seccion=bento' })
+  })
   it('un hueco desconocido cuenta como en uso', () => {
     expect(matchUses([file('a')], [], [{ slot: 'nuevo' as never, path: 'a' }])[0].use).not.toBeNull()
   })

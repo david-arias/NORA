@@ -2,19 +2,20 @@ import 'server-only'
 import { requireAdmin } from './auth'
 import { IMAGE_BUCKET } from './env'
 import { matchUses, type MediaItem, type ProjectImageRow } from './media'
-import type { ImageSlot } from './site'
+import { readContent, type ImageSlot } from './site'
 
 /** Todos los archivos subidos, los más recientes primero, con el lugar donde se usan. */
 export async function getMedia(): Promise<MediaItem[]> {
   const supabase = await requireAdmin()
   const bucket = supabase.storage.from(IMAGE_BUCKET)
-  const [root, projectImages, siteImages] = await Promise.all([
+  const [root, projectImages, siteImages, content] = await Promise.all([
     bucket.list('', { limit: 1000 }),
     supabase.from('project_images').select('id, storage_path, is_cover, project:projects (id, title, status)'),
     supabase.from('site_images').select('slot, path'),
+    supabase.from('site_content').select('content').single(),
   ])
   // Si falla una consulta no se sigue: una imagen en uso podría aparecer como sin usar.
-  const failed = root.error ?? projectImages.error ?? siteImages.error
+  const failed = root.error ?? projectImages.error ?? siteImages.error ?? content.error
   if (failed) throw new Error('No se pudieron cargar las imágenes', { cause: failed })
 
   const folders = await Promise.all(root.data!.map(async ({ name }) => {
@@ -30,5 +31,6 @@ export async function getMedia(): Promise<MediaItem[]> {
     folders.flat().sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     projectImages.data as unknown as ProjectImageRow[],
     siteImages.data as { slot: ImageSlot; path: string }[],
+    readContent(content.data!.content).disciplines,
   )
 }

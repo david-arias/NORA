@@ -78,6 +78,10 @@
   --animate-fall: fall 1.5s cubic-bezier(.2, .7, .25, 1) both;
   --animate-bob: bob 7s ease-in-out infinite;
   --animate-sway: sway 3.8s ease-in-out infinite;
+  --animate-swap-in: swap-in .26s cubic-bezier(.3, 1.6, .5, 1) backwards;
+  --animate-relay-in: relay-in .7s var(--ease-expo) both;
+  --animate-relay-out: relay-out .45s cubic-bezier(.6, 0, .8, .3) both;
+  --animate-figure: figure .8s var(--ease-expo) backwards, bob 6s ease-in-out .8s infinite;
   --animate-turn: turn 14s linear infinite;
   --animate-rise: rise .6s var(--ease-expo) backwards;
 }
@@ -91,6 +95,10 @@
 }
 @keyframes bob { 50% { transform: translateY(-10px); } }
 @keyframes sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: translateY(18px) rotate(5deg); } }
+@keyframes swap-in { from { rotate: -60deg; scale: .2; } }
+@keyframes relay-in { from { opacity: 0; transform: translateY(90%); filter: blur(6px); } }
+@keyframes relay-out { to { opacity: 0; transform: translateY(-90%); filter: blur(6px); } }
+@keyframes figure { from { opacity: 0; transform: translateY(48px) scale(.94); } }
 @keyframes turn { to { transform: rotate(1turn); } }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
 @keyframes reveal { from { opacity: 0; transform: translateY(40px); } }

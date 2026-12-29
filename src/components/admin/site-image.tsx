@@ -61,7 +61,7 @@ export function SiteImage({
       </div>
       <label className="field">
         <span>
-          Texto alternativo de {name}
+          Texto alternativo {`de ${name}`.replace(/^de el /, 'del ')}
           <small>
             {required ? 'Describe lo que se ve. Hace falta para subirla.' : 'Describe lo que se ve. Vacío si es solo decoración.'}
           </small>

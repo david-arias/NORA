@@ -5,15 +5,17 @@ import { useEffect, useRef, useState, useTransition } from 'react'
 import { saveSite } from '@/app/admin/actions'
 import { CONTENT_SECTIONS, readSection, sectionHref, type SectionId } from '@/lib/admin-sections'
 import {
-  DISCIPLINE_ART,
+  disciplineSlot,
   TEXT_FIELDS,
+  type BySlot,
   type Discipline,
-  type DisciplineArt,
   type ImageSlot,
   type SiteContent,
   type SiteLink,
   type TextKey,
 } from '@/lib/site'
+import { GlyphPicker, ToolsField } from './discipline-fields'
+import { IconText } from './icon-text'
 import { Icon } from './icons'
 import { ListActions } from './list-actions'
 import { SaveBar, type SaveMessage } from './save-bar'
@@ -29,26 +31,30 @@ const HINTS: Partial<Record<TextKey, string>> = {
   intro: 'Una o dos frases debajo del titular.',
   description: 'Lo que muestran Google y las redes al compartir el sitio.',
   statement: 'Se arma por partes al bajar la página. Las comas y los puntos marcan las pausas.',
-  aboutText: 'Deja una línea en blanco entre párrafos. La sección aparece cuando hay texto o foto.',
+  storyText: 'Deja una línea en blanco entre párrafos. Toca un icono para insertarlo donde esté el cursor.',
+  numbersText: 'Una o dos frases. Toca un icono para insertarlo donde esté el cursor.',
+  teamsNote: 'Va en una pastilla debajo del título.',
   contactLabel: 'También es el botón de la cabecera.',
   email: 'Será visible para cualquiera. Sin correo no se muestran el botón, la página ni el formulario de contacto.',
   availability: 'Aparece en el menú y en la página de contacto.',
 }
-const LONG: TextKey[] = ['description', 'intro', 'statement', 'aboutText']
+const LONG: TextKey[] = ['description', 'intro', 'statement']
 
 export function SiteEditor({
   content: initial,
   images,
 }: {
   content: SiteContent
-  images: Partial<Record<ImageSlot, { url: string; alt: string }>>
+  images: BySlot<{ url: string; alt: string }>
 }) {
   const [content, setContent] = useState(initial)
   const [reasons, setReasons] = useState(initial.reasons.join('\n'))
   const [wavePhrases, setWavePhrases] = useState(initial.wavePhrases.join('\n'))
   const [accents, setAccents] = useState(initial.statementAccents.join('\n'))
+  const [numbersLines, setNumbersLines] = useState(initial.numbersLines.join('\n'))
+  const [teams, setTeams] = useState(initial.teams.join('\n'))
   const [heroWords, setHeroWords] = useState(initial.heroWords.join('\n'))
-  const [alts, setAlts] = useState<Partial<Record<ImageSlot, string>>>(() =>
+  const [alts, setAlts] = useState<BySlot<string>>(() =>
     Object.fromEntries(Object.entries(images).map(([slot, image]) => [slot, image.alt])),
   )
   const [dirty, setDirty] = useState(false)
@@ -97,7 +103,7 @@ export function SiteEditor({
     startTransition(async () => {
       try {
         const result = await saveSite(
-          { ...content, heroWords: heroWords.split('\n'), wavePhrases: wavePhrases.split('\n'), statementAccents: accents.split('\n'), reasons: reasons.split('\n') },
+          { ...content, heroWords: heroWords.split('\n'), wavePhrases: wavePhrases.split('\n'), statementAccents: accents.split('\n'), numbersLines: numbersLines.split('\n'), teams: teams.split('\n'), reasons: reasons.split('\n') },
           alts,
         )
         if (!result.ok) return setMessage({ ok: false, text: result.error })
@@ -124,13 +130,24 @@ export function SiteEditor({
           {HINTS[key] && <small>{HINTS[key]}</small>}
         </span>
         {LONG.includes(key) ? (
-          <textarea rows={key === 'aboutText' ? 8 : 2} {...shared} />
+          <textarea rows={2} {...shared} />
         ) : (
           <input type={key === 'email' ? 'email' : 'text'} {...shared} />
         )}
       </label>
     )
   }
+
+  const iconField = (key: TextKey, rows: number) => (
+    <IconText
+      label={TEXT_FIELDS[key].label}
+      hint={HINTS[key] ?? ''}
+      value={content[key]}
+      rows={rows}
+      max={TEXT_FIELDS[key].max}
+      onChange={(value) => set(key, value)}
+    />
+  )
 
   const image = (slot: ImageSlot, name: string, hint: string, required = false) => (
     <SiteImage
@@ -262,11 +279,37 @@ export function SiteEditor({
       {part(
         'sobre-mi',
         <>
-          <Card title="Historia">
-            {field('aboutTitle')}
-            {field('aboutText')}
-          </Card>
-          <Card title="Foto">{image('about', 'tu foto', 'WebP, AVIF, JPEG o PNG.', true)}</Card>
+          <div className="grid gap-5">
+            <Card title="Historia" hint="Título grande y texto con iconos. Al título, el sitio le cambia letras por formas.">
+              {field('storyTitle')}
+              {iconField('storyText', 10)}
+            </Card>
+            <Card title="Cifras" hint="Titular de varias líneas, texto y objeto flotante.">
+              <IconText
+                label="Titular"
+                hint="Una línea por renglón, hasta 4. Los números cuentan desde cero al aparecer."
+                value={numbersLines}
+                rows={3}
+                onChange={(value) => {
+                  setNumbersLines(value)
+                  setDirty(true)
+                  setMessage(null)
+                }}
+              />
+              {iconField('numbersText', 4)}
+            </Card>
+            <Card title="Equipos" hint="Los nombres se relevan por tandas. Sin nombres, no aparece.">
+              {field('teamsTitle')}
+              {field('teamsNote')}
+              {lines('Nombres', 'Uno por línea, hasta 30.', teams, setTeams)}
+            </Card>
+          </div>
+          <div className="grid gap-5">
+            <Card title="Objeto flotante" hint="Acompaña a las cifras. Sin imagen se ve un dibujo provisional.">
+              {image('numbers-object', 'el objeto flotante', 'PNG o WebP con fondo transparente, cuadrado, de unos 800 × 800 px.')}
+            </Card>
+            <Card title="Foto" hint="Opcional. Va a la izquierda de tu historia.">{image('about', 'tu foto', 'WebP, AVIF, JPEG o PNG, vertical.', true)}</Card>
+          </div>
         </>,
         split,
       )}
@@ -275,66 +318,56 @@ export function SiteEditor({
         'bento',
         <>
           <Card title="Título de la sección">{field('disciplinesTitle')}</Card>
-          <Card title="Tarjetas" hint="Hasta seis. El orden es el mismo que en el sitio.">
-            <div className="grid gap-4 xl:grid-cols-2">
-              {content.disciplines.map((item, index) => (
-                <fieldset key={item.id} className={box}>
-                  <legend className="sr-only">Disciplina {index + 1}</legend>
-                  <div className="columns">
-                    <label className="field">
-                      Disciplina
-                      <input
-                        value={item.title}
-                        required
-                        maxLength={40}
-                        onChange={(e) => setDiscipline(item.id, { title: e.target.value })}
-                      />
-                    </label>
-                    <label className="field">
-                      Ilustración
-                      <select value={item.art} onChange={(e) => setDiscipline(item.id, { art: e.target.value as DisciplineArt })}>
-                        {Object.entries(DISCIPLINE_ART).map(([art, label]) => (
-                          <option key={art} value={art}>
-                            {label}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  </div>
-                  <label className="field">
-                    Texto
-                    <textarea
-                      rows={2}
-                      value={item.text}
-                      maxLength={200}
-                      onChange={(e) => setDiscipline(item.id, { text: e.target.value })}
-                    />
-                  </label>
+          {content.disciplines.map((item, index) => {
+            const slot = disciplineSlot(item.id)
+            const name = item.title || `disciplina ${index + 1}`
+            return (
+              <Card
+                key={item.id}
+                title={item.title || 'Disciplina nueva'}
+                action={
                   <ListActions
                     items={content.disciplines}
                     index={index}
-                    name={item.title}
+                    name={name}
                     onChange={(next) => set('disciplines', next)}
+                    onRemove={() => {
+                      if (images[slot] && !window.confirm(`¿Quitar «${name}»? Al guardar se borra también su imagen.`)) return
+                      set('disciplines', content.disciplines.filter(({ id }) => id !== item.id))
+                    }}
                   />
-                </fieldset>
-              ))}
-            </div>
-            {content.disciplines.length < 6 && (
-              <button
-                type="button"
-                className="button button-quiet w-fit"
-                onClick={() =>
-                  set('disciplines', [
-                    ...content.disciplines,
-                    { id: crypto.randomUUID(), title: '', text: '', art: 'composition' },
-                  ])
                 }
               >
-                <Icon name="plus" />
-                Añadir disciplina
-              </button>
-            )}
-          </Card>
+                <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+                  <div className="grid gap-5">
+                    <label className="field">
+                      Nombre
+                      <input value={item.title} required maxLength={40} onChange={(e) => setDiscipline(item.id, { title: e.target.value })} />
+                    </label>
+                    <label className="field">
+                      Texto
+                      <textarea rows={3} value={item.text} maxLength={200} onChange={(e) => setDiscipline(item.id, { text: e.target.value })} />
+                    </label>
+                    <GlyphPicker value={item.glyph} name={name} onChange={(glyph) => setDiscipline(item.id, { glyph })} />
+                    <ToolsField value={item.tools} onChange={(tools) => setDiscipline(item.id, { tools })} />
+                  </div>
+                  {initial.disciplines.some(({ id }) => id === item.id)
+                    ? image(slot, `la imagen de ${name}`, 'PNG o WebP con fondo transparente, vertical, de unos 1000 × 1300 px. Se apoya abajo a la derecha: deja la base pegada al borde del archivo.')
+                    : <p className="text-muted">Guarda la disciplina para poder subir su imagen.</p>}
+                </div>
+              </Card>
+            )
+          })}
+          {content.disciplines.length < 6 && (
+            <button
+              type="button"
+              className="button button-quiet w-fit"
+              onClick={() => set('disciplines', [...content.disciplines, { id: crypto.randomUUID(), title: '', text: '', glyph: 'estrella', tools: [] }])}
+            >
+              <Icon name="plus" />
+              Añadir disciplina
+            </button>
+          )}
         </>,
       )}
 
