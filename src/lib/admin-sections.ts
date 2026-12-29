@@ -5,7 +5,7 @@ export const CONTENT_SECTIONS = [
   { id: 'portada', label: 'Portada', hint: 'Lo primero que se ve: titular, imágenes y frase.', find: 'home titular oficio palabras rotan presentación botón sello giratorio imagen principal secundaria cinta frase animada iconos palabras destacadas' },
   { id: 'sobre-mi', label: 'Sobre mí', hint: 'Tu historia, tus cifras y los equipos con los que has trabajado. Lo que dejes vacío no se muestra.', find: 'historia foto biografía about cifras años números objeto flotante equipos clientes empresas iconos' },
   { id: 'bento', label: 'Lo que hago', hint: 'Las tarjetas de tus disciplinas, con su imagen y sus herramientas. También ordenan los filtros de proyectos y las opciones del formulario.', find: 'bento disciplinas diseño gráfico ux ui frontend tarjetas imagen personaje herramientas icono' },
-  { id: 'contacto', label: 'Contacto', hint: 'Cómo te escriben y dónde más te encuentran.', find: 'correo email disponibilidad redes enlaces linkedin instagram github' },
+  { id: 'contacto', label: 'Contacto', hint: 'La sección final del sitio: cómo te escriben, dónde más te encuentran y el personaje que saluda.', find: 'hablamos talk personaje saludo saluda brazo globo etiquetas abierto a copiar pie correo email disponibilidad redes enlaces linkedin instagram github' },
   { id: 'formulario', label: 'Formulario', hint: 'Las preguntas del formulario de contacto, paso a paso.', find: 'motivos preguntas asunto correo revisión' },
 ] as const
 

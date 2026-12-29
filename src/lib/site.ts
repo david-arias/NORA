@@ -30,6 +30,9 @@ export const TEXT_FIELDS = {
   email: { label: 'Correo de contacto', max: 200 },
   availability: { label: 'Disponibilidad', max: 160 },
   location: { label: 'Ubicación', max: 60 },
+  talkOpenTitle: { label: 'Título de las etiquetas', max: 40 },
+  talkCopy: { label: 'Botón de copiar', max: 30, required: true },
+  talkDetails: { label: 'Botón hacia el formulario', max: 30, required: true },
   menuHome: { label: 'Inicio', max: 20, required: true },
   menuProjects: { label: 'Proyectos', max: 20, required: true },
   menuAbout: { label: 'Sobre mí', max: 20, required: true },
@@ -50,6 +53,8 @@ export type SiteContent = Record<TextKey, string> & {
   statementAccents: string[]
   numbersLines: string[]
   teams: string[]
+  talkOpen: string[]
+  talkGreetings: string[]
   reasons: string[]
   links: SiteLink[]
 }
@@ -61,7 +66,9 @@ export const STATEMENT_SLOTS = [
 ] as const
 /** Capas del personaje del menú: ver src/lib/character.ts. */
 export const MENU_SLOTS = ['menu-head', 'menu-eyes', 'menu-pupils', 'menu-front', 'menu-body', 'menu-lids'] as const
-export const IMAGE_SLOTS = ['hero-main', 'hero-second', 'about', 'numbers-object', ...MENU_SLOTS, ...STATEMENT_SLOTS] as const
+/** Capas del personaje que saluda al final del sitio: ver src/lib/talk.ts. */
+export const TALK_SLOTS = ['talk-body', 'talk-arm', 'talk-face'] as const
+export const IMAGE_SLOTS = ['hero-main', 'hero-second', 'about', 'numbers-object', ...MENU_SLOTS, ...TALK_SLOTS, ...STATEMENT_SLOTS] as const
 export type FixedSlot = (typeof IMAGE_SLOTS)[number]
 /** Cada disciplina tiene además su propio hueco. */
 export type DisciplineSlot = `discipline-${string}`
@@ -107,6 +114,11 @@ export const defaultContent: SiteContent = {
   email: '',
   availability: '',
   location: '',
+  talkOpenTitle: 'Abierto a',
+  talkOpen: ['Ofertas de trabajo', 'Colaboraciones', 'Proyectos'],
+  talkGreetings: ['¡Hola!', '¿Qué construimos?', 'Cuéntame tu idea', '¡Vamos con todo!'],
+  talkCopy: 'Copiar correo',
+  talkDetails: 'Enviar detalles',
   menuHome: 'Inicio',
   menuProjects: 'Proyectos',
   menuAbout: 'Sobre mí',
@@ -164,6 +176,8 @@ export function readContent(raw: unknown): SiteContent {
   if (Array.isArray(input.statementAccents)) content.statementAccents = input.statementAccents.map(text).filter(Boolean)
   if (Array.isArray(input.numbersLines)) content.numbersLines = input.numbersLines.map(text).filter(Boolean)
   if (Array.isArray(input.teams)) content.teams = input.teams.map(text).filter(Boolean)
+  if (Array.isArray(input.talkOpen)) content.talkOpen = input.talkOpen.map(text).filter(Boolean)
+  if (Array.isArray(input.talkGreetings)) content.talkGreetings = input.talkGreetings.map(text).filter(Boolean)
   if (Array.isArray(input.reasons)) {
     const reasons = input.reasons.map(text).filter(Boolean)
     if (reasons.length > 0) content.reasons = reasons
@@ -224,6 +238,15 @@ export function parseContent(raw: unknown): { ok: true; content: SiteContent } |
   const statementAccents = list(raw.statementAccents).map(text).filter(Boolean)
   if (statementAccents.length > 8 || statementAccents.some((item) => item.length > 40)) {
     return fail('Las palabras destacadas de la frase pueden ser 8 como máximo, de hasta 40 caracteres.')
+  }
+
+  const talkOpen = list(raw.talkOpen).map(text).filter(Boolean)
+  if (talkOpen.length > 8 || talkOpen.some((item) => item.length > 40)) {
+    return fail('Las etiquetas de contacto pueden ser 8 como máximo, de hasta 40 caracteres.')
+  }
+  const talkGreetings = list(raw.talkGreetings).map(text).filter(Boolean)
+  if (talkGreetings.length > 8 || talkGreetings.some((item) => item.length > 30)) {
+    return fail('Los saludos pueden ser 8 como máximo, de hasta 30 caracteres.')
   }
 
   const reasons = list(raw.reasons).map(text).filter(Boolean)

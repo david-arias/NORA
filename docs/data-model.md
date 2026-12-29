@@ -56,7 +56,7 @@ Una sola fila con todo lo que no pertenece a un proyecto. Se edita en `/admin/co
 | `content` | Textos, bento, enlaces, menú y formulario, en JSON | La forma y los límites están en [`src/lib/site.ts`](../src/lib/site.ts). No admite `[PENDIENTE` |
 | `photo_*` | Sin uso desde el 2026-12-29 | La foto pasó a `site_images`. Se pueden retirar en una migración futura |
 
-Todo lo guardado es público al instante; no hay borradores. Un dato vacío no se muestra: sin título, historia ni foto no aparece «Sobre mí», y sin correo no aparecen el botón, la página ni el formulario de contacto. Mientras no se guarde nada, el sitio usa los textos iniciales del código. Los visitantes solo leen y nadie puede crear ni borrar la fila desde la API.
+Todo lo guardado es público al instante; no hay borradores. Un dato vacío no se muestra: sin título, historia ni foto no aparece «Sobre mí», y sin correo no aparecen los botones, la página ni el formulario de contacto; la sección final sigue visible con el oficio en lugar del correo. Mientras no se guarde nada, el sitio usa los textos iniciales del código. Los visitantes solo leen y nadie puede crear ni borrar la fila desde la API.
 
 ### `site_images`
 
@@ -64,11 +64,11 @@ Imágenes generales del sitio, una por hueco del diseño. También se cambian en
 
 | Campo | Uso | Regla |
 | --- | --- | --- |
-| `slot` | Hueco: `hero-main` y `hero-second` (portada), `about` (foto de «Sobre mí»), `numbers-object` (objeto de las cifras), `discipline-<id>` (imagen de cada tarjeta; se borra con ella), `statement-1` a `statement-8` (iconos de la frase) o `menu-head`, `menu-eyes`, `menu-pupils`, `menu-front`, `menu-body` y `menu-lids` (capas del personaje del menú) | Una imagen por hueco |
+| `slot` | Hueco: `hero-main` y `hero-second` (portada), `about` (foto de «Sobre mí»), `numbers-object` (objeto de las cifras), `discipline-<id>` (imagen de cada tarjeta; se borra con ella), `statement-1` a `statement-8` (iconos de la frase) o `menu-head`, `menu-eyes`, `menu-pupils`, `menu-front`, `menu-body` y `menu-lids` (capas del personaje del menú), o `talk-body`, `talk-arm` y `talk-face` (capas del personaje que saluda en la sección final) | Una imagen por hueco |
 | `path`, `width`, `height` | Archivo en la carpeta propia del sitio y sus medidas | Al cambiarla se borra la anterior |
 | `alt` | Texto alternativo | Obligatorio en la foto; vacío en la portada si la imagen es decorativa y siempre vacío en los iconos |
 
-Sin imágenes de portada, el sitio dibuja dos figuras propias con la D (`src/components/site/hero-figures.tsx`). Sin iconos subidos, la frase usa seis dibujos propios (`src/components/site/statement-figures.tsx`). Sin `menu-head`, el menú muestra un personaje propio (`src/lib/character-sample.ts`); el movimiento está en `src/components/site/character-engine.ts` y deduce de las imágenes dónde están la cara y los ojos.
+Sin imágenes de portada, el sitio dibuja dos figuras propias con la D (`src/components/site/hero-figures.tsx`). Sin iconos subidos, la frase usa seis dibujos propios (`src/components/site/statement-figures.tsx`). Sin `menu-head`, el menú muestra un personaje propio (`src/lib/character-sample.ts`); el movimiento está en `src/components/site/character-engine.ts` y deduce de las imágenes dónde están la cara y los ojos. Sin `talk-body`, la sección final muestra el personaje del menú; el brazo gira sobre su extremo inferior, que se deduce de la imagen (`src/lib/talk.ts`).
 
 ### `private.admins`
 

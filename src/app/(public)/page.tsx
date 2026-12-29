@@ -10,7 +10,7 @@ import { Statement } from '@/components/site/statement'
 import { FIGURE_COUNT, StatementFigure } from '@/components/site/statement-figures'
 import { SwapTitle } from '@/components/site/swap-title'
 import { WaveBand } from '@/components/site/wave-band'
-import { quietButton, sectionTitle, wrap } from '@/components/site/ui'
+import { quietButton, wrap } from '@/components/site/ui'
 import { getContent } from '@/lib/content'
 import { disciplineSlot, hasAbout, hasContact, STATEMENT_SLOTS } from '@/lib/site'
 import { splitBeats } from '@/lib/statement'
@@ -67,17 +67,6 @@ export default async function HomePage() {
           {projects.length > shown.length && (
             <div className={wrap}><Link href="/proyectos" className={quietButton}>Ver los {projects.length}</Link></div>
           )}
-        </section>
-      )}
-
-      {contact && (
-        <section className="bg-action">
-          <div className={`${wrap} ${section} flex flex-wrap items-center justify-between gap-8`}>
-            {site.contactTitle && <h2 className={sectionTitle}>{site.contactTitle}</h2>}
-            <Link href="/contacto" className="inline-flex min-h-16 items-center rounded-full bg-ground px-8 text-xl font-medium text-ink no-underline transition duration-300 hover:bg-action-hover hover:text-ink active:scale-[.97]">
-              {site.contactLabel}
-            </Link>
-          </div>
         </section>
       )}
     </>

@@ -22,6 +22,7 @@ import { ListActions } from './list-actions'
 import { SaveBar, type SaveMessage } from './save-bar'
 import { SiteImage } from './site-image'
 import { StatementIcons } from './statement-icons'
+import { TalkImages } from './talk-images'
 import { box, Card, PageTitle } from './ui'
 
 const HINTS: Partial<Record<TextKey, string>> = {
@@ -35,10 +36,13 @@ const HINTS: Partial<Record<TextKey, string>> = {
   storyText: 'Deja una línea en blanco entre párrafos. Toca un icono para insertarlo donde esté el cursor.',
   numbersText: 'Una o dos frases. Toca un icono para insertarlo donde esté el cursor.',
   teamsNote: 'Va en una pastilla debajo del título.',
-  contactLabel: 'También es el botón de la cabecera.',
-  email: 'Será visible para cualquiera. Sin correo no se muestran el botón, la página ni el formulario de contacto.',
+  contactTitle: 'Abre la sección final. El sitio le cambia letras por formas.',
+  contactLabel: 'El botón de la cabecera y del menú.',
+  email: 'Será visible para cualquiera: se ve enorme en la sección final. Sin correo no se muestran los botones, la página ni el formulario de contacto.',
+  talkDetails: 'Lleva a la página del formulario.',
+  talkOpenTitle: 'Va encima de las etiquetas.',
   availability: 'Aparece en el menú y en la página de contacto.',
-  location: 'Ciudad o zona horaria, al pie del menú. Vacío no se muestra.',
+  location: 'Ciudad o zona horaria, al pie del menú y de cada página. Vacío no se muestra.',
 }
 const LONG: TextKey[] = ['description', 'intro', 'statement']
 
@@ -50,6 +54,8 @@ export function SiteEditor({
   images: BySlot<{ url: string; alt: string; width: number; height: number }>
 }) {
   const [content, setContent] = useState(initial)
+  const [talkOpen, setTalkOpen] = useState(initial.talkOpen.join('\n'))
+  const [talkGreetings, setTalkGreetings] = useState(initial.talkGreetings.join('\n'))
   const [reasons, setReasons] = useState(initial.reasons.join('\n'))
   const [wavePhrases, setWavePhrases] = useState(initial.wavePhrases.join('\n'))
   const [accents, setAccents] = useState(initial.statementAccents.join('\n'))
@@ -105,7 +111,7 @@ export function SiteEditor({
     startTransition(async () => {
       try {
         const result = await saveSite(
-          { ...content, heroWords: heroWords.split('\n'), wavePhrases: wavePhrases.split('\n'), statementAccents: accents.split('\n'), numbersLines: numbersLines.split('\n'), teams: teams.split('\n'), reasons: reasons.split('\n') },
+          { ...content, heroWords: heroWords.split('\n'), wavePhrases: wavePhrases.split('\n'), statementAccents: accents.split('\n'), numbersLines: numbersLines.split('\n'), teams: teams.split('\n'), reasons: reasons.split('\n'), talkOpen: talkOpen.split('\n'), talkGreetings: talkGreetings.split('\n') },
           alts,
         )
         if (!result.ok) return setMessage({ ok: false, text: result.error })
@@ -387,13 +393,26 @@ export function SiteEditor({
       {part(
         'contacto',
         <>
-          <Card title="Datos de contacto">
-            {field('email')}
-            {field('contactTitle')}
-            {field('contactLabel')}
-            {field('availability')}
+          <div className="grid gap-5">
+            <Card title="Datos de contacto">
+              {field('email')}
+              {field('contactTitle')}
+              {field('contactLabel')}
+              {field('availability')}
+            </Card>
+            <Card title="Etiquetas y botones">
+              {field('talkOpenTitle')}
+              {lines('Etiquetas', 'Una por línea, hasta 8. Vacío las oculta.', talkOpen, setTalkOpen)}
+              {field('talkCopy')}
+              {field('talkDetails')}
+            </Card>
+          </div>
+          <div className="grid gap-5">
+          <Card title="Personaje que saluda" hint="Cierra cada página. Al pulsarlo, saluda con otra frase.">
+            <TalkImages images={images} name={content.name} greetings={talkGreetings.split('\n').map((item) => item.trim()).filter(Boolean)} />
+            {lines('Saludos del globo', 'Uno por línea, hasta 8. Vacío oculta el globo.', talkGreetings, setTalkGreetings)}
           </Card>
-          <Card title="Redes y enlaces">
+          <Card title="Redes y enlaces" hint="LinkedIn, GitHub, Behance, Dribbble, Instagram y otras se ven con su logotipo.">
             {content.links.map((item, index) => (
               <fieldset key={index} className={box}>
                 <legend className="sr-only">Enlace {index + 1}</legend>
@@ -434,6 +453,7 @@ export function SiteEditor({
               </button>
             )}
           </Card>
+          </div>
         </>,
         'xl:grid-cols-2',
       )}

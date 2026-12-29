@@ -16,6 +16,9 @@ export const SLOT_INFO: Record<FixedSlot, SlotInfo> = {
   'menu-front': { label: 'Relieve del menú', section: 'menu', effect: 'El personaje del menú perderá la capa que va por delante de la cara.' },
   'menu-body': { label: 'Cuerpo del menú', section: 'menu', effect: 'El personaje del menú se quedará sin cuello ni hombros.' },
   'menu-lids': { label: 'Párpados del menú', section: 'menu', effect: 'El personaje del menú dejará de parpadear.' },
+  'talk-body': { label: 'Personaje que saluda', section: 'contacto', effect: 'La sección final volverá a mostrar el personaje del menú.' },
+  'talk-arm': { label: 'Brazo que saluda', section: 'contacto', effect: 'El personaje de la sección final se quedará sin el brazo que saluda.' },
+  'talk-face': { label: 'Gesto del personaje que saluda', section: 'contacto', effect: 'El personaje de la sección final no cambiará de gesto al pulsarlo.' },
   ...(Object.fromEntries(STATEMENT_SLOTS.map((slot, index) => [slot, {
     label: `Icono ${index + 1} de la frase`,
     section: 'portada',
