@@ -12,6 +12,10 @@ import { bigText, quietButton, wrap } from './ui'
 
 const pill = 'inline-flex min-h-10 items-center rounded-full border border-control px-4'
 
+/** Más contenido que los demás títulos, para que mande el correo, y sin partir la palabra más larga. */
+const titleSize = (title: string) =>
+  `min(clamp(2.6rem, 5.6vw, 5.6rem), ${(100 / (Math.max(...title.split(/\s+/).map((word) => word.length)) * 0.8)).toFixed(2)}cqw)`
+
 /** Correo enorme en dos líneas. El tamaño sale de la línea más larga para que nunca se corte. */
 function BigEmail({ email }: { email: string }) {
   const { user, domain, ending } = splitEmail(email)
@@ -48,7 +52,11 @@ export function Talk({ site, imageUrl }: { site: Site; imageUrl: (path: string) 
     >
       <div className={`${wrap} relative pt-[clamp(72px,10vw,140px)] pb-[calc(var(--fig)/var(--ratio)+64px)] md:pb-7`}>
         <div className="relative z-1 md:max-w-[calc(100%-var(--fig)-8px)]">
-          {site.contactTitle && <SwapTitle text={site.contactTitle} />}
+          {site.contactTitle && (
+            <div className="[container-type:inline-size]">
+              <SwapTitle text={site.contactTitle} fontSize={titleSize(site.contactTitle)} />
+            </div>
+          )}
 
           <div className="mt-[clamp(28px,4vw,56px)]">
             {contact ? <BigEmail email={site.email} /> : <p className={`${bigText} reveal max-w-[22ch] font-medium`}>{site.headline}</p>}
