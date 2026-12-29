@@ -11,7 +11,7 @@ const SHOWN = 720
 const SOLID = GLYPH_NAMES.filter((name) => !('line' in GLYPHS[name]))
 
 /** Título subrayado en el que, por turnos, una forma ocupa el sitio de una letra. */
-export function SwapTitle({ text, id }: { text: string; id?: string }) {
+export function SwapTitle({ text, id, fontSize }: { text: string; id?: string; fontSize?: string }) {
   const title = useRef<HTMLHeadingElement>(null)
   const [swap, setSwap] = useState<{ at: number; glyph: number } | null>(null)
   const words = text.split(/\s+/).filter(Boolean)
@@ -45,7 +45,7 @@ export function SwapTitle({ text, id }: { text: string; id?: string }) {
   }, [text])
 
   return (
-    <h2 ref={title} id={id} className={`${bigTitle} reveal w-fit max-w-full border-b-[clamp(4px,.09em,12px)] border-accent pb-[.12em]`}>
+    <h2 ref={title} id={id} style={{ fontSize }} className={`${bigTitle} reveal w-fit max-w-full border-b-[clamp(4px,.09em,12px)] border-accent pb-[.12em]`}>
       <span className="sr-only">{text}</span>
       <span aria-hidden="true">
         {words.map((word, index) => (
