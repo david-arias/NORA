@@ -2,7 +2,7 @@ import 'server-only'
 import { requireAdmin } from './auth'
 import { IMAGE_BUCKET } from './env'
 import { matchUses, type MediaItem, type ProjectImageRow } from './media'
-import { readContent, type ImageSlot } from './site'
+import { itemNames, readContent, type ImageSlot } from './site'
 
 /** Todos los archivos subidos, los más recientes primero, con el lugar donde se usan. */
 export async function getMedia(): Promise<MediaItem[]> {
@@ -31,6 +31,6 @@ export async function getMedia(): Promise<MediaItem[]> {
     folders.flat().sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     projectImages.data as unknown as ProjectImageRow[],
     siteImages.data as { slot: ImageSlot; path: string }[],
-    readContent(content.data!.content).disciplines,
+    itemNames(readContent(content.data!.content)),
   )
 }

@@ -1,5 +1,4 @@
 import Image from 'next/image'
-import Link from 'next/link'
 import { Numbers, Story, Teams } from '@/components/site/about'
 import { Bento } from '@/components/site/bento'
 import { DisciplinePanel } from '@/components/site/discipline-panel'
@@ -8,11 +7,12 @@ import { ProjectShowcase } from '@/components/site/project-showcase'
 import { Statement } from '@/components/site/statement'
 import { FIGURE_COUNT, StatementFigure } from '@/components/site/statement-figures'
 import { SwapTitle } from '@/components/site/swap-title'
+import { TechBand } from '@/components/site/tech-band'
 import { WaveBand } from '@/components/site/wave-band'
-import { sectionTitle, wrap } from '@/components/site/ui'
+import { wrap } from '@/components/site/ui'
 import { getContent } from '@/lib/content'
 import { toCard } from '@/lib/project-card'
-import { disciplineSlot, hasAbout, hasContact, STATEMENT_SLOTS } from '@/lib/site'
+import { hasAbout, hasContact, STATEMENT_SLOTS } from '@/lib/site'
 import { splitBeats } from '@/lib/statement'
 
 const section = 'py-[clamp(72px,10vw,150px)]'
@@ -39,7 +39,7 @@ export default async function HomePage() {
 
       {(site.numbersLines.length > 0 || site.numbersText) && <Numbers site={site} imageUrl={imageUrl} />}
 
-      {site.teams.length > 0 && <Teams site={site} />}
+      {site.teams.length > 0 && <Teams site={site} imageUrl={imageUrl} />}
 
       {site.disciplines.length > 0 && (
         <section className={`${wrap} ${section} grid gap-[clamp(28px,4vw,56px)]`} aria-label={site.disciplinesTitle || 'Disciplinas'}>
@@ -50,11 +50,13 @@ export default async function HomePage() {
               id: item.id,
               title: item.title,
               glyph: item.glyph,
-              panel: <DisciplinePanel item={item} index={index} image={site.images[disciplineSlot(item.id)]} imageUrl={imageUrl} />,
+              panel: <DisciplinePanel site={site} item={item} index={index} imageUrl={imageUrl} />,
             }))}
           />
         </section>
       )}
+
+      <TechBand site={site} imageUrl={imageUrl} />
 
       {projects.length > 0 && (
         <ProjectShowcase
@@ -63,17 +65,6 @@ export default async function HomePage() {
           projects={projects.map((project) => toCard(project, site.disciplines, imageUrl))}
           disciplines={site.disciplines.map(({ id, title }) => ({ id, title }))}
         />
-      )}
-
-      {contact && (
-        <section className="bg-action">
-          <div className={`${wrap} ${section} flex flex-wrap items-center justify-between gap-8`}>
-            {site.contactTitle && <h2 className={sectionTitle}>{site.contactTitle}</h2>}
-            <Link href="/contacto" className="inline-flex min-h-16 items-center rounded-full bg-ground px-8 text-xl font-medium text-ink no-underline transition duration-300 hover:bg-action-hover hover:text-ink active:scale-[.97]">
-              {site.contactLabel}
-            </Link>
-          </div>
-        </section>
       )}
     </>
   )

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useTransition } from 'react'
 import { saveSite } from '@/app/admin/actions'
 import { CONTENT_SECTIONS, readSection, sectionHref, type SectionId } from '@/lib/admin-sections'
 import {
-  disciplineSlot,
+  itemSlot,
   TEXT_FIELDS,
   type BySlot,
   type Discipline,
@@ -14,7 +14,8 @@ import {
   type SiteLink,
   type TextKey,
 } from '@/lib/site'
-import { GlyphPicker, ToolsField } from './discipline-fields'
+import { BrandLibrary } from './brand-library'
+import { GlyphPicker, ToolPicker } from './discipline-fields'
 import { IconText } from './icon-text'
 import { Icon } from './icons'
 import { CharacterImages } from './character-images'
@@ -22,6 +23,7 @@ import { ListActions } from './list-actions'
 import { SaveBar, type SaveMessage } from './save-bar'
 import { SiteImage } from './site-image'
 import { StatementIcons } from './statement-icons'
+import { TalkImages } from './talk-images'
 import { box, Card, PageTitle } from './ui'
 
 const HINTS: Partial<Record<TextKey, string>> = {
@@ -37,10 +39,13 @@ const HINTS: Partial<Record<TextKey, string>> = {
   teamsNote: 'Va en una pastilla debajo del título.',
   projectsIntro: 'Va junto al título en /proyectos. Vacío no se muestra.',
   projectsAll: 'Debajo de los proyectos del inicio.',
-  contactLabel: 'También es el botón de la cabecera.',
-  email: 'Será visible para cualquiera. Sin correo no se muestran el botón, la página ni el formulario de contacto.',
+  contactTitle: 'Abre la sección final. El sitio le cambia letras por formas.',
+  contactLabel: 'El botón de la cabecera y del menú.',
+  email: 'Será visible para cualquiera: se ve enorme en la sección final. Sin correo no se muestran los botones, la página ni el formulario de contacto.',
+  talkDetails: 'Lleva a la página del formulario.',
+  talkOpenTitle: 'Va encima de las etiquetas.',
   availability: 'Aparece en el menú y en la página de contacto.',
-  location: 'Ciudad o zona horaria, al pie del menú. Vacío no se muestra.',
+  location: 'Ciudad o zona horaria, al pie del menú y de cada página. Vacío no se muestra.',
 }
 const LONG: TextKey[] = ['description', 'intro', 'statement', 'projectsIntro']
 
@@ -52,11 +57,12 @@ export function SiteEditor({
   images: BySlot<{ url: string; alt: string; width: number; height: number }>
 }) {
   const [content, setContent] = useState(initial)
+  const [talkOpen, setTalkOpen] = useState(initial.talkOpen.join('\n'))
+  const [talkGreetings, setTalkGreetings] = useState(initial.talkGreetings.join('\n'))
   const [reasons, setReasons] = useState(initial.reasons.join('\n'))
   const [wavePhrases, setWavePhrases] = useState(initial.wavePhrases.join('\n'))
   const [accents, setAccents] = useState(initial.statementAccents.join('\n'))
   const [numbersLines, setNumbersLines] = useState(initial.numbersLines.join('\n'))
-  const [teams, setTeams] = useState(initial.teams.join('\n'))
   const [heroWords, setHeroWords] = useState(initial.heroWords.join('\n'))
   const [alts, setAlts] = useState<BySlot<string>>(() =>
     Object.fromEntries(Object.entries(images).map(([slot, image]) => [slot, image.alt])),
@@ -91,6 +97,11 @@ export function SiteEditor({
     setDirty(true)
     setMessage(null)
   }
+  const change = <K extends keyof SiteContent>(key: K, update: (value: SiteContent[K]) => SiteContent[K]) => {
+    setContent((current) => ({ ...current, [key]: update(current[key]) }))
+    setDirty(true)
+    setMessage(null)
+  }
   const setDiscipline = (id: string, change: Partial<Discipline>) =>
     set(
       'disciplines',
@@ -107,7 +118,7 @@ export function SiteEditor({
     startTransition(async () => {
       try {
         const result = await saveSite(
-          { ...content, heroWords: heroWords.split('\n'), wavePhrases: wavePhrases.split('\n'), statementAccents: accents.split('\n'), numbersLines: numbersLines.split('\n'), teams: teams.split('\n'), reasons: reasons.split('\n') },
+          { ...content, heroWords: heroWords.split('\n'), wavePhrases: wavePhrases.split('\n'), statementAccents: accents.split('\n'), numbersLines: numbersLines.split('\n'), reasons: reasons.split('\n'), talkOpen: talkOpen.split('\n'), talkGreetings: talkGreetings.split('\n') },
           alts,
         )
         if (!result.ok) return setMessage({ ok: false, text: result.error })
@@ -310,11 +321,6 @@ export function SiteEditor({
               />
               {iconField('numbersText', 4)}
             </Card>
-            <Card title="Equipos" hint="Los nombres se relevan por tandas. Sin nombres, no aparece.">
-              {field('teamsTitle')}
-              {field('teamsNote')}
-              {lines('Nombres', 'Uno por línea, hasta 30.', teams, setTeams)}
-            </Card>
           </div>
           <div className="grid gap-5">
             <Card title="Objeto flotante" hint="Acompaña a las cifras. Sin imagen se ve un dibujo provisional.">
@@ -322,6 +328,13 @@ export function SiteEditor({
             </Card>
             <Card title="Foto" hint="Opcional. Va a la izquierda de tu historia.">{image('about', 'tu foto', 'WebP, AVIF, JPEG o PNG, vertical.', true)}</Card>
           </div>
+          <Card title="Equipos" hint="Los logos se relevan por tandas. Quien no tenga logo sale con su nombre; sin equipos, la sección no aparece." className="xl:col-span-2">
+            <div className="columns">
+              {field('teamsTitle')}
+              {field('teamsNote')}
+            </div>
+            <BrandLibrary kind="team" items={content.teams} images={images} onChange={(update) => change('teams', update)} />
+          </Card>
         </>,
         split,
       )}
@@ -331,7 +344,7 @@ export function SiteEditor({
         <>
           <Card title="Título de la sección">{field('disciplinesTitle')}</Card>
           {content.disciplines.map((item, index) => {
-            const slot = disciplineSlot(item.id)
+            const slot = itemSlot('discipline', item.id)
             const name = item.title || `disciplina ${index + 1}`
             return (
               <Card
@@ -361,11 +374,9 @@ export function SiteEditor({
                       <textarea rows={3} value={item.text} maxLength={200} onChange={(e) => setDiscipline(item.id, { text: e.target.value })} />
                     </label>
                     <GlyphPicker value={item.glyph} name={name} onChange={(glyph) => setDiscipline(item.id, { glyph })} />
-                    <ToolsField value={item.tools} onChange={(tools) => setDiscipline(item.id, { tools })} />
+                    <ToolPicker value={item.tools} tools={content.tools} images={images} name={name} onChange={(tools) => setDiscipline(item.id, { tools })} onManage={() => open('herramientas')} />
                   </div>
-                  {initial.disciplines.some(({ id }) => id === item.id)
-                    ? image(slot, `la imagen de ${name}`, 'PNG o WebP con fondo transparente, vertical, de unos 1000 × 1300 px. Se apoya abajo a la derecha: deja la base pegada al borde del archivo.')
-                    : <p className="text-muted">Guarda la disciplina para poder subir su imagen.</p>}
+                  {image(slot, `la imagen de ${name}`, 'PNG o WebP con fondo transparente, vertical, de unos 1000 × 1300 px. Se apoya abajo a la derecha: deja la base pegada al borde del archivo.')}
                 </div>
               </Card>
             )
@@ -381,6 +392,18 @@ export function SiteEditor({
             </button>
           )}
         </>,
+      )}
+
+      {part(
+        'herramientas',
+        <Card title="Biblioteca" hint="El orden es el de la cinta de tecnologías. Si no subes logo, se usa el incluido o las iniciales.">
+          <BrandLibrary
+            kind="tool"
+            items={content.tools}
+            images={images}
+            onChange={(update) => change('tools', update)}
+          />
+        </Card>,
       )}
 
       {part(
@@ -407,13 +430,26 @@ export function SiteEditor({
       {part(
         'contacto',
         <>
-          <Card title="Datos de contacto">
-            {field('email')}
-            {field('contactTitle')}
-            {field('contactLabel')}
-            {field('availability')}
+          <div className="grid gap-5">
+            <Card title="Datos de contacto">
+              {field('email')}
+              {field('contactTitle')}
+              {field('contactLabel')}
+              {field('availability')}
+            </Card>
+            <Card title="Etiquetas y botones">
+              {field('talkOpenTitle')}
+              {lines('Etiquetas', 'Una por línea, hasta 8. Vacío las oculta.', talkOpen, setTalkOpen)}
+              {field('talkCopy')}
+              {field('talkDetails')}
+            </Card>
+          </div>
+          <div className="grid gap-5">
+          <Card title="Personaje que saluda" hint="Cierra cada página. Al pulsarlo, saluda con otra frase.">
+            <TalkImages images={images} name={content.name} greetings={talkGreetings.split('\n').map((item) => item.trim()).filter(Boolean)} />
+            {lines('Saludos del globo', 'Uno por línea, hasta 8. Vacío oculta el globo.', talkGreetings, setTalkGreetings)}
           </Card>
-          <Card title="Redes y enlaces">
+          <Card title="Redes y enlaces" hint="LinkedIn, GitHub, Behance, Dribbble, Instagram y otras se ven con su logotipo.">
             {content.links.map((item, index) => (
               <fieldset key={index} className={box}>
                 <legend className="sr-only">Enlace {index + 1}</legend>
@@ -454,6 +490,7 @@ export function SiteEditor({
               </button>
             )}
           </Card>
+          </div>
         </>,
         'xl:grid-cols-2',
       )}

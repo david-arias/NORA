@@ -15,13 +15,14 @@ export default async function EditProjectPage({ params }: { params: Promise<{ id
   const imageUrls = Object.fromEntries(
     project.images.map((image) => [image.id, publicImageUrl(image.storage_path)]),
   )
-  const { disciplines } = await fetchSite(supabase)
+  const { disciplines, tools } = await fetchSite(supabase)
   return (
     <ProjectEditor
       project={project}
       imageUrls={imageUrls}
       orphanCount={orphanCount}
       disciplines={disciplines}
+      tools={tools.map(({ name }) => name).filter(Boolean)}
     />
   )
 }

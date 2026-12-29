@@ -12,6 +12,7 @@ import { Icon } from './icons'
 import { ImageManager, type ImageDraft } from './image-manager'
 import { MetadataEditor, type MetadataDraft } from './metadata-editor'
 import { SaveBar, type SaveMessage } from './save-bar'
+import { plainName } from '@/lib/tools'
 import { Card, PageTitle, StatusPill } from './ui'
 
 type Fields = Omit<ProjectInput, 'metadata' | 'images' | 'technologies' | 'highlights'> & { technologies: string }
@@ -54,11 +55,14 @@ export function ProjectEditor({
   imageUrls,
   orphanCount,
   disciplines,
+  tools,
 }: {
   project: AdminProject
   imageUrls: Record<string, string>
   orphanCount: number
   disciplines: Discipline[]
+  /** Nombres de la biblioteca de herramientas. */
+  tools: string[]
 }) {
   const [fields, setFields] = useState(() => toFields(project))
   const [metadata, setMetadata] = useState<MetadataDraft[]>(() =>
@@ -301,10 +305,32 @@ export function ProjectEditor({
             </label>
             <label className="field">
               <span>
-                Herramientas y tecnologías<small>Separadas por comas.</small>
+                Herramientas y tecnologías<small>Separadas por comas. Salen con el logo que tengan en tu biblioteca.</small>
               </span>
               <input value={fields.technologies} onChange={(e) => set('technologies', e.target.value)} />
             </label>
+            {tools.length > 0 && (
+              <details>
+                <summary className="flex min-h-11 w-fit cursor-pointer items-center underline underline-offset-4">Elegir de tu biblioteca</summary>
+                <div className="mt-1 flex flex-wrap gap-1.5">
+                  {tools.map((name) => {
+                    const same = (item: string) => plainName(item) === plainName(name)
+                    const chosen = technologies.some(same)
+                    return (
+                      <button
+                        key={name}
+                        type="button"
+                        aria-pressed={chosen}
+                        onClick={() => set('technologies', (chosen ? technologies.filter((item) => !same(item)) : [...technologies, name]).join(', '))}
+                        className={`min-h-11 rounded-full border px-3.5 text-[.9375rem] transition-colors ${chosen ? 'border-accent bg-ocean-blue-400/40' : 'border-white/10 bg-white/5 hover:border-white/25 hover:bg-white/10'}`}
+                      >
+                        {name}
+                      </button>
+                    )
+                  })}
+                </div>
+              </details>
+            )}
             <div className="columns">
               <label className="field">
                 Inicio

@@ -2,7 +2,7 @@ import type { CharacterArt, CharacterLayer } from './character'
 
 // Personaje provisional, dibujado con la D del sitio y la paleta de NORA.
 // Se ve en el menú hasta que se sube la cabeza desde el panel.
-const DEFS = `<defs>
+export const SAMPLE_DEFS = `<defs>
 <radialGradient id="skin" cx=".42" cy=".34" r=".78"><stop offset="0" stop-color="#c7e9fb"/><stop offset=".5" stop-color="#90d3f8"/><stop offset="1" stop-color="#21a8f1"/></radialGradient>
 <radialGradient id="ear" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#0d87c9"/><stop offset="1" stop-color="#58bef4"/></radialGradient>
 <linearGradient id="neck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#085179"/><stop offset=".6" stop-color="#21a8f1"/></linearGradient>
@@ -21,7 +21,7 @@ const both = (draw: (x: number) => string) => draw(392) + draw(608)
 const lock = (x: number, y: number, width: number, height: number, turn: number) =>
   `<path d="M0 0H${width}V${height - width / 2}A${width / 2} ${width / 2} 0 0 1 0 ${height - width / 2}Z" fill="url(#lock)" transform="translate(${x} ${y}) rotate(${turn} ${width / 2} 0)"/>`
 
-const DRAWINGS: Record<CharacterLayer, string> = {
+export const SAMPLE_DRAWINGS: Record<CharacterLayer, string> = {
   body: `<path d="M405 640H595V900H405Z" fill="url(#neck)"/><path d="M130 1000C130 900 260 868 392 852C420 910 580 910 608 852C740 868 870 900 870 1000Z" fill="url(#top)"/>`,
   eyes: both((x) => `<ellipse cx="${x}" cy="470" rx="74" ry="80" fill="url(#ball)"/>`),
   pupils: both((x) => `<circle cx="${x}" cy="474" r="38" fill="url(#iris)"/><circle cx="${x}" cy="474" r="19" fill="#050505"/><circle cx="${x + 14}" cy="458" r="10" fill="#fff"/>`),
@@ -38,11 +38,11 @@ ${lock(262, 206, 84, 170, 8)}${lock(330, 138, 96, 186, 8)}${lock(424, 118, 98, 1
 }
 
 const svg = (drawing: string) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1600" viewBox="0 0 1000 1000">${DEFS}${drawing}</svg>`
+  `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1600" viewBox="0 0 1000 1000">${SAMPLE_DEFS}${drawing}</svg>`
 
 export const sampleCharacter: CharacterArt = {
   ratio: 1,
   layers: Object.fromEntries(
-    Object.entries(DRAWINGS).map(([layer, drawing]) => [layer, `data:image/svg+xml,${encodeURIComponent(svg(drawing))}`]),
+    Object.entries(SAMPLE_DRAWINGS).map(([layer, drawing]) => [layer, `data:image/svg+xml,${encodeURIComponent(svg(drawing))}`]),
   ),
 }

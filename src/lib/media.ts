@@ -1,5 +1,5 @@
 import { sectionHref, type SectionId } from './admin-sections'
-import { disciplineSlot, isDisciplineSlot, STATEMENT_SLOTS, type Discipline, type FixedSlot, type ImageSlot } from './site'
+import { isItemSlot, itemKind, STATEMENT_SLOTS, type FixedSlot, type ImageSlot, type ItemKind } from './site'
 import type { ProjectStatus } from './types'
 
 type SlotInfo = { label: string; section: SectionId; effect: string }
@@ -16,6 +16,9 @@ export const SLOT_INFO: Record<FixedSlot, SlotInfo> = {
   'menu-front': { label: 'Relieve del menú', section: 'menu', effect: 'El personaje del menú perderá la capa que va por delante de la cara.' },
   'menu-body': { label: 'Cuerpo del menú', section: 'menu', effect: 'El personaje del menú se quedará sin cuello ni hombros.' },
   'menu-lids': { label: 'Párpados del menú', section: 'menu', effect: 'El personaje del menú dejará de parpadear.' },
+  'talk-body': { label: 'Personaje que saluda', section: 'contacto', effect: 'La sección final volverá a mostrar el personaje del menú.' },
+  'talk-arm': { label: 'Brazo que saluda', section: 'contacto', effect: 'El personaje de la sección final se quedará sin el brazo que saluda.' },
+  'talk-face': { label: 'Gesto del personaje que saluda', section: 'contacto', effect: 'El personaje de la sección final no cambiará de gesto al pulsarlo.' },
   ...(Object.fromEntries(STATEMENT_SLOTS.map((slot, index) => [slot, {
     label: `Icono ${index + 1} de la frase`,
     section: 'portada',
@@ -23,11 +26,17 @@ export const SLOT_INFO: Record<FixedSlot, SlotInfo> = {
   }])) as Record<(typeof STATEMENT_SLOTS)[number], SlotInfo>),
 }
 
+const ITEM_INFO: Record<ItemKind, { label: string; section: SectionId; effect: string }> = {
+  discipline: { label: 'Tarjeta', section: 'bento', effect: 'La tarjeta volverá a mostrar el dibujo provisional.' },
+  tool: { label: 'Logo de', section: 'herramientas', effect: 'La herramienta se verá con el logotipo de la lista o con sus iniciales.' },
+  team: { label: 'Logo de', section: 'sobre-mi', effect: 'En su lugar se verá el nombre del equipo.' },
+}
+
 /** Datos de cualquier hueco. Uno que este mapa aún no conozca sigue contando como en uso. */
-export function slotInfo(slot: ImageSlot, disciplines: Pick<Discipline, 'id' | 'title'>[] = []): SlotInfo {
-  if (isDisciplineSlot(slot)) {
-    const title = disciplines.find(({ id }) => disciplineSlot(id) === slot)?.title
-    return { label: `Tarjeta ${title ? `«${title}»` : 'de disciplina'}`, section: 'bento', effect: 'La tarjeta volverá a mostrar el dibujo provisional.' }
+export function slotInfo(slot: ImageSlot, names: Map<string, string>): SlotInfo {
+  if (isItemSlot(slot)) {
+    const info = ITEM_INFO[itemKind(slot)!]
+    return { ...info, label: `${info.label} «${names.get(slot) ?? 'sin nombre'}»` }
   }
   return SLOT_INFO[slot] ?? { label: slot, section: 'portada', effect: 'Dejará de verse en el sitio.' }
 }
@@ -51,7 +60,7 @@ export function matchUses(
   files: MediaFile[],
   projectImages: ProjectImageRow[],
   siteImages: { slot: ImageSlot; path: string }[],
-  disciplines: Pick<Discipline, 'id' | 'title'>[] = [],
+  names: Map<string, string> = new Map(),
 ): MediaItem[] {
   const uses = new Map<string, MediaUse>()
   for (const { id, storage_path, is_cover, project } of projectImages) {
@@ -67,7 +76,9 @@ export function matchUses(
     })
   }
   for (const { slot, path } of siteImages) {
-    const info = slotInfo(slot, disciplines)
+    // Se subió para un elemento que se quitó o nunca se guardó: no se ve en ningún sitio.
+    if (isItemSlot(slot) && !names.has(slot)) continue
+    const info = slotInfo(slot, names)
     uses.set(path, { kind: 'site', slot, label: `Sitio: ${info.label[0].toLowerCase()}${info.label.slice(1)}`, href: sectionHref(info.section), effect: info.effect })
   }
   return files.map((file) => ({ ...file, use: uses.get(file.path) ?? null }))

@@ -86,6 +86,10 @@
   --animate-relay-in: relay-in .7s var(--ease-expo) both;
   --animate-relay-out: relay-out .45s cubic-bezier(.6, 0, .8, .3) both;
   --animate-figure: figure .8s var(--ease-expo) backwards, bob 6s ease-in-out .8s infinite;
+  --animate-wave: wave 1.7s cubic-bezier(.45, 0, .55, 1) infinite;
+  --animate-stand: stand 4.8s ease-in-out infinite;
+  --animate-hail: hail 3.2s ease-in-out infinite;
+  --animate-pop: pop .45s cubic-bezier(.3, 1.6, .5, 1) backwards;
   --animate-turn: turn 14s linear infinite;
   --animate-rise: rise .6s var(--ease-expo) backwards;
 }
@@ -103,6 +107,10 @@
 @keyframes relay-in { from { opacity: 0; transform: translateY(90%); filter: blur(6px); } }
 @keyframes relay-out { to { opacity: 0; transform: translateY(-90%); filter: blur(6px); } }
 @keyframes figure { from { opacity: 0; transform: translateY(48px) scale(.94); } }
+@keyframes wave { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(11deg); } }
+@keyframes stand { 0%, 100% { transform: rotate(-.7deg); } 50% { transform: rotate(.7deg); } }
+@keyframes hail { 0%, 100% { transform: rotate(-4deg); } 50% { transform: translateY(-6px) rotate(-2deg); } }
+@keyframes pop { from { opacity: 0; transform: translateY(6px) scale(.85); } }
 @keyframes turn { to { transform: rotate(1turn); } }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
 @keyframes reveal { from { opacity: 0; transform: translateY(40px); } }

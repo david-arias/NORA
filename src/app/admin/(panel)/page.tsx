@@ -10,7 +10,7 @@ import { publicImageUrl } from '@/lib/content'
 import { fetchSite } from '@/lib/content/query'
 import { count, fileSize, timeAgo } from '@/lib/format'
 import { slotInfo } from '@/lib/media'
-import { defaultContent, disciplineSlot, type ImageSlot } from '@/lib/site'
+import { defaultContent, itemNames, itemSlot, type ImageSlot } from '@/lib/site'
 
 export const metadata: Metadata = { title: 'Resumen' }
 
@@ -29,13 +29,15 @@ export default async function OverviewPage() {
   const ready = drafts.filter((project) => project.missing.length === 0)
   const images = projects.reduce((total, project) => total + project.imageCount, 0)
   const bytes = projects.reduce((total, project) => total + project.imageBytes, 0)
-  const slots = Object.keys(site.images) as ImageSlot[]
+  const names = itemNames(site)
+  // Los logos tienen sus propios apartados: aquí solo taparían lo demás.
+  const slots = (Object.keys(site.images) as ImageSlot[]).filter((slot) => !/^(tool|team)-/.test(slot))
   const sample = [
     site.storyText === defaultContent.storyText && 'historia',
     site.numbersText === defaultContent.numbersText && 'cifras',
-    site.teams.join() === defaultContent.teams.join() && 'equipos',
+    site.teams.every(({ id }) => defaultContent.teams.some((team) => team.id === id)) && site.teams.length > 0 && 'equipos',
   ].filter(Boolean)
-  const plainCards = site.disciplines.filter(({ id }) => !site.images[disciplineSlot(id)])
+  const plainCards = site.disciplines.filter(({ id }) => !site.images[itemSlot('discipline', id)])
 
   const todo: { href: string; label: string; note: string }[] = [
     !site.email && { href: sectionHref('contacto'), label: 'Añade tu correo', note: 'Sin él no aparece la página de contacto' },
@@ -112,10 +114,10 @@ export default async function OverviewPage() {
               <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                 {slots.map((slot) => (
                   <li key={slot}>
-                    <Link href={sectionHref(slotInfo(slot).section)} className="grid gap-2 no-underline">
+                    <Link href={sectionHref(slotInfo(slot, names).section)} className="grid gap-2 no-underline">
                       {/* eslint-disable-next-line @next/next/no-img-element -- miniatura del panel: no gasta transformaciones */}
                       <img src={publicImageUrl(site.images[slot]!.path)} alt="" className="aspect-square w-full rounded-xl border border-white/10 bg-black/30 object-contain p-2" />
-                      {slotInfo(slot, site.disciplines).label}
+                      {slotInfo(slot, names).label}
                     </Link>
                   </li>
                 ))}

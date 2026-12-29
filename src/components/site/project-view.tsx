@@ -6,9 +6,10 @@ import { OpenShot, Viewer } from '@/components/gallery/viewer'
 import type { GlyphName } from '@/lib/glyphs'
 import { toCard, type ProjectCard } from '@/lib/project-card'
 import { projectShots } from '@/lib/shots'
-import type { SiteContent } from '@/lib/site'
-import { toolLogo } from '@/lib/tools'
+import { itemSlot, type Site } from '@/lib/site'
+import { plainName } from '@/lib/tools'
 import type { Project } from '@/lib/types'
+import { ToolLogo } from './brand-logo'
 import { Cover } from './cover'
 import { Glyph } from './glyphs'
 import { Arrow, ProjectTile, SampleBadge } from './project-tile'
@@ -39,7 +40,7 @@ const Break = ({ glyph }: { glyph: GlyphName }) => (
 
 export function ProjectView({ project, site, imageUrl, siblings = [] }: {
   project: Project
-  site: SiteContent
+  site: Site
   imageUrl: (path: string) => string
   /** Todos los publicados, en el orden del sitio. Sin ellos no hay navegación entre proyectos. */
   siblings?: Project[]
@@ -189,12 +190,14 @@ export function ProjectView({ project, site, imageUrl, siblings = [] }: {
             <section className={`${wrap} ${section} grid gap-[clamp(24px,3vw,44px)]`}>
               <h2 className={`${bigTitle} reveal`}>{site.caseTools}</h2>
               <ul className="flex flex-wrap gap-3">
-                {project.technologies.map((tool) => {
-                  const logo = toolLogo(tool)
+                {project.technologies.map((name) => {
+                  // Una herramienta de la biblioteca usa el logo que tenga allí.
+                  const tool = site.tools.find((item) => plainName(item.name) === plainName(name)) ?? { id: '', name, color: false }
+                  const logo = site.images[itemSlot('tool', tool.id)]
                   return (
-                    <li key={tool} className="inline-flex min-h-14 items-center gap-3 rounded-full border border-iron-grey-400 px-6 text-[clamp(1.0625rem,1.5vw,1.375rem)] transition duration-300 ease-out hover:-translate-y-1 hover:border-action hover:bg-action">
-                      {logo && <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 fill-current"><path d={logo} /></svg>}
-                      {tool}
+                    <li key={name} className="inline-flex min-h-14 items-center gap-3 rounded-full border border-iron-grey-400 px-6 text-[clamp(1.0625rem,1.5vw,1.375rem)] transition duration-300 ease-out hover:-translate-y-1 hover:border-action hover:bg-action">
+                      <ToolLogo tool={tool} url={logo ? imageUrl(logo.path) : null} className="size-6" />
+                      {name}
                     </li>
                   )
                 })}
