@@ -47,7 +47,25 @@ describe('contenido del sitio', () => {
       disciplines: [{ id: 'ux-ui', title: 'Mi UX', text: 'Mío', art: 'flow' }, { id: 'x', title: 'Otra', glyph: 'nada', tools: [' Figma ', ''] }],
     }).disciplines
     expect(saved).toEqual({ ...defaultContent.disciplines[1], title: 'Mi UX', text: 'Mío' })
-    expect(other).toMatchObject({ glyph: 'd', tools: ['Figma'] })
+    expect(other).toMatchObject({ glyph: 'd', tools: ['figma'] })
+  })
+
+  it('convierte los nombres guardados en marcas y los enlaza con la biblioteca', () => {
+    const content = readContent({
+      teams: ['Equipo uno', 'Équipo Uno', 'Otro'],
+      disciplines: [{ id: 'x', title: 'X', tools: ['NextJS', 'Herramienta 1', 'Procreate'] }],
+    })
+    expect(content.teams.map(({ id }) => id)).toEqual(['equipo-uno', 'otro'])
+    expect(content.disciplines[0].tools).toEqual(['next-js', 'herramienta-1', 'procreate'])
+    expect(content.tools.at(-1)).toEqual({ id: 'procreate', name: 'Procreate', color: false, band: false })
+    expect(readContent(content)).toEqual(content)
+  })
+
+  it('quita de las tarjetas las herramientas que ya no están en la biblioteca', () => {
+    const tools = [{ id: 'figma', name: 'Figma', color: true, band: true }]
+    const content = readContent({ tools, disciplines: [{ id: 'x', title: 'X', tools: ['figma', 'react'] }] })
+    expect(content.tools).toEqual(tools)
+    expect(content.disciplines[0].tools).toEqual(['figma'])
   })
 
   it('ignora datos mal formados en lugar de fallar', () => {
@@ -66,8 +84,8 @@ describe('contenido del sitio', () => {
       { headline: '' }, { email: 'sin-arroba' }, { email: 'a@b.co?bcc=x@y.zz' }, { intro: '[Pendiente: texto]' },
       { reasons: [' '] }, { links: [{ label: 'Web', url: 'http://a.co' }] }, { name: 'a'.repeat(61) },
       { wavePhrases: ['a'.repeat(41)] }, { wavePhrases: Array(9).fill('a') }, { statementAccents: Array(9).fill('a') },
-      { teams: Array(31).fill('a') }, { numbersLines: Array(5).fill('a') },
-      { disciplines: [{ ...defaultContent.disciplines[0], tools: Array(9).fill('a') }] },
+      { teams: [{ id: 'a', name: '' }] }, { tools: [{ id: 'A b', name: 'x' }] }, { tools: [defaultContent.tools[0], defaultContent.tools[0]] }, { numbersLines: Array(5).fill('a') },
+      { disciplines: [{ ...defaultContent.disciplines[0], tools: Array(13).fill('a') }] },
       { disciplines: [defaultContent.disciplines[0], defaultContent.disciplines[0]] },
     ]) expect(save(change).ok, JSON.stringify(change)).toBe(false)
   })

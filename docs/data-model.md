@@ -58,13 +58,15 @@ Una sola fila con todo lo que no pertenece a un proyecto. Se edita en `/admin/co
 
 Todo lo guardado es público al instante; no hay borradores. Un dato vacío no se muestra: sin título, historia ni foto no aparece «Sobre mí», y sin correo no aparecen el botón, la página ni el formulario de contacto. Mientras no se guarde nada, el sitio usa los textos iniciales del código. Los visitantes solo leen y nadie puede crear ni borrar la fila desde la API.
 
+En ese JSON, `tools` es la biblioteca de herramientas y `disciplines[].tools` guarda sus identificadores. `tools[].band` decide cuáles salen en la cinta de tecnologías. `teams` son los equipos. En ambas listas, `color` conserva los colores del logo; si no, toma el color del sitio. Lo guardado antes de la biblioteca (solo nombres) se convierte al leerlo.
+
 ### `site_images`
 
-Imágenes generales del sitio, una por hueco del diseño. También se cambian en `/admin/contenido`.
+Imágenes generales del sitio, una por hueco del diseño. También se cambian en `/admin/contenido`. La imagen de una tarjeta, herramienta o equipo se borra cuando se guarda el contenido sin ese elemento. Los logos SVG se convierten a WebP o PNG en el navegador antes de subirlos.
 
 | Campo | Uso | Regla |
 | --- | --- | --- |
-| `slot` | Hueco: `hero-main` y `hero-second` (portada), `about` (foto de «Sobre mí»), `numbers-object` (objeto de las cifras), `discipline-<id>` (imagen de cada tarjeta; se borra con ella), `statement-1` a `statement-8` (iconos de la frase) o `menu-head`, `menu-eyes`, `menu-pupils`, `menu-front`, `menu-body` y `menu-lids` (capas del personaje del menú) | Una imagen por hueco |
+| `slot` | Hueco: `hero-main` y `hero-second` (portada), `about` (foto de «Sobre mí»), `numbers-object` (objeto de las cifras), `discipline-<id>` (imagen de cada tarjeta), `tool-<id>` (logo de cada herramienta), `team-<id>` (logo de cada equipo), `statement-1` a `statement-8` (iconos de la frase) o `menu-head`, `menu-eyes`, `menu-pupils`, `menu-front`, `menu-body` y `menu-lids` (capas del personaje del menú) | Una imagen por hueco |
 | `path`, `width`, `height` | Archivo en la carpeta propia del sitio y sus medidas | Al cambiarla se borra la anterior |
 | `alt` | Texto alternativo | Obligatorio en la foto; vacío en la portada si la imagen es decorativa y siempre vacío en los iconos |
 

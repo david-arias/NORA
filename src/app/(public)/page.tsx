@@ -9,10 +9,11 @@ import { ProjectRail } from '@/components/site/project-rail'
 import { Statement } from '@/components/site/statement'
 import { FIGURE_COUNT, StatementFigure } from '@/components/site/statement-figures'
 import { SwapTitle } from '@/components/site/swap-title'
+import { TechBand } from '@/components/site/tech-band'
 import { WaveBand } from '@/components/site/wave-band'
 import { quietButton, sectionTitle, wrap } from '@/components/site/ui'
 import { getContent } from '@/lib/content'
-import { disciplineSlot, hasAbout, hasContact, STATEMENT_SLOTS } from '@/lib/site'
+import { hasAbout, hasContact, STATEMENT_SLOTS } from '@/lib/site'
 import { splitBeats } from '@/lib/statement'
 
 const section = 'py-[clamp(72px,10vw,150px)]'
@@ -44,7 +45,7 @@ export default async function HomePage() {
 
       {(site.numbersLines.length > 0 || site.numbersText) && <Numbers site={site} imageUrl={imageUrl} />}
 
-      {site.teams.length > 0 && <Teams site={site} />}
+      {site.teams.length > 0 && <Teams site={site} imageUrl={imageUrl} />}
 
       {site.disciplines.length > 0 && (
         <section className={`${wrap} ${section} grid gap-[clamp(28px,4vw,56px)]`} aria-label={site.disciplinesTitle || 'Disciplinas'}>
@@ -55,11 +56,13 @@ export default async function HomePage() {
               id: item.id,
               title: item.title,
               glyph: item.glyph,
-              panel: <DisciplinePanel item={item} index={index} image={site.images[disciplineSlot(item.id)]} imageUrl={imageUrl} />,
+              panel: <DisciplinePanel site={site} item={item} index={index} imageUrl={imageUrl} />,
             }))}
           />
         </section>
       )}
+
+      <TechBand site={site} imageUrl={imageUrl} />
 
       {shown.length > 0 && (
         <section className="pb-[clamp(72px,10vw,150px)]" aria-labelledby="proyectos">

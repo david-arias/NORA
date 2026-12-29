@@ -1,6 +1,8 @@
 import Image from 'next/image'
-import type { Site } from '@/lib/site'
+import { itemSlot, type Site } from '@/lib/site'
+import { TeamLogo } from './brand-logo'
 import { CountUp } from './count-up'
+import { Crosses } from './crosses'
 import { RichText } from './rich-text'
 import { StatementFigure } from './statement-figures'
 import { SwapTitle } from './swap-title'
@@ -85,14 +87,10 @@ export function Numbers({ site, imageUrl }: Props) {
   )
 }
 
-const cross = 'absolute size-[13px] bg-[linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] bg-[size:1px_100%,100%_1px] bg-center bg-no-repeat text-iron-grey-700'
-
-export function Teams({ site }: Pick<Props, 'site'>) {
+export function Teams({ site, imageUrl }: Props) {
   return (
     <section aria-label={site.teamsTitle ? undefined : 'Equipos'} aria-labelledby={site.teamsTitle ? 'equipos' : undefined} className="relative border-y border-iron-grey-300 py-[clamp(48px,6.5vw,96px)]">
-      {['-top-[7px] left-[2.5%]', '-top-[7px] right-[2.5%]', '-bottom-[7px] left-[2.5%]', '-bottom-[7px] right-[2.5%]'].map((place) => (
-        <span key={place} aria-hidden="true" className={`${cross} ${place}`} />
-      ))}
+      <Crosses />
       <div className={`${wrap} grid gap-[clamp(28px,4vw,52px)]`}>
         {(site.teamsTitle || site.teamsNote) && (
           <div className="reveal grid justify-items-center gap-3.5 text-center">
@@ -104,7 +102,14 @@ export function Teams({ site }: Pick<Props, 'site'>) {
             )}
           </div>
         )}
-        <TeamRelay names={site.teams} labelledBy={site.teamsTitle ? 'equipos' : undefined} />
+        <TeamRelay
+          names={site.teams.map(({ name }) => name)}
+          marks={site.teams.map((item) => {
+            const logo = site.images[itemSlot('team', item.id)]
+            return logo ? <TeamLogo key={item.id} logo={logo} url={imageUrl(logo.path)} color={item.color} /> : null
+          })}
+          labelledBy={site.teamsTitle ? 'equipos' : undefined}
+        />
       </div>
     </section>
   )
