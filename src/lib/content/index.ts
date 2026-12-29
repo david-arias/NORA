@@ -13,7 +13,7 @@ export type Content = { projects: Project[]; site: Site; imageUrl: (path: string
 
 const fromSnapshot = (): Content => ({
   projects: snapshot.projects as Project[],
-  site: { photo: null, ...(snapshot.site as Partial<Site> | null), ...readContent(snapshot.site) },
+  site: { images: {}, ...(snapshot.site as Partial<Site> | null), ...readContent(snapshot.site) },
   imageUrl: (path) => `/fallback/${path}`,
 })
 

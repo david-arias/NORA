@@ -54,10 +54,21 @@ Una sola fila con todo lo que no pertenece a un proyecto. Se edita en `/admin/co
 | Campo | Uso | Regla |
 | --- | --- | --- |
 | `content` | Textos, bento, enlaces, menú y formulario, en JSON | La forma y los límites están en [`src/lib/site.ts`](../src/lib/site.ts). No admite `[PENDIENTE` |
-| `photo_path`, `photo_width`, `photo_height` | Foto de «Sobre mí», en una carpeta propia del bucket | Al cambiarla se borra la anterior |
-| `photo_alt` | Texto alternativo | Obligatorio si hay foto |
+| `photo_*` | Sin uso desde el 2026-12-29 | La foto pasó a `site_images`. Se pueden retirar en una migración futura |
 
 Todo lo guardado es público al instante; no hay borradores. Un dato vacío no se muestra: sin historia ni foto no aparece «Sobre mí», y sin correo no aparecen el botón, la página ni el formulario de contacto. Mientras no se guarde nada, el sitio usa los textos iniciales del código. Los visitantes solo leen y nadie puede crear ni borrar la fila desde la API.
+
+### `site_images`
+
+Imágenes generales del sitio, una por hueco del diseño. También se cambian en `/admin/contenido`.
+
+| Campo | Uso | Regla |
+| --- | --- | --- |
+| `slot` | Hueco: `hero-main` y `hero-second` (portada) o `about` (foto de «Sobre mí») | Una imagen por hueco |
+| `path`, `width`, `height` | Archivo en la carpeta propia del sitio y sus medidas | Al cambiarla se borra la anterior |
+| `alt` | Texto alternativo | Obligatorio en la foto; vacío en la portada si la imagen es decorativa |
+
+Sin imágenes de portada, el sitio dibuja dos figuras propias con la D (`src/components/site/hero-figures.tsx`).
 
 ### `private.admins`
 
@@ -99,6 +110,6 @@ La base de datos rechaza la publicación si falta el permiso, falta un campo obl
 
 ## Pruebas y reversión
 
-Las migraciones y las [50 pruebas de permisos y reglas](../supabase/tests/database/rls.test.sql) se ejecutaron en un Supabase local completo antes de publicarse, y pasaron todas. Se repiten en cada cambio desde GitHub Actions.
+Las migraciones y las [59 pruebas de permisos y reglas](../supabase/tests/database/rls.test.sql) se ejecutaron en un Supabase local completo antes de publicarse, y pasaron todas. Se repiten en cada cambio desde GitHub Actions.
 
 La [reversión](../supabase/rollback/20261228000000_esquema_inicial.down.sql) borra todos los proyectos. La del [contenido del sitio](../supabase/rollback/20261228040843_contenido_del_sitio.down.sql) borra los textos generales y conserva los proyectos. Ambas requieren un respaldo previo y la aprobación de Devius.

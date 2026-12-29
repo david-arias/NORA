@@ -15,8 +15,13 @@ export type SiteLink = { label: string; url: string }
 export const TEXT_FIELDS = {
   name: { label: 'Nombre público', max: 60, required: true },
   description: { label: 'Descripción para buscadores', max: 200 },
-  headline: { label: 'Titular', max: 120, required: true },
+  headline: { label: 'Oficio', max: 120, required: true },
+  heroLine1: { label: 'Titular, línea 1', max: 24, required: true },
+  heroLine2: { label: 'Titular, línea 2', max: 24 },
+  heroLine3: { label: 'Titular, línea 3', max: 16 },
   intro: { label: 'Presentación breve', max: 300 },
+  heroButton: { label: 'Texto del botón', max: 30, required: true },
+  ringText: { label: 'Texto del sello giratorio', max: 60 },
   statement: { label: 'Frase grande', max: 200 },
   aboutTitle: { label: 'Título', max: 60 },
   aboutText: { label: 'Tu historia', max: 4000 },
@@ -41,17 +46,29 @@ export const TEXT_FIELDS = {
 export type TextKey = keyof typeof TEXT_FIELDS
 export type SiteContent = Record<TextKey, string> & {
   disciplines: Discipline[]
+  heroWords: string[]
   reasons: string[]
   links: SiteLink[]
 }
-export type SitePhoto = { path: string; alt: string; width: number; height: number }
-export type Site = SiteContent & { photo: SitePhoto | null }
+
+/** Imágenes que se cambian desde el panel. Cada una ocupa un hueco fijo del diseño. */
+export const IMAGE_SLOTS = ['hero-main', 'hero-second', 'about'] as const
+export type ImageSlot = (typeof IMAGE_SLOTS)[number]
+export type SiteImage = { path: string; alt: string; width: number; height: number }
+export type SiteImages = Partial<Record<ImageSlot, SiteImage>>
+export type Site = SiteContent & { images: SiteImages }
 
 export const defaultContent: SiteContent = {
   name: 'Devius',
   description: 'Portafolio de Devius: proyectos de diseño gráfico, UX/UI y desarrollo frontend.',
   headline: 'Diseño gráfico, UX/UI y desarrollo frontend',
+  heroLine1: 'Ideas claras.',
+  heroLine2: 'Interfaces útiles.',
+  heroLine3: 'Todo con',
+  heroWords: ['diseño', 'intención', 'código', 'detalle'],
   intro: '',
+  heroButton: 'Ver proyectos',
+  ringText: 'Diseño gráfico ✳ UX/UI ✳ Frontend ✳',
   statement: 'Diseño la pieza, pienso cómo se usa y la convierto en código.',
   aboutTitle: 'Sobre mí',
   aboutText: '',
@@ -108,6 +125,7 @@ export function readContent(raw: unknown): SiteContent {
       art: Object.hasOwn(DISCIPLINE_ART, text(item.art)) ? (text(item.art) as DisciplineArt) : 'composition',
     })).filter((item) => item.id && item.title)
   }
+  if (Array.isArray(input.heroWords)) content.heroWords = input.heroWords.map(text).filter(Boolean)
   if (Array.isArray(input.reasons)) {
     const reasons = input.reasons.map(text).filter(Boolean)
     if (reasons.length > 0) content.reasons = reasons
@@ -141,6 +159,11 @@ export function parseContent(raw: unknown): { ok: true; content: SiteContent } |
     return fail('Cada disciplina necesita un nombre de hasta 40 caracteres y un texto de hasta 200.')
   }
 
+  const heroWords = list(raw.heroWords).map(text).filter(Boolean)
+  if (heroWords.length > 8 || heroWords.some((item) => item.length > 16)) {
+    return fail('Las palabras que rotan pueden ser 8 como máximo, de hasta 16 caracteres.')
+  }
+
   const reasons = list(raw.reasons).map(text).filter(Boolean)
   if (reasons.length === 0) return fail('El formulario necesita al menos un motivo.')
   if (reasons.length > MAX_ITEMS || reasons.some((item) => item.length > 60)) {
@@ -161,5 +184,5 @@ export function parseContent(raw: unknown): { ok: true; content: SiteContent } |
 }
 
 /** Qué partes tienen contenido suficiente para mostrarse. */
-export const hasAbout = (site: Site) => Boolean(site.aboutText || site.photo)
+export const hasAbout = (site: Site) => Boolean(site.aboutText || site.images.about)
 export const hasContact = (site: Site) => Boolean(site.email)

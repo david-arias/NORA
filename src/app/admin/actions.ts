@@ -8,7 +8,7 @@ import { IMAGE_BUCKET, SITE_FOLDER } from '@/lib/env'
 import { inspectImage } from '@/lib/images/inspect'
 import { IMAGE_TYPES, isImageMime, isProjectImagePath, isUuid, rejectReason } from '@/lib/images/rules'
 import { saveErrorMessage, type ProjectInput } from '@/lib/project-form'
-import { parseContent, type SiteContent } from '@/lib/site'
+import { IMAGE_SLOTS, parseContent, type ImageSlot, type SiteContent } from '@/lib/site'
 import { slugify } from '@/lib/slug'
 
 export type ActionResult = { ok: true } | { ok: false; error: string }
@@ -197,34 +197,41 @@ function revalidateEverything() {
   revalidatePath('/', 'layout')
 }
 
-export async function saveSite(input: SiteContent, photoAlt: string): Promise<ActionResult> {
+export async function saveSite(input: SiteContent, alts: Partial<Record<ImageSlot, string>>): Promise<ActionResult> {
   const supabase = await requireAdmin()
   const parsed = parseContent(input)
   if (!parsed.ok) return parsed
 
-  const { data: current } = await supabase.from('site_content').select('photo_path').single()
-  if (!current) return { ok: false, error: 'No se pudo guardar. Vuelve a intentarlo.' }
-  const alt = String(photoAlt).trim()
-  if (current.photo_path && !alt) return { ok: false, error: 'Describe tu foto: necesita texto alternativo.' }
+  const { data: images, error: readError } = await supabase.from('site_images').select('slot, alt')
+  if (readError) return { ok: false, error: 'No se pudo guardar. Vuelve a intentarlo.' }
+  const changes = images
+    .map(({ slot, alt }) => ({ slot, before: alt, alt: String(alts[slot as ImageSlot] ?? alt).trim() }))
+    .filter(({ alt, before }) => alt !== before)
+  if (changes.some(({ slot, alt }) => slot === 'about' && !alt)) {
+    return { ok: false, error: 'Describe tu foto: necesita texto alternativo.' }
+  }
+  if (changes.some(({ alt }) => alt.length > 300 || /\[PENDIENTE/i.test(alt))) {
+    return { ok: false, error: 'Revisa las descripciones de las imágenes: hasta 300 caracteres y sin [PENDIENTE].' }
+  }
 
-  const { error } = await supabase
-    .from('site_content')
-    .update({
-      content: parsed.content,
-      photo_alt: current.photo_path ? alt : null,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', true)
-  if (error) return { ok: false, error: 'No se pudo guardar. Tus cambios siguen en pantalla; vuelve a intentarlo.' }
+  const results = await Promise.all([
+    supabase.from('site_content').update({ content: parsed.content, updated_at: new Date().toISOString() }).eq('id', true),
+    ...changes.map(({ slot, alt }) => supabase.from('site_images').update({ alt }).eq('slot', slot)),
+  ])
+  if (results.some(({ error }) => error)) {
+    return { ok: false, error: 'No se pudo guardar. Tus cambios siguen en pantalla; vuelve a intentarlo.' }
+  }
   revalidateEverything()
   return { ok: true }
 }
 
-export async function setSitePhoto(path: string, altText: string): Promise<ActionResult> {
+export async function setSiteImage(slot: ImageSlot, path: string, altText: string): Promise<ActionResult> {
   const supabase = await requireAdmin()
   const alt = String(altText).trim()
-  if (!isProjectImagePath(path, SITE_FOLDER) || alt.length > 300) return { ok: false, error: 'Petición no válida.' }
-  if (!alt) return { ok: false, error: 'Describe tu foto antes de subirla.' }
+  if (!IMAGE_SLOTS.includes(slot) || !isProjectImagePath(path, SITE_FOLDER) || alt.length > 300) {
+    return { ok: false, error: 'Petición no válida.' }
+  }
+  if (slot === 'about' && !alt) return { ok: false, error: 'Describe tu foto antes de subirla.' }
 
   const bucket = supabase.storage.from(IMAGE_BUCKET)
   const { data: blob, error: downloadError } = await bucket.download(path)
@@ -235,28 +242,28 @@ export async function setSitePhoto(path: string, altText: string): Promise<Actio
     return { ok: false, error: 'El archivo no es una imagen válida o su extensión no coincide.' }
   }
 
-  const { error } = await supabase
-    .from('site_content')
-    .update({ photo_path: path, photo_alt: alt, photo_width: image.width, photo_height: image.height })
-    .eq('id', true)
+  const { data: previous } = await supabase.from('site_images').select('path').eq('slot', slot).maybeSingle()
+  const { error } = await supabase.from('site_images').upsert({
+    slot, path, alt, width: image.width, height: image.height, updated_at: new Date().toISOString(),
+  })
   if (error) {
     await bucket.remove([path])
-    return { ok: false, error: 'No se pudo guardar la foto. Vuelve a intentarlo.' }
+    return { ok: false, error: 'No se pudo guardar la imagen. Vuelve a intentarlo.' }
   }
   // La nueva ya está en uso: se retira la anterior. Si falla, solo queda un archivo sin usar.
-  await removeFiles(supabase, SITE_FOLDER, (file) => file.path !== path).catch(() => false)
+  if (previous && previous.path !== path) await bucket.remove([previous.path])
   revalidateEverything()
   return { ok: true }
 }
 
-export async function removeSitePhoto(): Promise<ActionResult> {
+export async function removeSiteImage(slot: ImageSlot): Promise<ActionResult> {
   const supabase = await requireAdmin()
-  const { error } = await supabase
-    .from('site_content')
-    .update({ photo_path: null, photo_alt: null, photo_width: null, photo_height: null })
-    .eq('id', true)
-  if (error) return { ok: false, error: 'No se pudo quitar la foto. Vuelve a intentarlo.' }
+  const { data, error } = await supabase.from('site_images').delete().eq('slot', slot).select('path').maybeSingle()
+  if (error) return { ok: false, error: 'No se pudo quitar la imagen. Vuelve a intentarlo.' }
   revalidateEverything()
-  const removed = await removeFiles(supabase, SITE_FOLDER, () => true).catch(() => false)
-  return removed ? { ok: true } : { ok: false, error: 'La foto ya no se muestra, pero el archivo no se pudo borrar.' }
+  if (!data) return { ok: true }
+  const { error: fileError } = await supabase.storage.from(IMAGE_BUCKET).remove([data.path])
+  return fileError
+    ? { ok: false, error: 'La imagen ya no se muestra, pero el archivo no se pudo borrar.' }
+    : { ok: true }
 }

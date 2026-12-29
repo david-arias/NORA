@@ -15,7 +15,7 @@ const client = createClient(url, key, { auth: { persistSession: false } })
 // Se descarga todo antes de tocar la copia anterior: si algo falla, sigue intacta.
 const [projects, site] = await Promise.all([fetchPublished(client), fetchSite(client)])
 const paths = projects.flatMap((project) => project.images.map((image) => image.storage_path))
-if (site.photo) paths.push(site.photo.path)
+for (const image of Object.values(site.images)) paths.push(image.path)
 const files = await Promise.all(
   paths.map(async (path) => {
     const { data } = client.storage.from('project-images').getPublicUrl(path)

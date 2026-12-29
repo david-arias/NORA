@@ -54,7 +54,7 @@ Los diez System Prompts están en [docs/prompts/](docs/prompts/). El [Catálogo 
 
 ## Siguiente acción exacta
 
-1. Devius completa en `/admin/contenido` su presentación, historia, foto, correo y enlaces. Lo vacío no se muestra.
+1. Devius completa en `/admin/contenido` las dos imágenes de la portada, su titular, presentación, historia, foto, correo y enlaces. Lo vacío no se muestra.
 2. Devius carga los primeros proyectos, les asigna disciplina y retira el proyecto de prueba.
 3. Con proyectos reales publicados, generar la copia de contingencia con `npm run snapshot` y subirla.
 

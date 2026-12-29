@@ -4,13 +4,16 @@ import { useEffect, useState, useTransition } from 'react'
 import { saveSite } from '@/app/admin/actions'
 import {
   DISCIPLINE_ART, TEXT_FIELDS,
-  type Discipline, type DisciplineArt, type SiteContent, type SiteLink, type TextKey,
+  type Discipline, type DisciplineArt, type ImageSlot, type SiteContent, type SiteLink, type TextKey,
 } from '@/lib/site'
 import { ListActions } from './list-actions'
-import { SitePhoto } from './site-photo'
+import { SiteImage } from './site-image'
 
 const HINTS: Partial<Record<TextKey, string>> = {
-  headline: 'Lo primero que se lee en la portada.',
+  headline: 'Va junto a tu nombre y en el título para buscadores.',
+  heroLine1: 'En la portada se ve en mayúsculas.',
+  heroLine3: 'Va seguida de las palabras que rotan.',
+  ringText: 'Da vueltas alrededor de la flecha. Vacío oculta el sello.',
   intro: 'Una o dos frases debajo del titular.',
   description: 'Lo que muestran Google y las redes al compartir el sitio.',
   statement: 'Se enciende palabra por palabra al bajar.',
@@ -28,14 +31,17 @@ const SECTIONS = [
 
 export function SiteEditor({
   content: initial,
-  photo,
+  images,
 }: {
   content: SiteContent
-  photo: { url: string; alt: string } | null
+  images: Partial<Record<ImageSlot, { url: string; alt: string }>>
 }) {
   const [content, setContent] = useState(initial)
   const [reasons, setReasons] = useState(initial.reasons.join('\n'))
-  const [photoAlt, setPhotoAlt] = useState(photo?.alt ?? '')
+  const [heroWords, setHeroWords] = useState(initial.heroWords.join('\n'))
+  const [alts, setAlts] = useState<Partial<Record<ImageSlot, string>>>(() =>
+    Object.fromEntries(Object.entries(images).map(([slot, image]) => [slot, image.alt])),
+  )
   const [dirty, setDirty] = useState(false)
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
   const [pending, startTransition] = useTransition()
@@ -61,7 +67,10 @@ export function SiteEditor({
     setMessage(null)
     startTransition(async () => {
       try {
-        const result = await saveSite({ ...content, reasons: reasons.split('\n') }, photoAlt)
+        const result = await saveSite(
+          { ...content, heroWords: heroWords.split('\n'), reasons: reasons.split('\n') },
+          alts,
+        )
         if (!result.ok) return setMessage({ ok: false, text: result.error })
         setDirty(false)
         setMessage({ ok: true, text: 'Guardado. Ya se ve en el sitio.' })
@@ -88,6 +97,22 @@ export function SiteEditor({
       </label>
     )
   }
+
+  const image = (slot: ImageSlot, name: string, hint: string, className: string, required = false) => (
+    <SiteImage
+      slot={slot}
+      name={name}
+      hint={hint}
+      required={required}
+      url={images[slot]?.url ?? null}
+      alt={alts[slot] ?? ''}
+      className={className}
+      onAltChange={(alt) => {
+        setAlts((current) => ({ ...current, [slot]: alt }))
+        if (images[slot]) setDirty(true)
+      }}
+    />
+  )
 
   return (
     <form
@@ -116,7 +141,29 @@ export function SiteEditor({
       <section className="stack scroll-mt-6" id="portada">
         <h2>Portada</h2>
         {field('headline')}
+        {field('heroLine1')}
+        {field('heroLine2')}
+        {field('heroLine3')}
+        <label className="field">
+          <span>Palabras que rotan<small>Una por línea, hasta 8. Con una sola, se queda fija.</small></span>
+          <textarea
+            rows={4}
+            value={heroWords}
+            onChange={(event) => {
+              setHeroWords(event.target.value)
+              setDirty(true)
+              setMessage(null)
+            }}
+          />
+        </label>
         {field('intro')}
+        {field('heroButton')}
+        {field('ringText')}
+        <h3>Imagen principal</h3>
+        {image('hero-main', 'la imagen principal', 'PNG o WebP con fondo transparente, vertical, de unos 1300 × 1600 px.', 'h-56 w-auto rounded')}
+        <h3>Imagen secundaria</h3>
+        {image('hero-second', 'la imagen secundaria', 'PNG o WebP con fondo transparente, de unos 1000 × 700 px.', 'h-32 w-auto rounded')}
+        <h3>Frase</h3>
         {field('statement')}
       </section>
 
@@ -124,14 +171,7 @@ export function SiteEditor({
         <h2>Sobre mí</h2>
         {field('aboutTitle')}
         {field('aboutText')}
-        <SitePhoto
-          url={photo?.url ?? null}
-          alt={photoAlt}
-          onAltChange={(alt) => {
-            setPhotoAlt(alt)
-            if (photo) setDirty(true)
-          }}
-        />
+        {image('about', 'tu foto', 'WebP, AVIF, JPEG o PNG.', 'aspect-[0.85] w-40 rounded-r-full object-cover', true)}
       </section>
 
       <section className="stack scroll-mt-6" id="bento">

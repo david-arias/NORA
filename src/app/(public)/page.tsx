@@ -2,10 +2,10 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Bento } from '@/components/site/bento'
 import { toCard } from '@/components/site/cover'
-import { HeroMosaic } from '@/components/site/hero-mosaic'
+import { Hero } from '@/components/site/hero'
 import { ProjectRail } from '@/components/site/project-rail'
 import { Statement } from '@/components/site/statement'
-import { button, quietButton, sectionTitle, wrap } from '@/components/site/ui'
+import { quietButton, sectionTitle, wrap } from '@/components/site/ui'
 import { getContent } from '@/lib/content'
 import { hasAbout, hasContact } from '@/lib/site'
 
@@ -19,39 +19,22 @@ export default async function HomePage() {
     label: site.disciplines.find(({ id }) => id === project.discipline)?.title ?? null,
   }))
   const contact = hasContact(site)
+  const photo = site.images.about
 
   return (
     <>
-      <section className={`${wrap} grid min-h-svh items-center gap-[clamp(24px,5vw,80px)] pt-28 pb-14 max-lg:content-center lg:grid-cols-[1.25fr_1fr]`}>
-        <div>
-          <h1 className="text-[clamp(2.625rem,5.5vw,5.75rem)] leading-none tracking-[-.03em]">
-            {site.headline.split(/\s+/).map((word, index) => (
-              <span key={index}>
-                <span className="-mb-[.16em] inline-block overflow-hidden pb-[.16em] align-top">
-                  <span className="inline-block animate-lift" style={{ animationDelay: `${100 + index * 70}ms` }}>{word}</span>
-                </span>{' '}
-              </span>
-            ))}
-          </h1>
-          {site.intro && <p className="mt-7 max-w-[34ch] text-[clamp(1.125rem,1.6vw,1.375rem)] text-muted">{site.intro}</p>}
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/proyectos" className={button}>Ver proyectos</Link>
-            {contact && <Link href="/contacto" className={quietButton}>{site.contactLabel}</Link>}
-          </div>
-        </div>
-        <HeroMosaic />
-      </section>
+      <Hero site={site} contact={contact} imageUrl={imageUrl} />
 
       {site.statement && <Statement text={site.statement} />}
 
       {hasAbout(site) && (
-        <section id="sobre-mi" className={`${wrap} ${section} grid scroll-mt-10 items-center gap-[clamp(28px,6vw,100px)] ${site.photo ? 'md:grid-cols-[1fr_1.5fr]' : ''}`}>
-          {site.photo && (
+        <section id="sobre-mi" className={`${wrap} ${section} grid scroll-mt-10 items-center gap-[clamp(28px,6vw,100px)] ${photo ? 'md:grid-cols-[1fr_1.5fr]' : ''}`}>
+          {photo && (
             <Image
-              src={imageUrl(site.photo.path)}
-              alt={site.photo.alt}
-              width={site.photo.width}
-              height={site.photo.height}
+              src={imageUrl(photo.path)}
+              alt={photo.alt}
+              width={photo.width}
+              height={photo.height}
               sizes="(max-width: 768px) 260px, 520px"
               className="reveal aspect-[.85] w-full rounded-r-full bg-surface object-cover max-md:max-w-[260px]"
             />

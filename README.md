@@ -94,5 +94,5 @@ Los pasos para publicar el sitio están en [puesta en marcha](docs/deployment.md
 ## Personalizar
 
 - **Aspecto:** Tailwind CSS 4. La paleta, los papeles de cada color y la tipografía Ubuntu se definen al principio de `src/app/globals.css`. Lo nuevo se escribe con utilidades (`bg-ground`, `text-accent`, `bg-ocean-blue-600`).
-- **Textos, foto, bento, contacto y menú:** desde `/admin/contenido`. Los textos iniciales están en `src/lib/site.ts`.
+- **Textos, imágenes de la portada, foto, bento, contacto y menú:** desde `/admin/contenido`. Los textos iniciales están en `src/lib/site.ts`.
 - **Proyectos:** desde `/admin`.
