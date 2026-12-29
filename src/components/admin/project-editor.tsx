@@ -1,13 +1,17 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState, useTransition } from 'react'
+import { useState, useTransition } from 'react'
 import { deleteProject, saveProject } from '@/app/admin/actions'
 import type { ProjectInput } from '@/lib/project-form'
+import { publishChecks } from '@/lib/publish-check'
 import type { Discipline } from '@/lib/site'
 import type { AdminProject, ProjectStatus } from '@/lib/types'
+import { Icon } from './icons'
 import { ImageManager, type ImageDraft } from './image-manager'
 import { MetadataEditor, type MetadataDraft } from './metadata-editor'
+import { SaveBar, type SaveMessage } from './save-bar'
+import { Card, PageTitle, StatusPill } from './ui'
 
 type Fields = Omit<ProjectInput, 'metadata' | 'images' | 'technologies'> & { technologies: string }
 
@@ -53,28 +57,29 @@ export function ProjectEditor({
   )
   const [imageDrafts, setImageDrafts] = useState(() => project.images.map(toImageDraft))
   const [dirty, setDirty] = useState(false)
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
+  const [message, setMessage] = useState<SaveMessage>(null)
   const [pending, startTransition] = useTransition()
 
   // Subir o borrar actualiza la lista del servidor; se conservan los textos sin guardar.
   const images = [
     ...imageDrafts.filter((draft) => project.images.some((image) => image.id === draft.id)),
-    ...project.images
-      .filter((image) => !imageDrafts.some((draft) => draft.id === image.id))
-      .map(toImageDraft),
+    ...project.images.filter((image) => !imageDrafts.some((draft) => draft.id === image.id)).map(toImageDraft),
   ]
 
-  useEffect(() => {
-    if (!dirty) return
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [dirty])
-
+  function edited() {
+    setDirty(true)
+    setMessage(null)
+  }
   const set = <K extends keyof Fields>(key: K, value: Fields[K]) => {
     setFields((current) => ({ ...current, [key]: value }))
-    setDirty(true)
+    edited()
   }
+
+  const technologies = fields.technologies
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean)
+  const checks = publishChecks({ ...fields, technologies, images, metadata })
 
   function save(status: ProjectStatus) {
     setMessage(null)
@@ -83,7 +88,7 @@ export function ProjectEditor({
         const result = await saveProject(project.id, {
           ...fields,
           status,
-          technologies: fields.technologies.split(',').map((item) => item.trim()).filter(Boolean),
+          technologies,
           metadata: metadata.map(({ label, value, kind, is_public }) => ({
             label: label.trim(),
             value: value.trim(),
@@ -116,7 +121,10 @@ export function ProjectEditor({
   const isPublished = fields.status === 'published'
   const text = (key: 'summary' | 'problem' | 'role' | 'solution' | 'outcome', label: string, hint?: string) => (
     <label className="field">
-      <span>{label}{hint && <small>{hint}</small>}</span>
+      <span>
+        {label}
+        {hint && <small>{hint}</small>}
+      </span>
       <textarea
         value={fields[key]}
         rows={key === 'summary' || key === 'role' ? 2 : 4}
@@ -128,117 +136,168 @@ export function ProjectEditor({
 
   return (
     <form
-      className="editor"
+      className="grid gap-7"
       onSubmit={(event) => {
         event.preventDefault()
         save(fields.status)
       }}
     >
-      <div className="title-row">
-        <h1>{project.title}</h1>
-        <Link href={`/admin/proyectos/${project.id}/vista-previa`} target="_blank">Vista previa</Link>
+      <Link
+        href="/admin/proyectos"
+        className="-mb-4 inline-flex min-h-11 w-fit items-center gap-1.5 text-muted no-underline hover:text-ink"
+      >
+        <Icon name="arrow" className="size-4 rotate-180" />
+        Proyectos
+      </Link>
+      <PageTitle title={project.title}>
+        <div className="flex flex-wrap items-center gap-3">
+          <StatusPill status={fields.status} />
+          <Link className="button button-quiet" href={`/admin/proyectos/${project.id}/vista-previa`} target="_blank">
+            <Icon name="eye" />
+            Vista previa
+          </Link>
+        </div>
+      </PageTitle>
+
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="grid gap-5">
+          <Card title="Ficha">
+            <label className="field">
+              Título
+              <input value={fields.title} required maxLength={120} onChange={(e) => set('title', e.target.value)} />
+            </label>
+            <label className="field">
+              <span>
+                Dirección<small>Cambiarla rompe los enlaces que ya hayas compartido.</small>
+              </span>
+              <input
+                value={fields.slug}
+                required
+                maxLength={80}
+                pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                title="Minúsculas, números y guiones"
+                onChange={(e) => set('slug', e.target.value)}
+              />
+            </label>
+            {text('summary', 'Resumen', 'Aparece en la portada y en buscadores.')}
+          </Card>
+          <Card title="Historia del proyecto">
+            {text('problem', 'Problema')}
+            {text('role', 'Tu papel')}
+            {text('solution', 'Solución')}
+            {text('outcome', 'Resultado', 'Opcional. Solo resultados que puedas demostrar.')}
+          </Card>
+          <ImageManager
+            projectId={project.id}
+            images={images}
+            urls={imageUrls}
+            altRequired={project.status === 'published'}
+            orphanCount={orphanCount}
+            onChange={(next) => {
+              setImageDrafts(next)
+              edited()
+            }}
+          />
+          <MetadataEditor
+            items={metadata}
+            onChange={(next) => {
+              setMetadata(next)
+              edited()
+            }}
+          />
+        </div>
+
+        <div className="grid gap-5">
+          <Card
+            title="Publicación"
+            hint={
+              isPublished ? 'Está en el sitio. Estos puntos tienen que seguir completos.' : 'Lo que hace falta para publicarlo.'
+            }
+          >
+            <ul className="grid gap-2.5">
+              {checks.map(({ label, done }) => (
+                <li key={label} className={`flex items-start gap-2.5 ${done ? 'text-muted' : ''}`}>
+                  <Icon name={done ? 'published' : 'pending'} className={`mt-0.5 size-5 ${done ? 'text-accent' : ''}`} />
+                  <span>
+                    {label}
+                    <span className="sr-only">: {done ? 'completo' : 'pendiente'}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={fields.permission_confirmed}
+                onChange={(e) => set('permission_confirmed', e.target.checked)}
+              />
+              Tengo permiso para mostrar los nombres, imágenes y datos de este proyecto
+            </label>
+          </Card>
+          <Card title="Detalles">
+            <label className="field">
+              <span>
+                Disciplina<small>Ordena los filtros de la página de proyectos.</small>
+              </span>
+              <select
+                value={disciplines.some(({ id }) => id === fields.discipline) ? fields.discipline! : ''}
+                onChange={(e) => set('discipline', e.target.value || null)}
+              >
+                <option value="">Sin disciplina</option>
+                {disciplines.map(({ id, title }) => (
+                  <option key={id} value={id}>
+                    {title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span>
+                Herramientas y tecnologías<small>Separadas por comas.</small>
+              </span>
+              <input value={fields.technologies} onChange={(e) => set('technologies', e.target.value)} />
+            </label>
+            <div className="columns">
+              <label className="field">
+                Inicio
+                <input type="date" value={fields.started_on ?? ''} onChange={(e) => set('started_on', e.target.value || null)} />
+              </label>
+              <label className="field">
+                Fin
+                <input type="date" value={fields.ended_on ?? ''} onChange={(e) => set('ended_on', e.target.value || null)} />
+              </label>
+            </div>
+            <label className="field">
+              <span>
+                Posición<small>Los números bajos van primero.</small>
+              </span>
+              <input
+                type="number"
+                step={1}
+                value={fields.sort_order}
+                onChange={(e) => set('sort_order', Math.trunc(e.target.valueAsNumber) || 0)}
+              />
+            </label>
+            <label className="check">
+              <input type="checkbox" checked={fields.is_featured} onChange={(e) => set('is_featured', e.target.checked)} />
+              Destacar en la portada
+            </label>
+          </Card>
+          <Card title="Borrar" hint="Se borran la ficha y todas sus imágenes. No se puede deshacer.">
+            <button
+              type="button"
+              className="button button-quiet w-fit text-danger hover:text-danger"
+              onClick={remove}
+              disabled={pending}
+            >
+              <Icon name="trash" />
+              Borrar proyecto
+            </button>
+          </Card>
+        </div>
       </div>
 
-      <section className="stack">
-        <h2>Ficha</h2>
-        <label className="field">
-          Título
-          <input value={fields.title} required maxLength={120} onChange={(e) => set('title', e.target.value)} />
-        </label>
-        <label className="field">
-          <span>Dirección<small>Cambiarla rompe los enlaces que ya hayas compartido.</small></span>
-          <input
-            value={fields.slug}
-            required
-            maxLength={80}
-            pattern="[a-z0-9]+(-[a-z0-9]+)*"
-            title="Minúsculas, números y guiones"
-            onChange={(e) => set('slug', e.target.value)}
-          />
-        </label>
-        {text('summary', 'Resumen', 'Aparece en la portada y en buscadores.')}
-        {text('problem', 'Problema')}
-        {text('role', 'Tu papel')}
-        {text('solution', 'Solución')}
-        {text('outcome', 'Resultado', 'Opcional. Solo resultados que puedas demostrar.')}
-        <label className="field">
-          <span>Herramientas y tecnologías<small>Separadas por comas.</small></span>
-          <input value={fields.technologies} onChange={(e) => set('technologies', e.target.value)} />
-        </label>
-        <div className="columns">
-          <label className="field">
-            Inicio
-            <input type="date" value={fields.started_on ?? ''} onChange={(e) => set('started_on', e.target.value || null)} />
-          </label>
-          <label className="field">
-            Fin
-            <input type="date" value={fields.ended_on ?? ''} onChange={(e) => set('ended_on', e.target.value || null)} />
-          </label>
-          <label className="field">
-            <span>Posición<small>Los números bajos van primero.</small></span>
-            <input
-              type="number"
-              step={1}
-              value={fields.sort_order}
-              onChange={(e) => set('sort_order', Math.trunc(e.target.valueAsNumber) || 0)}
-            />
-          </label>
-        </div>
-        <label className="field">
-          <span>Disciplina<small>Ordena los filtros de la página de proyectos.</small></span>
-          <select
-            value={disciplines.some(({ id }) => id === fields.discipline) ? fields.discipline! : ''}
-            onChange={(e) => set('discipline', e.target.value || null)}
-          >
-            <option value="">Sin disciplina</option>
-            {disciplines.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
-          </select>
-        </label>
-        <label className="check">
-          <input type="checkbox" checked={fields.is_featured} onChange={(e) => set('is_featured', e.target.checked)} />
-          Destacar en la portada
-        </label>
-      </section>
-
-      <ImageManager
-        projectId={project.id}
-        images={images}
-        urls={imageUrls}
-        altRequired={project.status === 'published'}
-        orphanCount={orphanCount}
-        onChange={(next) => {
-          setImageDrafts(next)
-          setDirty(true)
-        }}
-      />
-
-      <MetadataEditor
-        items={metadata}
-        onChange={(next) => {
-          setMetadata(next)
-          setDirty(true)
-        }}
-      />
-
-      <section className="stack">
-        <h2>Publicación</h2>
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={fields.permission_confirmed}
-            onChange={(e) => set('permission_confirmed', e.target.checked)}
-          />
-          Tengo permiso para mostrar los nombres, imágenes y datos de este proyecto
-        </label>
-        <button type="button" className="link-button danger" onClick={remove} disabled={pending}>
-          Borrar proyecto
-        </button>
-      </section>
-
-      <div className="save-bar">
-        <p role="status" className={message ? (message.ok ? 'ok' : 'danger') : undefined}>
-          {pending ? 'Guardando…' : (message?.text ?? (dirty ? 'Hay cambios sin guardar.' : ''))}
-        </p>
+      <SaveBar dirty={dirty} pending={pending} message={message}>
         {isPublished ? (
           <button type="button" className="button button-quiet" onClick={() => save('draft')} disabled={pending}>
             Retirar del sitio
@@ -248,8 +307,10 @@ export function ProjectEditor({
             Guardar y publicar
           </button>
         )}
-        <button className="button" disabled={pending}>Guardar</button>
-      </div>
+        <button className="button" disabled={pending}>
+          Guardar
+        </button>
+      </SaveBar>
     </form>
   )
 }

@@ -10,9 +10,10 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
   const { id } = await params
   const { project } = await getAdminProject(id)
   return (
-    <div className="site preview">
-      <p className="notice">
-        Vista previa del último guardado. <Link href={`/admin/proyectos/${id}`}>Volver a editar</Link>
+    <div className="pb-24">
+      <p className="glass fixed inset-x-4 bottom-4 z-30 mx-auto flex w-fit max-w-full flex-wrap items-center gap-x-4 rounded-2xl px-5 py-3">
+        Vista previa del último guardado.
+        <Link href={`/admin/proyectos/${id}`} className="inline-flex min-h-11 items-center">Volver a editar</Link>
       </p>
       <ProjectView
         project={{ ...project, metadata: project.metadata.filter((item) => item.is_public) }}

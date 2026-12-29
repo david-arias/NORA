@@ -4,8 +4,10 @@ import { useEffect, useRef, useState, useTransition } from 'react'
 import { cleanOrphans, createUpload, deleteImage, registerImage } from '@/app/admin/actions'
 import { IMAGE_BUCKET, supabaseEnv } from '@/lib/env'
 import { IMAGE_TYPES, rejectReason } from '@/lib/images/rules'
-import { moveItem } from '@/lib/move-item'
 import { createPublicClient } from '@/lib/supabase/public'
+import { Icon } from './icons'
+import { ListActions } from './list-actions'
+import { box, Card } from './ui'
 
 export type ImageDraft = { id: string; alt_text: string; caption: string; is_cover: boolean }
 type Queued = { key: string; file: File; preview: string; alt: string; error: string | null }
@@ -26,6 +28,7 @@ export function ImageManager({
   onChange: (images: ImageDraft[]) => void
 }) {
   const [queue, setQueue] = useState<Queued[]>([])
+  const [over, setOver] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   const previews = useRef(new Set<string>())
@@ -96,54 +99,58 @@ export function ImageManager({
     onChange(images.map((image) => (image.id === id ? { ...image, ...change } : image)))
 
   return (
-    <section className="stack">
-      <h2>Imágenes</h2>
-      <p>
-        Súbelas ya comprimidas: WebP, AVIF, JPEG o PNG, hasta 2 MB. La galería se adapta a la cantidad.
-        Cualquiera con la dirección de una imagen puede verla, también si el proyecto es un borrador.
-      </p>
-
+    <Card
+      title="Imágenes"
+      hint="La galería se adapta a la cantidad. Cualquiera con la dirección de una imagen puede verla, también si el proyecto es un borrador."
+    >
       {images.length > 0 && (
-        <ol className="image-list">
+        <ol className="grid gap-4 sm:grid-cols-2">
           {images.map((image, index) => (
-            <li key={image.id}>
+            <li key={image.id} className={box}>
               {/* eslint-disable-next-line @next/next/no-img-element -- miniatura del panel: no gasta transformaciones */}
-              <img src={urls[image.id]} alt="" loading="lazy" />
-              <div className="stack">
+              <img
+                src={urls[image.id]}
+                alt=""
+                loading="lazy"
+                className="aspect-video w-full rounded-xl bg-black/40 object-contain"
+              />
+              <div className="grid gap-4">
                 <label className="field">
-                  <span>Texto alternativo<small>Describe lo que se ve. Obligatorio para publicar.</small></span>
-                  <input value={image.alt_text} maxLength={300} onChange={(e) => update(image.id, { alt_text: e.target.value })} />
+                  <span>
+                    Texto alternativo<small>Describe lo que se ve. Obligatorio para publicar.</small>
+                  </span>
+                  <input
+                    value={image.alt_text}
+                    maxLength={300}
+                    onChange={(e) => update(image.id, { alt_text: e.target.value })}
+                  />
                 </label>
                 <label className="field">
                   Pie de foto
                   <input value={image.caption} maxLength={300} onChange={(e) => update(image.id, { caption: e.target.value })} />
                 </label>
-                <label className="check">
-                  <input
-                    type="radio"
-                    name="cover"
-                    checked={image.is_cover}
-                    onChange={() => onChange(images.map((other) => ({ ...other, is_cover: other.id === image.id })))}
-                  />
-                  Portada
-                </label>
-                <div className="row-actions">
-                  <button type="button" className="link-button" disabled={index === 0} onClick={() => onChange(moveItem(images, index, -1))}>
-                    Mover arriba<span className="sr-only"> la imagen {index + 1}</span>
-                  </button>
-                  <button type="button" className="link-button" disabled={index === images.length - 1} onClick={() => onChange(moveItem(images, index, 1))}>
-                    Mover abajo<span className="sr-only"> la imagen {index + 1}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="link-button danger"
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="check">
+                    <input
+                      type="radio"
+                      name="cover"
+                      checked={image.is_cover}
+                      onChange={() => onChange(images.map((other) => ({ ...other, is_cover: other.id === image.id })))}
+                    />
+                    Portada
+                  </label>
+                  <ListActions
+                    items={images}
+                    index={index}
+                    name={`la imagen ${index + 1}`}
+                    removeLabel="Borrar"
                     disabled={pending}
-                    onClick={() => {
-                      if (window.confirm('¿Borrar esta imagen? No se puede deshacer.')) run(() => deleteImage(projectId, image.id))
+                    onChange={onChange}
+                    onRemove={() => {
+                      if (window.confirm('¿Borrar esta imagen? No se puede deshacer.'))
+                        run(() => deleteImage(projectId, image.id))
                     }}
-                  >
-                    Borrar<span className="sr-only"> la imagen {index + 1}</span>
-                  </button>
+                  />
                 </div>
               </div>
             </li>
@@ -152,45 +159,67 @@ export function ImageManager({
       )}
 
       {queue.length > 0 && (
-        <ul className="image-list queued">
+        <ul className="grid gap-4 sm:grid-cols-2">
           {queue.map((item) => (
-            <li key={item.key}>
+            <li key={item.key} className={`${box} border-dashed border-accent/60`}>
               {/* eslint-disable-next-line @next/next/no-img-element -- vista local antes de subir */}
-              <img src={item.preview} alt="" />
-              <div className="stack">
+              <img src={item.preview} alt="" className="aspect-video w-full rounded-xl bg-black/40 object-contain" />
+              <div className="grid gap-4">
                 <label className="field">
                   <span>Texto alternativo de {item.file.name}</span>
                   <input value={item.alt} maxLength={300} onChange={(e) => patch(item.key, { alt: e.target.value })} />
                 </label>
-                {item.error && <p role="alert" className="danger">{item.error}</p>}
-                <button type="button" className="link-button" disabled={pending} onClick={() => drop(item.key)}>No subir</button>
+                {item.error && (
+                  <p role="alert" className="danger">
+                    {item.error}
+                  </p>
+                )}
+                <button type="button" className="link-button" disabled={pending} onClick={() => drop(item.key)}>
+                  No subir
+                </button>
               </div>
             </li>
           ))}
         </ul>
       )}
 
-      {notice && <p role="alert" className="notice notice-error">{notice}</p>}
+      {notice && (
+        <p role="alert" className="notice notice-error">
+          {notice}
+        </p>
+      )}
 
-      <div className="row-actions">
-        <label className="button button-quiet file-button">
-          Elegir imágenes
-          <input
-            type="file"
-            multiple
-            accept={Object.keys(IMAGE_TYPES).join(',')}
-            onChange={(event) => {
-              addFiles(event.target.files)
-              event.target.value = ''
-            }}
-          />
-        </label>
-        {queue.length > 0 && (
-          <button type="button" className="button" disabled={pending} onClick={uploadAll}>
-            {pending ? 'Subiendo…' : queue.length === 1 ? 'Subir 1 imagen' : `Subir ${queue.length} imágenes`}
-          </button>
-        )}
-      </div>
+      <label
+        className={`file-button grid min-h-36 place-content-center justify-items-center gap-1.5 rounded-2xl border border-dashed p-5 text-center transition-colors hover:border-accent hover:bg-white/5 ${over ? 'border-accent bg-white/10' : 'border-control'}`}
+        onDragOver={(event) => {
+          event.preventDefault()
+          setOver(true)
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(event) => {
+          event.preventDefault()
+          setOver(false)
+          addFiles(event.dataTransfer.files)
+        }}
+      >
+        <Icon name="upload" className="size-7 text-accent" />
+        <span className="font-medium">Elige imágenes o arrástralas aquí</span>
+        <span className="text-[.9375rem] text-muted">Ya comprimidas: WebP, AVIF, JPEG o PNG, hasta 2 MB cada una.</span>
+        <input
+          type="file"
+          multiple
+          accept={Object.keys(IMAGE_TYPES).join(',')}
+          onChange={(event) => {
+            addFiles(event.target.files)
+            event.target.value = ''
+          }}
+        />
+      </label>
+      {queue.length > 0 && (
+        <button type="button" className="button w-fit" disabled={pending} onClick={uploadAll}>
+          {pending ? 'Subiendo…' : queue.length === 1 ? 'Subir 1 imagen' : `Subir ${queue.length} imágenes`}
+        </button>
+      )}
 
       {orphanCount > 0 && !pending && (
         <p>
@@ -200,6 +229,6 @@ export function ImageManager({
           </button>
         </p>
       )}
-    </section>
+    </Card>
   )
 }

@@ -6,7 +6,7 @@ import { createProject } from '@/app/admin/actions'
 export function NewProjectForm() {
   const [state, action, pending] = useActionState(createProject, null)
   return (
-    <form action={action} className="stack narrow">
+    <form action={action} className="stack">
       <label className="field">
         Título
         <input name="title" required maxLength={120} autoFocus />

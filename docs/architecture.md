@@ -13,8 +13,9 @@ La aplicación está construida y probada en local. Falta crear los proyectos de
 | `/proyectos/[slug]` | Público | En caché | Ficha, datos extra y galería. 404 si no está publicado |
 | `/login` | Público | Dinámica | Correo y contraseña. Sin opción de registro |
 | `/login/mfa` | Sesión iniciada | Dinámica | Alta del segundo factor y código de acceso |
-| `/admin` | Administrador | Dinámica | Lista de proyectos con su estado |
-| `/admin/contenido` | Administrador | Dinámica | Textos generales, imágenes de la portada, foto, bento, contacto, formulario y menú |
+| `/admin` | Administrador | Dinámica | Resumen: cifras reales, lo que falta por completar y últimas ediciones |
+| `/admin/proyectos` | Administrador | Dinámica | Tarjetas de proyectos, con filtro por estado |
+| `/admin/contenido` | Administrador | Dinámica | Textos generales, imágenes de la portada, foto, bento, contacto, formulario y menú. Un apartado cada vez, según `?seccion=` |
 | `/admin/proyectos/nuevo` | Administrador | Dinámica | Crear un borrador |
 | `/admin/proyectos/[id]` | Administrador | Dinámica | Ficha, datos extra, imágenes y publicación |
 | `/admin/proyectos/[id]/vista-previa` | Administrador | Dinámica | Último guardado con el aspecto del sitio |

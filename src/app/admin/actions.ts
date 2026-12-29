@@ -20,6 +20,9 @@ function revalidateSite(...slugs: string[]) {
   for (const slug of new Set(slugs)) revalidatePath(`/proyectos/${slug}`)
 }
 
+/** El menú, el buscador y los listados del panel muestran datos de todos los proyectos. */
+const revalidatePanel = () => revalidatePath('/admin', 'layout')
+
 export async function createProject(
   _: { error: string } | null,
   form: FormData,
@@ -31,6 +34,7 @@ export async function createProject(
 
   const { data, error } = await supabase.from('projects').insert({ title, slug }).select('id').single()
   if (error) return { error: saveErrorMessage(error) }
+  revalidatePanel()
   redirect(`/admin/proyectos/${data.id}`)
 }
 
@@ -49,14 +53,14 @@ export async function saveProject(id: string, input: ProjectInput): Promise<Acti
   if (error) return { ok: false, error: saveErrorMessage(error) }
 
   revalidateSite(before.slug, input.slug)
-  revalidatePath(`/admin/proyectos/${id}`)
+  revalidatePanel()
   return { ok: true }
 }
 
 export async function deleteProject(id: string): Promise<ActionResult> {
   const supabase = await requireAdmin()
   const { data: project } = await supabase.from('projects').select('slug').eq('id', id).maybeSingle()
-  if (!project) redirect('/admin')
+  if (!project) redirect('/admin/proyectos')
 
   const removed = await removeFiles(supabase, id, () => true)
   if (!removed) return { ok: false, error: 'No se pudieron borrar las imágenes. El proyecto sigue intacto.' }
@@ -64,7 +68,8 @@ export async function deleteProject(id: string): Promise<ActionResult> {
   if (error) return { ok: false, error: 'No se pudo borrar el proyecto. Vuelve a intentarlo.' }
 
   revalidateSite(project.slug)
-  redirect('/admin')
+  revalidatePanel()
+  redirect('/admin/proyectos')
 }
 
 type Supabase = Awaited<ReturnType<typeof requireAdmin>>

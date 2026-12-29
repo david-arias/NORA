@@ -6,6 +6,8 @@ import { IMAGE_BUCKET, SITE_FOLDER, supabaseEnv } from '@/lib/env'
 import { IMAGE_TYPES, rejectReason } from '@/lib/images/rules'
 import type { ImageSlot } from '@/lib/site'
 import { createPublicClient } from '@/lib/supabase/public'
+import { Icon } from './icons'
+import { dangerButton } from './ui'
 
 /** Sube, cambia o quita una de las imágenes fijas del sitio. */
 export function SiteImage({
@@ -15,7 +17,6 @@ export function SiteImage({
   required = false,
   url,
   alt,
-  className,
   onAltChange,
 }: {
   slot: ImageSlot
@@ -24,7 +25,6 @@ export function SiteImage({
   required?: boolean
   url: string | null
   alt: string
-  className: string
   onAltChange: (alt: string) => void
 }) {
   const [error, setError] = useState<string | null>(null)
@@ -56,17 +56,37 @@ export function SiteImage({
   }
 
   return (
-    <div className="stack w-full">
-      {/* eslint-disable-next-line @next/next/no-img-element -- miniatura del panel: no gasta transformaciones */}
-      {url && <img src={url} alt="" className={`bg-surface ${className}`} />}
+    <div className="grid gap-4">
+      <div className="relative grid h-64 place-items-center rounded-2xl border border-white/10 bg-black/30 p-3 text-muted">
+        {url ? (
+          // eslint-disable-next-line @next/next/no-img-element -- miniatura del panel: no gasta transformaciones
+          <img src={url} alt="" className="absolute inset-3 size-[calc(100%-1.5rem)] object-contain" />
+        ) : (
+          <span className="grid justify-items-center gap-2">
+            <Icon name="image" className="size-9" />
+            Sin imagen
+          </span>
+        )}
+      </div>
       <label className="field">
-        <span>Texto alternativo de {name}<small>{required ? 'Describe lo que se ve. Hace falta para subirla.' : 'Describe lo que se ve. Vacío si es solo decoración.'}</small></span>
+        <span>
+          Texto alternativo de {name}
+          <small>
+            {required ? 'Describe lo que se ve. Hace falta para subirla.' : 'Describe lo que se ve. Vacío si es solo decoración.'}
+          </small>
+        </span>
         <input value={alt} maxLength={300} onChange={(event) => onAltChange(event.target.value)} />
       </label>
-      {error && <p role="alert" className="notice notice-error">{error}</p>}
+      {error && (
+        <p role="alert" className="notice notice-error">
+          {error}
+        </p>
+      )}
       <div className="row-actions">
         <label className="button button-quiet file-button">
-          {pending ? 'Un momento…' : url ? 'Cambiar imagen' : 'Subir imagen'}<span className="sr-only">: {name}</span>
+          <Icon name="upload" />
+          {pending ? 'Un momento…' : url ? 'Cambiar imagen' : 'Subir imagen'}
+          <span className="sr-only">: {name}</span>
           <input
             type="file"
             disabled={pending}
@@ -81,17 +101,19 @@ export function SiteImage({
         {url && (
           <button
             type="button"
-            className="link-button danger"
+            className={dangerButton}
+            title="Quitar imagen"
             disabled={pending}
             onClick={() => {
               if (window.confirm(`¿Quitar ${name} del sitio? El archivo se borra.`)) run(() => removeSiteImage(slot))
             }}
           >
-            Quitar imagen<span className="sr-only">: {name}</span>
+            <Icon name="trash" />
+            <span className="sr-only">Quitar {name}</span>
           </button>
         )}
       </div>
-      <p className="text-muted">{hint} Hasta 2 MB. Se publica al subirla.</p>
+      <p className="text-[.9375rem] text-muted">{hint} Hasta 2 MB. Se publica al subirla.</p>
     </div>
   )
 }

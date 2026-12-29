@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest'
+import { readSection } from '../src/lib/admin-sections'
+import { fileSize, timeAgo } from '../src/lib/format'
+import { publishChecks } from '../src/lib/publish-check'
+
+const complete = {
+  title: 'A', summary: 'a', problem: 'b', role: 'c', solution: 'd', outcome: null,
+  technologies: [], permission_confirmed: true, images: [], metadata: [],
+}
+const missing = (change: object) =>
+  publishChecks({ ...complete, ...change }).filter((item) => !item.done).map((item) => item.label)
+
+describe('publishChecks', () => {
+  it('un proyecto completo puede publicarse, también sin imágenes', () => expect(missing({})).toEqual([]))
+  it('señala lo que falta', () => {
+    expect(missing({ summary: '  ', permission_confirmed: false })).toEqual(['Resumen', 'Permiso para mostrarlo'])
+    expect(missing({ images: [{ alt_text: '', caption: '' }] })).toEqual(['Texto alternativo en cada imagen'])
+  })
+  it('detecta [PENDIENTE], salvo en datos que no se publican', () => {
+    expect(missing({ outcome: '[pendiente]' })).toEqual(['Sin textos [PENDIENTE]'])
+    expect(missing({ metadata: [{ label: 'x', value: '[PENDIENTE]', is_public: false }] })).toEqual([])
+  })
+})
+
+describe('formato del panel', () => {
+  const now = Date.parse('2026-12-29T12:00:00Z')
+  it('expresa el tiempo transcurrido', () => {
+    expect(timeAgo('2026-12-29T12:00:00Z', now)).toBe('ahora mismo')
+    expect(timeAgo('2026-12-29T11:55:00Z', now)).toBe('hace 5 minutos')
+    expect(timeAgo('2026-12-28T12:00:00Z', now)).toBe('ayer')
+  })
+  it('expresa el tamaño', () => {
+    expect(fileSize(2048)).toBe('2 KB')
+    expect(fileSize(1.5 * 1024 * 1024)).toBe('1,5 MB')
+  })
+  it('una sección desconocida abre la primera', () => expect(readSection('nada')).toBe('general'))
+})
