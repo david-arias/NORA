@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(61);
+select plan(64);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'admin@example.test'),
@@ -119,7 +119,10 @@ select throws_ok($$insert into site_images (slot, path, width, height) values ('
 select throws_ok($$insert into site_images (slot, path, width, height) values ('otro', '00000000-0000-4000-8000-000000000000/20000000-0000-0000-0000-000000000013.png', 1, 1)$$, '23514', null, 'solo existen los huecos previstos');
 select lives_ok($$insert into site_images (slot, path, width, height) values ('statement-8', '00000000-0000-4000-8000-000000000000/20000000-0000-0000-0000-000000000017.png', 1, 1)$$, 'la frase admite ocho iconos');
 select throws_ok($$update site_images set slot = 'statement-9' where slot = 'statement-8'$$, '23514', null, 'la frase no admite un noveno icono');
-delete from site_images where slot = 'statement-8';
+select lives_ok($$update site_images set slot = 'discipline-diseno-grafico' where slot = 'statement-8'$$, 'cada disciplina admite su imagen');
+select lives_ok($$update site_images set slot = 'menu-head' where slot = 'discipline-diseno-grafico'$$, 'el menú admite sus imágenes');
+select throws_ok($$update site_images set slot = 'menu-Head' where slot = 'menu-head'$$, '23514', null, 'los huecos del menú solo llevan minúsculas, números y guiones');
+delete from site_images where slot = 'menu-head';
 select throws_ok($$update site_images set path = '10000000-0000-0000-0000-000000000001/20000000-0000-0000-0000-000000000014.png'$$, '23514', null, 'la imagen debe estar en la carpeta del sitio');
 
 set local role anon;

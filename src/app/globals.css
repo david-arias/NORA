@@ -78,6 +78,7 @@
   --animate-fall: fall 1.5s cubic-bezier(.2, .7, .25, 1) both;
   --animate-bob: bob 7s ease-in-out infinite;
   --animate-sway: sway 3.8s ease-in-out infinite;
+  --animate-turn: turn 14s linear infinite;
   --animate-rise: rise .6s var(--ease-expo) backwards;
 }
 
@@ -90,6 +91,7 @@
 }
 @keyframes bob { 50% { transform: translateY(-10px); } }
 @keyframes sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: translateY(18px) rotate(5deg); } }
+@keyframes turn { to { transform: rotate(1turn); } }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
 @keyframes reveal { from { opacity: 0; transform: translateY(40px); } }
 
