@@ -57,16 +57,18 @@ export function Viewer({ shots, children }: { shots: Shot[]; children: React.Rea
 }
 
 /** Botón que abre una imagen en el visor. */
-export function OpenShot({ shot, position, className, style, children }: {
+export function OpenShot({ shot, position, className, style, hidden = false, children }: {
   shot: Shot
   position: number
   className: string
   style?: React.CSSProperties
+  /** Copia decorativa: se puede tocar, pero no recibe el foco. */
+  hidden?: boolean
   children: React.ReactNode
 }) {
   const open = use(ViewerContext)
   return (
-    <button type="button" aria-label={`Ampliar: ${shot.alt || `imagen ${position}`}`} onClick={() => open(shot.id)} className={`cursor-zoom-in ${className}`} style={style}>
+    <button type="button" tabIndex={hidden ? -1 : undefined} aria-label={`Ampliar: ${shot.alt || `imagen ${position}`}`} onClick={() => open(shot.id)} className={`cursor-zoom-in ${className}`} style={style}>
       {children}
     </button>
   )

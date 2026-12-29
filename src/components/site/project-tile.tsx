@@ -14,11 +14,13 @@ const rise = 'can-hover:translate-y-4 can-hover:opacity-0 transition duration-50
  * Portada enlazada. Con el cursor encima se oscurece y el título se compone letra a letra;
  * en pantallas táctiles el título se ve siempre.
  */
-export function ProjectTile({ project, sizes, className = '', small = false, hidden = false }: {
+export function ProjectTile({ project, sizes, className = '', small = false, captioned = false, hidden = false }: {
   project: ProjectCard
   sizes: string
   className?: string
   small?: boolean
+  /** El título ya va debajo: en pantallas táctiles no se repite encima. */
+  captioned?: boolean
   /** Copia decorativa de una cinta: no la anuncian los lectores ni recibe el foco. */
   hidden?: boolean
 }) {
@@ -39,7 +41,7 @@ export function ProjectTile({ project, sizes, className = '', small = false, hid
       {project.sample && <SampleBadge className="absolute top-4 left-4" />}
       <span
         aria-hidden="true"
-        className="absolute inset-0 flex flex-col gap-3 p-[clamp(18px,2.4vw,40px)] can-hover:items-center can-hover:justify-center can-hover:text-center no-hover:justify-end no-hover:bg-linear-to-t no-hover:from-carbon-black-100/90 no-hover:to-transparent no-hover:to-65% no-hover:pr-24"
+        className={`absolute inset-0 flex flex-col gap-3 p-[clamp(18px,2.4vw,40px)] can-hover:items-center can-hover:justify-center can-hover:text-center no-hover:justify-end no-hover:bg-linear-to-t no-hover:from-carbon-black-100/90 no-hover:to-transparent no-hover:to-65% no-hover:pr-24 ${captioned ? 'no-hover:hidden' : ''}`}
       >
         <span className={`leading-[.95] font-bold tracking-[-.04em] text-balance uppercase ${small ? 'text-[clamp(1.375rem,2.1vw,2.25rem)]' : 'text-[clamp(1.75rem,3.6vw,3.75rem)]'}`}>
           {project.title.split(/\s+/).map((word, index, words) => {

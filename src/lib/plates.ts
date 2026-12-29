@@ -15,7 +15,7 @@ export type PlateName = keyof typeof PLATES
 export type Plate = { name: PlateName; theme: number }
 
 const SETS: Record<string, PlateName[]> = {
-  'diseno-grafico': ['board', 'poster', 'brand', 'poster', 'web', 'brand'],
+  'diseno-grafico': ['board', 'poster', 'brand', 'poster', 'web', 'screen'],
   'ux-ui': ['phones', 'web', 'screen', 'screen', 'board', 'phones'],
   frontend: ['web', 'phones', 'brand', 'screen', 'board', 'web'],
 }
@@ -26,5 +26,9 @@ const hash = (text: string) => [...text].reduce((total, char) => (total * 31 + c
 /** La portada es la primera; las demás forman la galería. Cambian de color para no repetirse. */
 export function samplePlates({ slug, discipline }: Pick<Project, 'slug' | 'discipline'>): Plate[] {
   const start = hash(slug)
-  return (SETS[discipline ?? ''] ?? SETS.frontend).map((name, index) => ({ name, theme: (start + index) % THEMES }))
+  const set = SETS[discipline ?? ''] ?? SETS.frontend
+  // La mitad abre con otra lámina, para que dos proyectos seguidos no se vean iguales.
+  const swap = set.findIndex((name) => name !== set[0] && name !== 'poster' && name !== 'screen')
+  const order = (start >> 3) % 2 ? [set[swap], ...set.filter((_, index) => index !== swap)] : set
+  return order.map((name, index) => ({ name, theme: (start + index) % THEMES }))
 }

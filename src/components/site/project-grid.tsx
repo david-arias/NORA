@@ -19,7 +19,7 @@ export function ProjectGrid({ projects, disciplines }: { projects: ProjectCard[]
         {shown.map((project, index) => (
           <li key={project.id} className={index % 2 ? 'md:translate-y-[clamp(60px,11vw,158px)]' : ''}>
             <div className="reveal">
-              <ProjectTile project={project} sizes="(max-width: 767px) 92vw, 46vw" className="aspect-16/10" />
+              <ProjectTile project={project} captioned sizes="(max-width: 767px) 92vw, 46vw" className="aspect-16/10" />
               <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
                 <h2 className="text-[clamp(1.25rem,1.9vw,1.75rem)] tracking-[-.02em]">{project.title}</h2>
                 <p className="text-muted">{[project.label, project.year].filter(Boolean).join(', ')}</p>

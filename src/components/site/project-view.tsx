@@ -228,7 +228,7 @@ export function ProjectView({ project, site, imageUrl, siblings = [] }: {
               <ul className="mt-[clamp(24px,3.4vw,52px)] grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
                 {related.map((item) => (
                   <li key={item.id} className="reveal">
-                    <ProjectTile project={item} small sizes="(max-width: 639px) 92vw, (max-width: 1023px) 46vw, 30vw" className="aspect-4/3" />
+                    <ProjectTile project={item} small captioned sizes="(max-width: 639px) 92vw, (max-width: 1023px) 46vw, 30vw" className="aspect-4/3" />
                     <h3 className="mt-4 text-[1.375rem] tracking-[-.02em]">{item.title}</h3>
                     {item.label && <p className="mt-1 text-muted">{item.label}</p>}
                   </li>
@@ -245,14 +245,18 @@ export function ProjectView({ project, site, imageUrl, siblings = [] }: {
 }
 
 function NextProject({ project, label }: { project: ProjectCard; label: string }) {
+  const words = project.title.split(/\s+/)
   return (
     <Link href={`/proyectos/${project.slug}`} className="group block border-t border-iron-grey-300 text-ink no-underline transition-colors duration-700 ease-expo hover:bg-action hover:text-ink focus-visible:bg-action">
       <span className={`${wrap} grid items-center gap-x-10 gap-y-8 py-[clamp(48px,8vw,116px)] md:grid-cols-[1.9fr_1fr]`}>
         <span className="grid gap-3">
           <span className="text-[1.25rem] text-muted transition-colors duration-500 group-hover:text-ink group-focus-visible:text-ink">{label}</span>
-          <span className="flex flex-wrap items-center gap-x-[.3em] text-[clamp(2.25rem,7vw,6.75rem)] leading-[.98] font-bold tracking-[-.045em] [overflow-wrap:anywhere] uppercase">
-            {project.title}
-            <Arrow className="w-[.52em] text-accent transition duration-500 ease-expo group-hover:rotate-45 group-hover:text-ink group-focus-visible:rotate-45 group-focus-visible:text-ink" />
+          <span className="text-[clamp(2.25rem,7vw,6.75rem)] leading-[.98] font-bold tracking-[-.045em] [overflow-wrap:anywhere] uppercase">
+            {words.slice(0, -1).join(' ')}{' '}
+            <span className="inline-block">
+              {words.at(-1)}
+              <Arrow className="ml-[.24em] inline-block w-[.5em] align-[-.02em] text-accent transition duration-500 ease-expo group-hover:rotate-45 group-hover:text-ink group-focus-visible:rotate-45 group-focus-visible:text-ink" />
+            </span>
           </span>
           {project.label && <span className="text-[clamp(1.125rem,1.7vw,1.5rem)] text-muted transition-colors duration-500 group-hover:text-ink group-focus-visible:text-ink">{project.label}</span>}
         </span>

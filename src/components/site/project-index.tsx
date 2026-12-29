@@ -25,42 +25,56 @@ export function ProjectIndex({ projects, disciplines }: { projects: ProjectCard[
     let target = { x: 0, y: 0 }
     let now = { x: 0, y: 0 }
     let frame = 0
+    let hidden = true
     const place = () => {
       const tilt = still ? 0 : Math.max(-9, Math.min(9, (target.x - now.x) * 0.06))
       if (peek.current) peek.current.style.transform = `translate3d(${now.x}px,${now.y}px,0) rotate(${tilt}deg)`
     }
+    // Se detiene al llegar: sin el cursor en movimiento no gasta nada.
     const tick = () => {
       now = { x: now.x + (target.x - now.x) * 0.16, y: now.y + (target.y - now.y) * 0.16 }
       place()
-      frame = requestAnimationFrame(tick)
+      const far = Math.hypot(target.x - now.x, target.y - now.y) > 0.3
+      frame = far || !peek.current ? requestAnimationFrame(tick) : 0
+    }
+    const wake = () => {
+      if (still) {
+        now = target
+        place()
+      } else if (!frame) frame = requestAnimationFrame(tick)
+    }
+    const sleep = () => {
+      cancelAnimationFrame(frame)
+      frame = 0
     }
     const aim = (event: PointerEvent) => {
       target = { x: Math.min(event.clientX + 28, innerWidth - 340), y: Math.max(12, Math.min(event.clientY - 110, innerHeight - 250)) }
-      if (still) { now = target; place() }
+      // Tras ocultarse, reaparece junto al cursor en vez de cruzar la pantalla.
+      if (hidden) now = target
+      hidden = false
+      wake()
     }
     const onEnter = (event: PointerEvent) => {
       setArmed(true)
       aim(event)
-      now = target
-      cancelAnimationFrame(frame)
-      if (!still) frame = requestAnimationFrame(tick)
     }
-    const onOver = (event: PointerEvent) =>
+    const onMove = (event: PointerEvent) => {
+      aim(event)
       setActive((event.target as Element).closest<HTMLElement>('[data-id]')?.dataset.id ?? null)
+    }
     const hide = () => {
       setActive(null)
-      cancelAnimationFrame(frame)
+      hidden = true
+      sleep()
     }
     area.addEventListener('pointerenter', onEnter)
-    area.addEventListener('pointermove', aim)
-    area.addEventListener('pointerover', onOver)
+    area.addEventListener('pointermove', onMove)
     area.addEventListener('pointerleave', hide)
     window.addEventListener('scroll', hide, { passive: true })
     return () => {
       hide()
       area.removeEventListener('pointerenter', onEnter)
-      area.removeEventListener('pointermove', aim)
-      area.removeEventListener('pointerover', onOver)
+      area.removeEventListener('pointermove', onMove)
       area.removeEventListener('pointerleave', hide)
       window.removeEventListener('scroll', hide)
     }
@@ -74,7 +88,7 @@ export function ProjectIndex({ projects, disciplines }: { projects: ProjectCard[
           <li key={project.id} data-id={project.id} className="reveal border-b border-iron-grey-300">
             <Link
               href={`/proyectos/${project.slug}`}
-              className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-1 py-[clamp(18px,2.1vw,30px)] text-ink no-underline hover:text-ink md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_auto_auto]"
+              className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-1 py-[clamp(18px,2.1vw,30px)] text-ink no-underline hover:text-ink md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_4.5rem_auto]"
             >
               <span className="text-[clamp(1.625rem,3.7vw,3.375rem)] leading-[1.05] tracking-[-.035em] [overflow-wrap:anywhere] transition-transform duration-500 ease-expo group-hover:translate-x-3 group-focus-visible:translate-x-3">
                 {project.title}
