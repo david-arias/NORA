@@ -24,6 +24,10 @@ erDiagram
 | `problem`, `role`, `solution` | Ficha de ADR-001 | Obligatorios para publicar |
 | `outcome` | Resultado confirmado | Opcional: se deja vacío si no hay evidencia |
 | `technologies` | Lista de tecnologías | Puede estar vacía |
+| `tagline` | Tipo de proyecto, como «Identidad de marca» | Opcional, hasta 80 caracteres. Vacío muestra la disciplina |
+| `highlights` | Claves de la solución: lista de `title` y `text` | Hasta 8; 50 y 220 caracteres en el panel |
+| `gallery_style` | Cómo se ve la galería: `carousel` o `mosaic` | `carousel` por defecto |
+| `is_sample` | Proyecto de ejemplo | El sitio lo rotula «Ejemplo», dibuja láminas si no tiene imágenes y no lo muestra a los buscadores |
 | `discipline` | Disciplina del bento a la que pertenece | Opcional. Si esa disciplina se borra, el proyecto queda sin categoría |
 | `started_on`, `ended_on` | Fechas | El fin no puede ser anterior al inicio |
 | `status` | `draft`, `published` o `archived` | Solo `published` es visible |
@@ -76,19 +80,16 @@ Sin imágenes de portada, el sitio dibuja dos figuras propias con la D (`src/com
 
 Cuentas que pueden usar el panel. No se expone por la API: solo se modifica desde el editor SQL de Supabase.
 
-## Galería según la cantidad
+## Galería de la ficha
 
-La disposición se calcula al mostrar la página y **no se guarda**. Así no puede contradecir la cantidad real de imágenes.
+La portada abre la ficha a todo el ancho y las demás imágenes forman la galería, en el orden del panel. Con una sola imagen no hay galería. Devius elige el estilo en cada proyecto:
 
-| Imágenes | Disposición propuesta |
+| Estilo | Disposición |
 | --- | --- |
-| 0 | Página de solo texto |
-| 1 | Imagen destacada a todo el ancho |
-| 2 | Dos columnas; una en móvil |
-| 3 o 4 | Una principal y el resto en cuadrícula |
-| 5 o más | Cuadrícula con visor ampliado |
+| `carousel` | De lado a lado, todas con la misma altura y su proporción real. Con tres o más no tiene principio ni fin |
+| `mosaic` | Todas a la vista, en filas que se ajustan a cada proporción sin recortarlas (`src/lib/images/layout.ts`) |
 
-DEMÉTER define el aspecto final y ARTEMISA, el uso con teclado y lector de pantalla. No hay un máximo de imágenes por proyecto; el límite real es 1 GB en total.
+En ambos, cada imagen se amplía en un visor que se maneja con teclado. No hay un máximo de imágenes por proyecto; el límite real es 1 GB en total. Un proyecto de ejemplo sin imágenes usa láminas dibujadas en código (`src/lib/plates.ts`), que desaparecen al subir la primera.
 
 ## Quién puede hacer qué
 
@@ -108,10 +109,10 @@ La base de datos rechaza la publicación si falta el permiso, falta un campo obl
 
 ## Guardado desde el panel
 
-`save_project` guarda la ficha, los datos extra y el orden de las imágenes en una sola transacción. Si una regla falla, no cambia nada. Se ejecuta con los permisos de quien la llama, así que RLS sigue vigente.
+`save_project` guarda la ficha, los datos extra y el orden de las imágenes en una sola transacción. Si una regla falla, no cambia nada. Un campo que no se envía conserva su valor. Se ejecuta con los permisos de quien la llama, así que RLS sigue vigente.
 
 ## Pruebas y reversión
 
-Las migraciones y las [61 pruebas de permisos y reglas](../supabase/tests/database/rls.test.sql) se ejecutaron en un Supabase local completo antes de publicarse, y pasaron todas. Se repiten en cada cambio desde GitHub Actions.
+Las migraciones y las [73 pruebas de permisos y reglas](../supabase/tests/database/rls.test.sql) se ejecutaron en un Supabase local completo antes de publicarse, y pasaron todas. Se repiten en cada cambio desde GitHub Actions.
 
 La [reversión](../supabase/rollback/20261228000000_esquema_inicial.down.sql) borra todos los proyectos. La del [contenido del sitio](../supabase/rollback/20261228040843_contenido_del_sitio.down.sql) borra los textos generales y conserva los proyectos. Ambas requieren un respaldo previo y la aprobación de Devius.
