@@ -1,3 +1,5 @@
+import type { Highlight } from './types'
+
 type Draft = {
   title: string
   summary: string | null
@@ -6,6 +8,8 @@ type Draft = {
   solution: string | null
   outcome: string | null
   technologies: string[]
+  tagline: string | null
+  highlights: Highlight[]
   permission_confirmed: boolean
   images: { alt_text: string | null; caption: string | null }[]
   metadata: { label: string; value: string; is_public: boolean }[]
@@ -19,7 +23,7 @@ export function publishChecks(draft: Draft): { label: string; done: boolean }[] 
   const filled = (value: string | null) => Boolean(value?.trim())
   const texts = [
     draft.title, draft.summary, draft.problem, draft.role, draft.solution, draft.outcome,
-    ...draft.technologies,
+    draft.tagline, ...draft.technologies, ...draft.highlights.flatMap(({ title, text }) => [title, text]),
     ...draft.images.flatMap((image) => [image.alt_text, image.caption]),
     ...draft.metadata.filter((item) => item.is_public).flatMap((item) => [item.label, item.value]),
   ]

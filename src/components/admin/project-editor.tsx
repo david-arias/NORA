@@ -6,14 +6,15 @@ import { deleteProject, saveProject } from '@/app/admin/actions'
 import type { ProjectInput } from '@/lib/project-form'
 import { publishChecks } from '@/lib/publish-check'
 import type { Discipline } from '@/lib/site'
-import type { AdminProject, ProjectStatus } from '@/lib/types'
+import type { AdminProject, GalleryStyle, ProjectStatus } from '@/lib/types'
+import { HighlightsEditor, type HighlightDraft } from './highlights-editor'
 import { Icon } from './icons'
 import { ImageManager, type ImageDraft } from './image-manager'
 import { MetadataEditor, type MetadataDraft } from './metadata-editor'
 import { SaveBar, type SaveMessage } from './save-bar'
 import { Card, PageTitle, StatusPill } from './ui'
 
-type Fields = Omit<ProjectInput, 'metadata' | 'images' | 'technologies'> & { technologies: string }
+type Fields = Omit<ProjectInput, 'metadata' | 'images' | 'technologies' | 'highlights'> & { technologies: string }
 
 const toFields = (project: AdminProject): Fields => ({
   slug: project.slug,
@@ -25,6 +26,9 @@ const toFields = (project: AdminProject): Fields => ({
   outcome: project.outcome ?? '',
   technologies: project.technologies.join(', '),
   discipline: project.discipline,
+  tagline: project.tagline ?? '',
+  gallery_style: project.gallery_style,
+  is_sample: project.is_sample,
   started_on: project.started_on,
   ended_on: project.ended_on,
   is_featured: project.is_featured,
@@ -39,6 +43,11 @@ const toImageDraft = (image: AdminProject['images'][number]): ImageDraft => ({
   caption: image.caption ?? '',
   is_cover: image.is_cover,
 })
+
+const GALLERY_STYLES: { id: GalleryStyle; label: string; hint: string; art: [number, number, number, number][] }[] = [
+  { id: 'carousel', label: 'Carrusel', hint: 'De lado a lado, todas con la misma altura. Mezcla bien pantallas, celulares y carteles.', art: [[-14, 18, 36, 34], [28, 10, 70, 50], [104, 18, 24, 34], [134, 18, 44, 34]] },
+  { id: 'mosaic', label: 'Mosaico', hint: 'Todas a la vista, en filas que se acomodan a cada proporción sin recortarlas.', art: [[12, 6, 136, 28], [12, 38, 60, 26], [76, 38, 20, 26], [100, 38, 48, 26]] },
+]
 
 export function ProjectEditor({
   project,
@@ -55,6 +64,7 @@ export function ProjectEditor({
   const [metadata, setMetadata] = useState<MetadataDraft[]>(() =>
     project.metadata.map((item, index) => ({ ...item, key: index })),
   )
+  const [highlights, setHighlights] = useState<HighlightDraft[]>(() => project.highlights.map((item, index) => ({ ...item, key: index })))
   const [imageDrafts, setImageDrafts] = useState(() => project.images.map(toImageDraft))
   const [dirty, setDirty] = useState(false)
   const [message, setMessage] = useState<SaveMessage>(null)
@@ -79,7 +89,7 @@ export function ProjectEditor({
     .split(',')
     .map((item) => item.trim())
     .filter(Boolean)
-  const checks = publishChecks({ ...fields, technologies, images, metadata })
+  const checks = publishChecks({ ...fields, technologies, highlights, images, metadata })
 
   function save(status: ProjectStatus) {
     setMessage(null)
@@ -89,6 +99,7 @@ export function ProjectEditor({
           ...fields,
           status,
           technologies,
+          highlights: highlights.map(({ title, text }) => ({ title, text })),
           metadata: metadata.map(({ label, value, kind, is_public }) => ({
             label: label.trim(),
             value: value.trim(),
@@ -179,6 +190,12 @@ export function ProjectEditor({
                 onChange={(e) => set('slug', e.target.value)}
               />
             </label>
+            <label className="field">
+              <span>
+                Tipo de proyecto<small>Dos o tres palabras: «Identidad de marca», «App móvil». Vacío muestra la disciplina.</small>
+              </span>
+              <input value={fields.tagline} maxLength={80} onChange={(e) => set('tagline', e.target.value)} />
+            </label>
             {text('summary', 'Resumen', 'Aparece en la portada y en buscadores.')}
           </Card>
           <Card title="Historia del proyecto">
@@ -187,6 +204,13 @@ export function ProjectEditor({
             {text('solution', 'Solución')}
             {text('outcome', 'Resultado', 'Opcional. Solo resultados que puedas demostrar.')}
           </Card>
+          <HighlightsEditor
+            items={highlights}
+            onChange={(next) => {
+              setHighlights(next)
+              edited()
+            }}
+          />
           <ImageManager
             projectId={project.id}
             images={images}
@@ -198,6 +222,23 @@ export function ProjectEditor({
               edited()
             }}
           />
+          <Card title="Cómo se ven las imágenes" hint="La portada abre la ficha a todo el ancho. Las demás forman la galería, en el orden en que están arriba.">
+            <fieldset className="m-0 grid gap-3 sm:grid-cols-2">
+              <legend className="sr-only">Estilo de la galería</legend>
+              {GALLERY_STYLES.map(({ id, label, hint, art }) => (
+                <label
+                  key={id}
+                  className={`grid cursor-pointer content-start gap-3 rounded-2xl border p-4 transition-colors focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-accent ${fields.gallery_style === id ? 'border-accent bg-ocean-blue-400/30' : 'border-white/10 bg-black/20 hover:border-white/25'}`}
+                >
+                  <input type="radio" name="gallery" className="sr-only" checked={fields.gallery_style === id} onChange={() => set('gallery_style', id)} />
+                  <svg viewBox="0 0 160 70" aria-hidden="true" className="w-full rounded-lg bg-black/40 fill-accent">
+                    {art.map(([x, y, width, height]) => <rect key={`${x}-${y}`} x={x} y={y} width={width} height={height} rx="4" />)}
+                  </svg>
+                  <span className="font-medium">{label}<small className="mt-1 block text-[.9375rem] font-normal text-muted">{hint}</small></span>
+                </label>
+              ))}
+            </fieldset>
+          </Card>
           <MetadataEditor
             items={metadata}
             onChange={(next) => {
@@ -232,6 +273,13 @@ export function ProjectEditor({
                 onChange={(e) => set('permission_confirmed', e.target.checked)}
               />
               Tengo permiso para mostrar los nombres, imágenes y datos de este proyecto
+            </label>
+            <label className="check">
+              <input type="checkbox" checked={fields.is_sample} onChange={(e) => set('is_sample', e.target.checked)} />
+              <span>
+                Es un proyecto de ejemplo
+                <small className="block text-[.9375rem] text-muted">El sitio lo rotula «Ejemplo» y dibuja láminas mientras no tenga imágenes. Desmárcalo cuando pongas tu proyecto real.</small>
+              </span>
             </label>
           </Card>
           <Card title="Detalles">

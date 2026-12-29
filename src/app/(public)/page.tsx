@@ -2,16 +2,16 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Numbers, Story, Teams } from '@/components/site/about'
 import { Bento } from '@/components/site/bento'
-import { toCard } from '@/components/site/cover'
 import { DisciplinePanel } from '@/components/site/discipline-panel'
 import { Hero } from '@/components/site/hero'
-import { ProjectRail } from '@/components/site/project-rail'
+import { ProjectShowcase } from '@/components/site/project-showcase'
 import { Statement } from '@/components/site/statement'
 import { FIGURE_COUNT, StatementFigure } from '@/components/site/statement-figures'
 import { SwapTitle } from '@/components/site/swap-title'
 import { WaveBand } from '@/components/site/wave-band'
-import { quietButton, sectionTitle, wrap } from '@/components/site/ui'
+import { sectionTitle, wrap } from '@/components/site/ui'
 import { getContent } from '@/lib/content'
+import { toCard } from '@/lib/project-card'
 import { disciplineSlot, hasAbout, hasContact, STATEMENT_SLOTS } from '@/lib/site'
 import { splitBeats } from '@/lib/statement'
 
@@ -19,11 +19,6 @@ const section = 'py-[clamp(72px,10vw,150px)]'
 
 export default async function HomePage() {
   const { projects, site, imageUrl } = await getContent()
-  const featured = projects.filter((project) => project.is_featured)
-  const shown = (featured.length > 0 ? featured : projects.slice(0, 6)).map((project) => ({
-    ...toCard(project, imageUrl),
-    label: site.disciplines.find(({ id }) => id === project.discipline)?.title ?? null,
-  }))
   const contact = hasContact(site)
   const uploaded = STATEMENT_SLOTS.flatMap((slot) => site.images[slot] ?? [])
   const icons = uploaded.length > 0
@@ -61,13 +56,13 @@ export default async function HomePage() {
         </section>
       )}
 
-      {shown.length > 0 && (
-        <section className="pb-[clamp(72px,10vw,150px)]" aria-labelledby="proyectos">
-          <ProjectRail title={site.projectsTitle} projects={shown} />
-          {projects.length > shown.length && (
-            <div className={wrap}><Link href="/proyectos" className={quietButton}>Ver los {projects.length}</Link></div>
-          )}
-        </section>
+      {projects.length > 0 && (
+        <ProjectShowcase
+          title={site.projectsTitle}
+          all={site.projectsAll}
+          projects={projects.map((project) => toCard(project, site.disciplines, imageUrl))}
+          disciplines={site.disciplines.map(({ id, title }) => ({ id, title }))}
+        />
       )}
 
       {contact && (

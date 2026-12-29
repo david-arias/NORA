@@ -1,4 +1,4 @@
-import type { AdminMetadata, ProjectStatus } from './types'
+import type { AdminMetadata, GalleryStyle, Highlight, ProjectStatus } from './types'
 
 export type ProjectInput = {
   slug: string
@@ -10,6 +10,10 @@ export type ProjectInput = {
   outcome: string
   technologies: string[]
   discipline: string | null
+  tagline: string
+  highlights: Highlight[]
+  gallery_style: GalleryStyle
+  is_sample: boolean
   started_on: string | null
   ended_on: string | null
   is_featured: boolean
@@ -37,6 +41,7 @@ export function saveErrorMessage(error: { code?: string; message: string }): str
       return 'Revisa los datos extra: todos necesitan etiqueta y valor, y los enlaces deben empezar por https://'
     }
     if (error.message.includes('projects_title')) return 'El título es obligatorio, con 120 caracteres como máximo.'
+    if (error.message.includes('highlights')) return 'Las claves pueden ser 8 como máximo, con textos breves.'
     return 'Revisa las fechas y la longitud de los textos.'
   }
   return 'No se pudo guardar. Tus cambios siguen en pantalla; vuelve a intentarlo.'

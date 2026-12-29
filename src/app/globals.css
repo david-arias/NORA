@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 
+/* Lo que se descubre con el cursor necesita una versión visible en pantallas táctiles. */
+@custom-variant can-hover (@media (hover: hover));
+@custom-variant no-hover (@media not (hover: hover));
+
 /* Paleta de Devius. Cada tono genera sus utilidades: bg-ocean-blue-600, text-iron-grey-800... */
 @theme static {
   --color-carbon-black: #191919;
@@ -143,6 +147,15 @@
   }
 }
 
+/* La portada de la ficha se desplaza algo más despacio que la página */
+@keyframes drift { from { transform: translateY(-9%); } to { transform: translateY(9%); } }
+@utility drift {
+  @supports (animation-timeline: view()) {
+    animation: drift linear both;
+    animation-timeline: view();
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;
@@ -188,43 +201,6 @@
   .skip-link { position: absolute; left: -999px; z-index: 40; padding: 0.75rem 1rem; background: var(--color-action); color: var(--color-ink); }
   .skip-link:focus { position: fixed; left: 0.5rem; top: 0.5rem; }
   .band { display: grid; gap: 2rem; padding: clamp(2.5rem, 6vw, 5rem) var(--gutter); }
-  .project-header { display: grid; gap: 1.25rem; padding: clamp(2.5rem, 7vw, 6rem) var(--gutter) clamp(1.5rem, 4vw, 3rem); }
-  .lead { font-size: clamp(1.15rem, 2vw, 1.5rem); max-width: 48ch; }
-  .project-body { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(2rem, 6vw, 6rem); }
-  .facts { display: grid; gap: 1.1rem; align-content: start; }
-  .facts dt { color: var(--color-muted); font-size: 0.9375rem; }
-  .facts dd { font-weight: 500; overflow-wrap: anywhere; }
-  .prose { display: grid; gap: 2.5rem; }
-  .prose section { display: grid; gap: 0.75rem; }
-  .prose p { white-space: pre-line; }
-
-  /* Galería: la disposición depende de la cantidad de imágenes */
-  .gallery { display: grid; gap: var(--gap); padding: 0 var(--gutter); align-items: start; }
-  .gallery button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
-  .gallery img { width: 100%; }
-  .gallery figcaption { margin-top: 0.6rem; color: var(--color-muted); font-size: 0.9375rem; }
-  .gallery-single { padding: 0; }
-  .gallery-single figcaption { padding: 0 var(--gutter); }
-  .gallery-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .gallery-lead { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .gallery-lead li { grid-column: span 2; }
-  .gallery-lead li:first-child { grid-column: 1 / -1; }
-  .gallery-lead li:not(:first-child) img { aspect-ratio: 4 / 3; object-fit: cover; }
-  .gallery-lead li:nth-last-child(2):nth-child(2), .gallery-lead li:nth-child(3):last-child { grid-column: span 3; }
-  .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .gallery-grid img { aspect-ratio: 1; object-fit: cover; }
-  .gallery-grid li:first-child { grid-column: span 2; grid-row: span 2; }
-
-  .viewer {
-    width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0;
-    background: var(--color-ground); color: var(--color-ink);
-  }
-  .viewer[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
-  .viewer img { width: 100%; height: 100%; object-fit: contain; }
-  .viewer-bar { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; padding: 0.75rem var(--gutter); }
-  .viewer-bar p { flex: 1 1 12rem; max-width: none; }
-  .viewer-bar button { min-height: 44px; padding: 0 0.75rem; border: 1px solid currentColor; background: none; }
-
   /* Panel y acceso */
   .panel h1 { font-size: clamp(1.75rem, 3.2vw, 2.375rem); letter-spacing: -0.015em; }
   .panel h2 { font-size: 1.25rem; line-height: 1.2; }
@@ -261,9 +237,4 @@
   .danger { color: var(--color-danger); }
   .row-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 
-  @media (max-width: 700px) {
-    .project-body, .gallery-pair { grid-template-columns: minmax(0, 1fr); }
-    .gallery-lead li { grid-column: 1 / -1 !important; }
-    .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
 }

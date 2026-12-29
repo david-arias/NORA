@@ -4,7 +4,7 @@ import type { Project } from '../types.ts'
 
 // Columnas concretas: el visitante no tiene permiso sobre permission_confirmed.
 export const PROJECT_COLUMNS = `id, slug, title, summary, problem, role, solution, outcome,
-  technologies, discipline, started_on, ended_on, is_featured, sort_order, published_at, updated_at,
+  technologies, discipline, tagline, highlights, gallery_style, is_sample, started_on, ended_on, is_featured, sort_order, published_at, updated_at,
   metadata:project_metadata (label, value, kind, sort_order),
   images:project_images (id, storage_path, alt_text, caption, width, height, is_cover, sort_order)`
 

@@ -35,12 +35,14 @@ const HINTS: Partial<Record<TextKey, string>> = {
   storyText: 'Deja una línea en blanco entre párrafos. Toca un icono para insertarlo donde esté el cursor.',
   numbersText: 'Una o dos frases. Toca un icono para insertarlo donde esté el cursor.',
   teamsNote: 'Va en una pastilla debajo del título.',
+  projectsIntro: 'Va junto al título en /proyectos. Vacío no se muestra.',
+  projectsAll: 'Debajo de los proyectos del inicio.',
   contactLabel: 'También es el botón de la cabecera.',
   email: 'Será visible para cualquiera. Sin correo no se muestran el botón, la página ni el formulario de contacto.',
   availability: 'Aparece en el menú y en la página de contacto.',
   location: 'Ciudad o zona horaria, al pie del menú. Vacío no se muestra.',
 }
-const LONG: TextKey[] = ['description', 'intro', 'statement']
+const LONG: TextKey[] = ['description', 'intro', 'statement', 'projectsIntro']
 
 export function SiteEditor({
   content: initial,
@@ -222,9 +224,6 @@ export function SiteEditor({
             {field('name')}
             {field('description')}
           </Card>
-          <Card title="Sección de proyectos" hint="Cada proyecto se edita en su propia ficha.">
-            {field('projectsTitle')}
-          </Card>
         </>,
         split,
       )}
@@ -382,6 +381,27 @@ export function SiteEditor({
             </button>
           )}
         </>,
+      )}
+
+      {part(
+        'proyectos',
+        <>
+          <Card title="Sección y página de proyectos">
+            {field('projectsTitle')}
+            {field('projectsIntro')}
+            {field('projectsAll')}
+          </Card>
+          <Card title="Títulos de cada ficha" hint="Se repiten en todos los proyectos. Un apartado sin contenido no se muestra.">
+            {field('caseProblem')}
+            {field('caseSolution')}
+            {field('caseOutcome')}
+            {field('caseTools')}
+            {field('caseGallery')}
+            {field('caseRelated')}
+            {field('caseNext')}
+          </Card>
+        </>,
+        'xl:grid-cols-2',
       )}
 
       {part(

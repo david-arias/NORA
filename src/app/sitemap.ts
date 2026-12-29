@@ -11,6 +11,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url('/') },
     { url: url('/proyectos') },
     ...(hasContact(site) ? [{ url: url('/contacto') }] : []),
-    ...projects.map(({ slug, updated_at }) => ({ url: url(`/proyectos/${slug}`), lastModified: updated_at })),
+    ...projects.filter((project) => !project.is_sample).map(({ slug, updated_at }) => ({ url: url(`/proyectos/${slug}`), lastModified: updated_at })),
   ]
 }

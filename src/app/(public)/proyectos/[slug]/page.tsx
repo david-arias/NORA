@@ -14,10 +14,10 @@ export async function generateStaticParams() {
 
 async function findProject({ params }: Props) {
   const { slug } = await params
-  const { projects, imageUrl } = await getContent()
+  const { projects, site, imageUrl } = await getContent()
   const project = projects.find((item) => item.slug === slug)
   if (!project) notFound()
-  return { project, imageUrl }
+  return { project, projects, site, imageUrl }
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
@@ -27,6 +27,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     title: project.title,
     description: project.summary,
     alternates: { canonical: `/proyectos/${project.slug}` },
+    // Un ejemplo no es trabajo real: no debe aparecer en buscadores.
+    robots: project.is_sample ? { index: false } : undefined,
     openGraph: cover && {
       images: [{ url: imageUrl(cover.storage_path), width: cover.width, height: cover.height, alt: cover.alt_text ?? '' }],
     },
@@ -34,6 +36,6 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function ProjectPage(props: Props) {
-  const { project, imageUrl } = await findProject(props)
-  return <ProjectView project={project} imageUrl={imageUrl} />
+  const { project, projects, site, imageUrl } = await findProject(props)
+  return <ProjectView project={project} siblings={projects} site={site} imageUrl={imageUrl} />
 }

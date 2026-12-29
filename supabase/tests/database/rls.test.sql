@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(67);
+select plan(73);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'admin@example.test'),
@@ -111,6 +111,19 @@ select throws_ok($$insert into site_content (id) values (true)$$, '42501', null,
 select lives_ok($$select public.save_project('10000000-0000-0000-0000-000000000002',
   '{"slug":"publicado","title":"T","summary":"r","problem":"p","role":"x","solution":"s","technologies":[],"discipline":"ux-ui","is_featured":true,"sort_order":1,"permission_confirmed":true,"status":"published"}', '[]', '[]')$$, 'save_project guarda la disciplina');
 select is((select discipline from projects where slug = 'publicado'), 'ux-ui', 'la disciplina queda guardada');
+
+-- Ficha ampliada
+select lives_ok($$select public.save_project('10000000-0000-0000-0000-000000000002',
+  '{"slug":"publicado","title":"T","summary":"r","problem":"p","role":"x","solution":"s","technologies":[],"tagline":" Identidad ","highlights":[{"title":"Uno","text":"a"},{"title":" ","text":"b"}],"gallery_style":"mosaic","is_sample":true,"is_featured":true,"sort_order":1,"permission_confirmed":true,"status":"published"}', '[]', '[]')$$, 'save_project guarda la ficha ampliada');
+select results_eq($$select tagline, highlights, gallery_style, is_sample from projects where slug = 'publicado'$$,
+  $$values ('Identidad', '[{"title":"Uno","text":"a"}]'::jsonb, 'mosaic', true)$$, 'limpia el tipo y descarta las claves sin título');
+select lives_ok($$select public.save_project('10000000-0000-0000-0000-000000000002',
+  '{"slug":"publicado","title":"T","summary":"r","problem":"p","role":"x","solution":"s","technologies":[],"is_featured":true,"sort_order":1,"permission_confirmed":true,"status":"published"}', '[]', '[]')$$, 'una versión anterior del panel sigue guardando');
+select is((select tagline from projects where slug = 'publicado'), 'Identidad', 'lo que no llega se conserva');
+select throws_like($$update projects set highlights = '[{"title":"[PENDIENTE]","text":""}]' where slug = 'publicado'$$, '%[PENDIENTE]%', 'las claves no admiten [PENDIENTE]');
+set local role anon;
+set local request.jwt.claims = '{"role":"anon"}';
+select lives_ok('select tagline, highlights, gallery_style, is_sample from projects', 'anon lee la ficha ampliada');
 
 -- Imágenes del sitio
 reset role;

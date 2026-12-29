@@ -1,7 +1,7 @@
 import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
 import { inspectImage } from '../src/lib/images/inspect'
-import { coverOf, galleryLayout } from '../src/lib/images/layout'
+import { coverOf, mosaicRows } from '../src/lib/images/layout'
 import { isProjectImagePath, MAX_IMAGE_BYTES, rejectReason } from '../src/lib/images/rules'
 
 const project = '10000000-0000-4000-8000-000000000001'
@@ -9,9 +9,20 @@ const file = '20000000-0000-4000-8000-000000000002'
 const blank = () => sharp({ create: { width: 30, height: 20, channels: 3, background: 'red' } })
 
 describe('galería', () => {
-  it.each([
-    [0, 'none'], [1, 'single'], [2, 'pair'], [3, 'lead'], [4, 'lead'], [5, 'grid'], [40, 'grid'],
-  ])('%i imágenes usan %s', (count, layout) => expect(galleryLayout(count)).toBe(layout))
+  const wide = { width: 1600, height: 1000 }
+  const tall = { width: 900, height: 1200 }
+
+  it('el mosaico conserva todas las imágenes y su orden', () => {
+    for (let count = 0; count <= 12; count++) {
+      const images = Array.from({ length: count }, (_, id) => ({ id, ...(id % 3 ? tall : wide) }))
+      expect(mosaicRows(images).flat()).toEqual(images)
+    }
+  })
+
+  it('abre con una apaisada a todo el ancho y no deja una vertical sola al final', () => {
+    expect(mosaicRows([wide, wide, wide]).map((row) => row.length)).toEqual([1, 2])
+    expect(mosaicRows([wide, tall, tall, tall, tall]).at(-1)!.length).toBeGreaterThan(1)
+  })
 
   it('usa la portada elegida o, si no hay, la primera', () => {
     const [a, b] = [{ id: 'a', is_cover: false }, { id: 'b', is_cover: true }]

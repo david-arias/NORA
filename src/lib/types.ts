@@ -18,6 +18,10 @@ export type ProjectMetadata = {
   sort_order: number
 }
 
+/** Una clave de la solución, en una tarjeta de la ficha. */
+export type Highlight = { title: string; text: string }
+export type GalleryStyle = 'carousel' | 'mosaic'
+
 export type Project = {
   id: string
   slug: string
@@ -29,6 +33,10 @@ export type Project = {
   outcome: string | null
   technologies: string[]
   discipline: string | null
+  tagline: string | null
+  highlights: Highlight[]
+  gallery_style: GalleryStyle
+  is_sample: boolean
   started_on: string | null
   ended_on: string | null
   is_featured: boolean

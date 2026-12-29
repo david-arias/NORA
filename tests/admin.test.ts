@@ -6,7 +6,7 @@ import { publishChecks } from '../src/lib/publish-check'
 
 const complete = {
   title: 'A', summary: 'a', problem: 'b', role: 'c', solution: 'd', outcome: null,
-  technologies: [], permission_confirmed: true, images: [], metadata: [],
+  technologies: [], tagline: null, highlights: [], permission_confirmed: true, images: [], metadata: [],
 }
 const missing = (change: object) =>
   publishChecks({ ...complete, ...change }).filter((item) => !item.done).map((item) => item.label)
@@ -18,6 +18,7 @@ describe('publishChecks', () => {
     expect(missing({ images: [{ alt_text: '', caption: '' }] })).toEqual(['Texto alternativo en cada imagen'])
   })
   it('detecta [PENDIENTE], salvo en datos que no se publican', () => {
+    expect(missing({ highlights: [{ title: 'A', text: '[PENDIENTE]' }] })).toEqual(['Sin textos [PENDIENTE]'])
     expect(missing({ outcome: '[pendiente]' })).toEqual(['Sin textos [PENDIENTE]'])
     expect(missing({ metadata: [{ label: 'x', value: '[PENDIENTE]', is_public: false }] })).toEqual([])
   })

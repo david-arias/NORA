@@ -1,21 +1,17 @@
 import Image from 'next/image'
-import { coverOf } from '@/lib/images/layout'
+import { samplePlates } from '@/lib/plates'
+import type { ProjectCard } from '@/lib/project-card'
 import { D_PATH, mosaic } from '@/lib/shapes'
-import type { Project } from '@/lib/types'
+import { PlateArt } from './plate'
 
-/** Portada de un proyecto. Sin imagen, una composición propia creada a partir de su dirección. */
-export function Cover({
-  project,
-  src,
-  sizes,
-  className,
-}: {
-  project: Pick<Project, 'slug'>
-  src: string | null
+/** Portada de un proyecto. Sin imagen, una lámina si es de ejemplo o una composición propia si no lo es. */
+export function Cover({ project, sizes, className = '' }: {
+  project: Pick<ProjectCard, 'slug' | 'discipline' | 'cover' | 'sample'>
   sizes: string
-  className: string
+  className?: string
 }) {
-  if (src) return <Image src={src} alt="" fill sizes={sizes} className={`object-cover ${className}`} />
+  if (project.cover) return <Image src={project.cover} alt="" fill sizes={sizes} draggable={false} className={`object-cover ${className}`} />
+  if (project.sample) return <PlateArt plate={samplePlates(project)[0]} className={`absolute inset-0 size-full ${className}`} />
   return (
     <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className={`absolute inset-0 size-full bg-yale-blue-400 ${className}`}>
       {mosaic(project.slug, 4, 3).map(({ x, y, turn, fill }) => (
@@ -23,14 +19,4 @@ export function Cover({
       ))}
     </svg>
   )
-}
-
-export type ProjectCard = Pick<Project, 'id' | 'slug' | 'title' | 'summary' | 'discipline'> & {
-  cover: string | null
-}
-
-export function toCard(project: Project, imageUrl: (path: string) => string): ProjectCard {
-  const { id, slug, title, summary, discipline, images } = project
-  const cover = coverOf(images)
-  return { id, slug, title, summary, discipline, cover: cover ? imageUrl(cover.storage_path) : null }
 }
