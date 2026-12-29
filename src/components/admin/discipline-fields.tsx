@@ -1,9 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { ToolLogo } from '@/components/site/brand-logo'
 import { Glyph } from '@/components/site/glyphs'
 import { GLYPH_NAMES, GLYPHS, type GlyphName } from '@/lib/glyphs'
-import { TOOL_LOGOS, toolLogo } from '@/lib/tools'
+import { itemSlot, type BySlot, type Tool } from '@/lib/site'
 
 const chip = 'min-h-11 border transition-colors'
 const on = 'border-accent bg-ocean-blue-400/40'
@@ -32,38 +32,39 @@ export function GlyphPicker({ value, name, onChange }: { value: GlyphName; name:
   )
 }
 
-const split = (text: string) => text.split(',').map((tool) => tool.trim()).filter(Boolean)
-
-export function ToolsField({ value, onChange }: { value: string[]; onChange: (tools: string[]) => void }) {
-  const [text, setText] = useState(value.join(', '))
-  const change = (next: string) => {
-    setText(next)
-    onChange(split(next))
-  }
-  const has = (name: string) => value.some((tool) => toolLogo(tool) === TOOL_LOGOS[name])
+/** Elige de la biblioteca. El orden en el sitio es el de la selección. */
+export function ToolPicker({ value, tools, images, name, onChange, onManage }: {
+  value: string[]
+  tools: Tool[]
+  images: BySlot<{ url: string }>
+  name: string
+  onChange: (tools: string[]) => void
+  onManage: () => void
+}) {
+  const full = value.length >= 12
   return (
-    <div className="grid gap-2.5">
-      <label className="field">
-        <span>Herramientas<small>Separadas por comas, hasta 8. Las de la lista salen con su logotipo; las demás, con su nombre.</small></span>
-        <input value={text} onChange={(event) => change(event.target.value)} />
-      </label>
-      <details>
-        <summary className="flex min-h-11 w-fit cursor-pointer items-center underline underline-offset-4">Elegir de la lista</summary>
-        <div className="mt-1 flex flex-wrap gap-1.5">
-          {Object.entries(TOOL_LOGOS).map(([name, logo]) => (
+    <div role="group" aria-label={`Herramientas de ${name}`} className="grid gap-2">
+      <span className="font-medium">Herramientas</span>
+      <span className="text-[.9375rem] text-muted">Toca para elegir, hasta 12. En el sitio se ven como iconos y el nombre sale al pasar el cursor.</span>
+      <div className="flex flex-wrap gap-1.5">
+        {tools.filter((tool) => tool.name).map((tool) => {
+          const chosen = value.includes(tool.id)
+          return (
             <button
-              key={name}
+              key={tool.id}
               type="button"
-              aria-pressed={has(name)}
-              onClick={() => change((has(name) ? value.filter((tool) => toolLogo(tool) !== logo) : [...value, name]).join(', '))}
-              className={`${chip} inline-flex items-center gap-2 rounded-full px-3.5 text-[.9375rem] ${has(name) ? on : off}`}
+              aria-pressed={chosen}
+              disabled={full && !chosen}
+              onClick={() => onChange(chosen ? value.filter((id) => id !== tool.id) : [...value, tool.id])}
+              className={`${chip} inline-flex items-center gap-2 rounded-full px-3.5 text-[.9375rem] ${chosen ? on : off}`}
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 fill-current"><path d={logo} /></svg>
-              {name}
+              <ToolLogo tool={tool} url={images[itemSlot('tool', tool.id)]?.url ?? null} className="size-4.5" />
+              {tool.name}
             </button>
-          ))}
-        </div>
-      </details>
+          )
+        })}
+      </div>
+      <button type="button" className="link-button w-fit" onClick={onManage}>Administrar la biblioteca de herramientas</button>
     </div>
   )
 }
