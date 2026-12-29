@@ -17,7 +17,7 @@ const LAYERS: { layer: CharacterLayer; name: string; hint: string }[] = [
   { layer: 'pupils', name: 'Pupilas', hint: 'Las dos, mirando al frente y centradas en su ojo.' },
   { layer: 'front', name: 'Relieve', hint: 'Opcional. Gafas, nariz, cejas o flequillo: lo que sobresale.' },
   { layer: 'body', name: 'Cuello y hombros', hint: 'Opcional. Casi no se mueve. El cuello sigue por debajo de la cara.' },
-  { layer: 'lids', name: 'Párpados cerrados', hint: 'Opcional. Se ven un instante al parpadear.' },
+  { layer: 'lids', name: 'Párpados cerrados', hint: 'Opcional. Van delante de la cara y se ven un instante al parpadear.' },
 ]
 
 type Images = Partial<Record<ImageSlot, { url: string; width: number; height: number }>>

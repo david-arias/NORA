@@ -1,7 +1,7 @@
 import type { ImageSlot, SiteImages } from './site'
 
 /** Capas del personaje del menú, de atrás hacia delante. Todas comparten el mismo lienzo. */
-export const CHARACTER_LAYERS = ['body', 'eyes', 'pupils', 'lids', 'head', 'front'] as const
+export const CHARACTER_LAYERS = ['body', 'eyes', 'pupils', 'head', 'lids', 'front'] as const
 export type CharacterLayer = (typeof CHARACTER_LAYERS)[number]
 export type CharacterArt = { ratio: number; layers: Partial<Record<CharacterLayer, string>> }
 
@@ -43,7 +43,7 @@ export function visibleBox(alpha: Uint8ClampedArray, width: number, height: numb
 export function readFace(boxes: Partial<Record<CharacterLayer, Box | null>>) {
   const head = boxes.head ?? { left: 0, top: 0, right: 1, bottom: 1 }
   const { eyes, pupils } = boxes
-  const [width, height] = [head.right - head.left, head.bottom - head.top]
+  const height = head.bottom - head.top
   // Los ojos quedan algo por encima del centro de la cara.
   const anchor = eyes ?? pupils
   const center: [number, number] = anchor
@@ -53,5 +53,5 @@ export function readFace(boxes: Partial<Record<CharacterLayer, Box | null>>) {
   const reach: [number, number] = eyes && pupils
     ? [slack(eyes.right - eyes.left, pupils.right - pupils.left), slack(eyes.bottom - eyes.top, pupils.bottom - pupils.top)]
     : [0.014, 0.01]
-  return { center, radius: [width * 0.54, height * 0.56] as [number, number], reach }
+  return { center, chin: head.bottom, reach }
 }

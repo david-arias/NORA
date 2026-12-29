@@ -8,48 +8,40 @@ in vec2 corner; out vec2 p;
 void main() { p = vec2(corner.x * .5 + .5, .5 - corner.y * .5); gl_Position = vec4(corner, 0., 1.); }`
 
 /**
- * La cara se trata como una cúpula: lo que está más cerca del centro se desplaza más que el borde.
- * Así una imagen plana parece girar. Cada capa se mueve según su profundidad.
+ * Cada capa se mueve entera: se desplaza y se inclina desde el cuello, sin estirarse nunca.
+ * La profundidad sale de que unas capas se desplazan un poco más que otras.
  */
 const FRAGMENT = `#version 300 es
 precision highp float;
 in vec2 p; out vec4 color;
 uniform sampler2D body, eyes, pupils, lids, head, front;
-uniform vec2 look, gaze, center, radius;
-uniform float ratio, blink, breath, rigid;
+uniform vec2 look, gaze, pivot;
+uniform float ratio, blink, breath, loose;
 
+// El borde de abajo se prolonga un poco para que no asome un hueco al inclinar una imagen sin cuerpo aparte.
 vec4 pick(sampler2D layer, vec2 uv) {
   vec4 texel = texture(layer, uv);
-  vec2 inside = step(vec2(0.), uv) * step(uv, vec2(1.));
-  return texel * inside.x * inside.y;
+  return texel * step(0., uv.x) * step(uv.x, 1.) * step(0., uv.y) * step(uv.y, 1.05);
 }
+// Si el dibujo llega al borde de arriba, se funde en vez de verse cortado al moverse.
+vec4 soft(sampler2D layer, vec2 uv) { return pick(layer, uv) * smoothstep(0., .035, uv.y); }
 void over(inout vec4 below, vec4 above) { below = above + below * (1. - above.a); }
 
 void main() {
   vec2 uv = vec2(p.x * ${(1 + MARGIN * 2).toFixed(2)} - ${MARGIN.toFixed(2)}, p.y * ${(1 + MARGIN).toFixed(2)} - ${MARGIN.toFixed(2)});
 
-  // Con el cuerpo en la misma imagen, el borde de abajo se queda quieto.
-  float chin = min(center.y + radius.y * .6, .9);
-  float hold = mix(1. - smoothstep(chin, 1., uv.y), 1., rigid);
-  vec2 q = uv - vec2(look.x * .028, look.y * .016 + breath * .004) * hold;
-
-  // Inclinación desde el cuello.
-  vec2 pivot = vec2(center.x, min(center.y + radius.y, 1.));
-  float angle = look.x * .045 * hold;
-  vec2 d = (q - pivot) * vec2(ratio, 1.);
+  vec2 slide = mix(vec2(0.), vec2(look.x * .034, look.y * .02 + breath * .003), loose);
+  float angle = look.x * mix(.022, .045, loose);
+  vec2 d = (uv - slide - pivot) * vec2(ratio, 1.);
   d = mat2(cos(angle), -sin(angle), sin(angle), cos(angle)) * d;
-  q = d / vec2(ratio, 1.) + pivot;
+  vec2 q = d / vec2(ratio, 1.) + pivot;
 
-  vec2 n = (q - center) / radius;
-  float dome = 1. - min(dot(n, n), 1.);
-  vec2 turn = look * vec2(.075, .05) * dome * hold;
-
-  color = pick(body, uv - vec2(look.x * .008 * (1. - uv.y), breath * .0025 * (1. - uv.y)));
-  over(color, pick(eyes, q - turn));
-  over(color, pick(pupils, q - turn - gaze));
-  over(color, pick(lids, q - turn) * blink);
-  over(color, pick(head, q - turn));
-  over(color, pick(front, q - turn * 1.35 - look * vec2(.006, .004) * hold));
+  color = pick(body, uv - vec2(look.x * .006, 0.));
+  over(color, pick(eyes, q));
+  over(color, pick(pupils, q - gaze));
+  over(color, soft(head, q));
+  over(color, pick(lids, q) * blink);
+  over(color, soft(front, q - look * vec2(.007, .005)));
 }`
 
 type Loaded = { canvas: HTMLCanvasElement; box: Box | null }
@@ -127,10 +119,9 @@ export async function createStage(target: HTMLCanvasElement, art: CharacterArt, 
 
   const face = readFace(Object.fromEntries(CHARACTER_LAYERS.map((layer) => [layer, loaded[layer]?.box])))
   const at = (name: string) => gl.getUniformLocation(program, name)
-  gl.uniform2f(at('center'), ...face.center)
-  gl.uniform2f(at('radius'), ...face.radius)
+  gl.uniform2f(at('pivot'), face.center[0], loaded.body ? face.chin : 1)
   gl.uniform1f(at('ratio'), art.ratio)
-  gl.uniform1f(at('rigid'), loaded.body ? 1 : 0)
+  gl.uniform1f(at('loose'), loaded.body ? 1 : 0)
   const [look, gaze, blink, breath] = [at('look'), at('gaze'), at('blink'), at('breath')]
 
   return {
