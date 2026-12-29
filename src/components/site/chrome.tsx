@@ -3,30 +3,41 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
-import { D_PATH } from '@/lib/shapes'
+import type { CharacterArt } from '@/lib/character'
+import type { GlyphName } from '@/lib/glyphs'
+import type { SiteLink } from '@/lib/site'
+import { Character } from './character'
+import { Glyph } from './glyphs'
 import { button, reducedMotion } from './ui'
 
 export type NavItem = { href: string; label: string }
+export type MenuFooter = { email: string; headline: string; availability: string; location: string; links: SiteLink[] }
+
+const GLYPHS_BY_ITEM: GlyphName[] = ['estallido', 'molino', 'trebol', 'estrella', 'atomo']
+const pill = 'inline-flex min-h-11 items-center gap-2.5 rounded-3xl border border-iron-grey-400 px-4.5 py-2 text-ink no-underline'
 
 /** Cabecera, menú a pantalla completa y transición entre páginas. */
 export function Chrome({
   name,
   items,
   cta,
-  note,
+  footer,
+  art,
   children,
 }: {
   name: string
   items: NavItem[]
   cta: NavItem | null
-  note: string
+  footer: MenuFooter
+  art: CharacterArt | null
   children: React.ReactNode
 }) {
   const pathname = usePathname()
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const [turn, setTurn] = useState(0)
+  const [offsets, setOffsets] = useState<number[]>([])
+  const list = useRef<HTMLUListElement>(null)
   const burger = useRef<HTMLButtonElement>(null)
   const curtain = useRef<HTMLDivElement>(null)
   const seed = useRef<HTMLDivElement>(null)
@@ -54,13 +65,27 @@ export function Chrome({
       setOpen(false)
       burger.current?.focus()
     }
+    // Las sangrías se midieron con otro ancho: se vuelve a la alineación recta.
+    const onResize = () => setOffsets([])
     document.documentElement.style.overflow = 'hidden'
     window.addEventListener('keydown', onKey)
+    window.addEventListener('resize', onResize)
     return () => {
       document.documentElement.style.overflow = ''
       window.removeEventListener('keydown', onKey)
+      window.removeEventListener('resize', onResize)
     }
   }, [open])
+
+  /** Cada vez que se abre, los enlaces se escalonan de otra forma sin salirse de su columna. */
+  function toggle() {
+    if (!open && list.current) {
+      const room = list.current.clientWidth
+      setOffsets(Array.from(list.current.querySelectorAll('a'), (link) =>
+        Math.round(Math.random() * Math.max(0, Math.min(room * 0.34, room - link.offsetWidth)))))
+    }
+    setOpen(!open)
+  }
 
   function goToHash(hash: string) {
     setOpen(false)
@@ -148,7 +173,7 @@ export function Chrome({
 
       <header className="pointer-events-none fixed inset-x-0 top-0 z-30">
         <div
-          className={`relative mx-auto flex items-center justify-between gap-4 px-(--gutter) transition-[max-width,padding] duration-600 ease-expo *:pointer-events-auto *:relative ${scrolled ? 'max-w-[1080px] py-4' : 'max-w-[1360px] py-5'}`}
+          className={`relative mx-auto flex items-center justify-between gap-4 px-(--gutter) transition-[max-width,padding] duration-600 ease-expo *:pointer-events-auto *:relative ${open ? 'max-w-[100vw] py-5' : scrolled ? 'max-w-[1080px] py-4' : 'max-w-[1360px] py-5'}`}
         >
           <span
             aria-hidden="true"
@@ -159,14 +184,14 @@ export function Chrome({
             {name}
           </Link>
           <div className="flex items-center gap-2">
-            {cta && <Link href={cta.href} className={`${button} max-md:hidden`}>{cta.label}</Link>}
+            {cta && <Link href={cta.href} className={`${button} max-md:hidden ${open ? 'invisible opacity-0' : ''}`}>{cta.label}</Link>}
             <button
               ref={burger}
               type="button"
               aria-expanded={open}
               aria-controls="menu"
               aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
-              onClick={() => setOpen(!open)}
+              onClick={toggle}
               className="group grid size-[52px] place-content-center gap-[9px]"
             >
               <span className={`h-[3px] w-[30px] bg-ink transition-all duration-450 ease-expo ${open ? 'translate-y-1.5 rotate-45' : ''}`} />
@@ -180,40 +205,76 @@ export function Chrome({
         id="menu"
         aria-label="Principal"
         inert={!open}
-        className={`fixed inset-0 z-20 grid grid-cols-1 items-center gap-6 overflow-y-auto bg-carbon-black-100/80 px-(--gutter) pt-24 pb-8 backdrop-blur-[26px] backdrop-saturate-150 transition-[opacity,visibility] duration-400 md:grid-cols-[1.5fr_1fr] ${open ? 'visible opacity-100' : 'invisible opacity-0'}`}
+        className={`fixed inset-0 z-20 flex flex-col overflow-x-clip overflow-y-auto bg-ground px-(--gutter) pt-24 transition-[clip-path,visibility] ease-[cubic-bezier(.76,0,.18,1)] ${open ? 'visible duration-750 [clip-path:inset(0)]' : 'invisible duration-500 [clip-path:inset(0_0_100%)]'}`}
       >
-        <ul>
-          {items.map((item, index) => (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                aria-current={item === current ? 'page' : undefined}
-                onPointerEnter={() => setTurn(index)}
-                onFocus={() => setTurn(index)}
-                className="flex items-baseline gap-5 text-[clamp(2.75rem,min(8.4vw,15vh),7.75rem)] leading-[1.12] font-bold tracking-[-.04em] text-ink no-underline transition duration-500 ease-expo hover:translate-x-4 hover:text-accent focus-visible:text-accent"
-              >
-                <span className="sr-only">{item.label}</span>
-                <span aria-hidden="true" className="block overflow-hidden pr-[.06em]">
-                  {[...item.label].map((letter, position) => (
-                    <span
-                      key={position}
-                      style={{ transitionDelay: open ? `${80 + (index * 3 + position) * 28}ms` : '0ms' }}
-                      className={`inline-block whitespace-pre transition-transform ease-expo ${open ? 'duration-700' : 'translate-y-[110%] duration-300'}`}
-                    >
-                      {letter}
+        <div className="relative flex flex-1 flex-col landscape:justify-center">
+          <ul ref={list} className="relative z-1 shrink-0 landscape:w-[56%]">
+            {items.map((item, index) => (
+              <li key={item.href} style={{ paddingLeft: offsets[index] ?? 0 }}>
+                <Link
+                  href={item.href}
+                  aria-current={item === current ? 'page' : undefined}
+                  className="group flex w-fit max-w-full items-center gap-[.32em] text-[clamp(2.5rem,min(6.3vw,14.5svh),7.5rem)] portrait:text-[clamp(2.25rem,11vw,6.5rem)] leading-[1.13] font-bold tracking-[-.045em] text-ink uppercase no-underline transition-colors duration-300 hover:text-accent focus-visible:text-accent"
+                >
+                  <span className="sr-only">{item.label}</span>
+                  <span aria-hidden="true" className="block overflow-hidden pr-[.06em]">
+                    {[...item.label].map((letter, position) => (
+                      <span
+                        key={position}
+                        style={{ transitionDelay: open ? `${260 + (index * 3 + position) * 24}ms` : '0ms' }}
+                        className={`inline-block whitespace-pre transition-transform ease-expo ${open ? 'duration-800' : 'translate-y-[115%] duration-300'}`}
+                      >
+                        {letter}
+                      </span>
+                    ))}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    style={{ transitionDelay: open ? `${520 + index * 70}ms` : '0ms' }}
+                    className={`shrink-0 transition-transform ease-expo ${open ? 'duration-900' : 'scale-0 -rotate-180 duration-200'}`}
+                  >
+                    <span className="block transition-transform duration-700 ease-expo group-hover:scale-125 group-hover:rotate-180 group-focus-visible:scale-125 group-focus-visible:rotate-180">
+                      <Glyph
+                        name={item === current ? 'd' : GLYPHS_BY_ITEM[index % GLYPHS_BY_ITEM.length]}
+                        className={`size-[.52em] ${item === current || index % 2 === 0 ? 'text-accent' : 'text-ink'} group-hover:text-accent`}
+                      />
                     </span>
-                  ))}
-                </span>
-                {item === current && <span aria-hidden="true" className="h-[.235em] w-[.2em] self-center rounded-r-full bg-accent" />}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <svg viewBox="0 0 100 100" aria-hidden="true" className="w-[min(100%,46vh)] justify-self-end overflow-visible max-md:hidden">
-          <path d={D_PATH} className="origin-[50px_50px] fill-ocean-blue-500 transition-transform duration-800 ease-expo" style={{ transform: `rotate(${turn * 90}deg)` }} />
-          <path d="M25 25H50A25 25 0 0 1 50 75H25Z" className="origin-[50px_50px] fill-carbon-black-100 transition-transform duration-800 ease-expo" style={{ transform: `rotate(${turn * -90}deg)` }} />
-        </svg>
-        {note && <p className="self-end text-muted md:col-span-2">{note}</p>}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <div className="pointer-events-none relative min-h-[min(78vw,42svh)] flex-1 [container-type:size] landscape:absolute landscape:inset-y-0 landscape:-top-24 landscape:right-[calc(var(--gutter)*-.6)] landscape:w-[54%]">
+            <div className="absolute bottom-0 left-1/2 aspect-square w-[130cqmin] -translate-x-1/2 rounded-full bg-radial from-ocean-blue-300/55 to-transparent to-65%" />
+            <div
+              style={{ aspectRatio: art?.ratio ?? 1 }}
+              className={`absolute bottom-0 left-1/2 h-[min(110cqh,112cqw)] -translate-x-1/2 transition-transform ease-expo ${open ? 'delay-200 duration-1200' : 'translate-y-[18%] duration-500'}`}
+            >
+              <Character art={art} active={open} optimize />
+            </div>
+          </div>
+        </div>
+
+        <div className="relative z-1 flex shrink-0 flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-iron-grey-400 bg-ground py-5">
+          {footer.email ? (
+            <a href={`mailto:${footer.email}`} className="text-[clamp(1.375rem,3.4vw,3.25rem)] leading-tight font-bold tracking-[-.035em] break-all text-ink no-underline transition-colors hover:text-accent">
+              {footer.email}
+            </a>
+          ) : (
+            <p className="text-[clamp(1.25rem,2.2vw,2rem)] leading-tight font-bold tracking-[-.025em]">{footer.headline}</p>
+          )}
+          <ul className="flex flex-wrap items-center gap-2">
+            {footer.availability && (
+              <li className={pill}><span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent" />{footer.availability}</li>
+            )}
+            {footer.location && <li className={pill}>{footer.location}</li>}
+            {footer.links.map(({ label, url }) => (
+              <li key={url}><a href={url} rel="me noopener" className={`${pill} transition-colors hover:border-accent hover:text-accent`}>{label}</a></li>
+            ))}
+            {cta && <li><Link href={cta.href} className={button}>{cta.label}</Link></li>}
+          </ul>
+        </div>
       </nav>
 
       <div ref={main} id="contenido" tabIndex={-1} inert={open} className="outline-none">{children}</div>

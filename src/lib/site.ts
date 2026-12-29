@@ -31,6 +31,7 @@ export const TEXT_FIELDS = {
   contactLabel: { label: 'Texto del botón', max: 30, required: true },
   email: { label: 'Correo de contacto', max: 200 },
   availability: { label: 'Disponibilidad', max: 160 },
+  location: { label: 'Ubicación', max: 60 },
   menuHome: { label: 'Inicio', max: 20, required: true },
   menuProjects: { label: 'Proyectos', max: 20, required: true },
   menuAbout: { label: 'Sobre mí', max: 20, required: true },
@@ -58,7 +59,9 @@ export const STATEMENT_SLOTS = [
   'statement-1', 'statement-2', 'statement-3', 'statement-4',
   'statement-5', 'statement-6', 'statement-7', 'statement-8',
 ] as const
-export const IMAGE_SLOTS = ['hero-main', 'hero-second', 'about', ...STATEMENT_SLOTS] as const
+/** Capas del personaje del menú: ver src/lib/character.ts. */
+export const MENU_SLOTS = ['menu-head', 'menu-eyes', 'menu-pupils', 'menu-front', 'menu-body', 'menu-lids'] as const
+export const IMAGE_SLOTS = ['hero-main', 'hero-second', 'about', ...MENU_SLOTS, ...STATEMENT_SLOTS] as const
 export type ImageSlot = (typeof IMAGE_SLOTS)[number]
 export type SiteImage = { path: string; alt: string; width: number; height: number }
 export type SiteImages = Partial<Record<ImageSlot, SiteImage>>
@@ -86,6 +89,7 @@ export const defaultContent: SiteContent = {
   contactLabel: 'Escríbeme',
   email: '',
   availability: '',
+  location: '',
   menuHome: 'Inicio',
   menuProjects: 'Proyectos',
   menuAbout: 'Sobre mí',

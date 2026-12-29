@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { characterArt, readFace, visibleBox } from '../src/lib/character'
 import { mailLink, personError } from '../src/lib/contact'
 import { moveItem } from '../src/lib/move-item'
 import { saveErrorMessage } from '../src/lib/project-form'
@@ -98,4 +99,32 @@ it('prepara el correo sin que los datos alteren el enlace', () => {
 it('la composición de una portada es siempre la misma', () => {
   expect(mosaic('proyecto', 4, 3)).toEqual(mosaic('proyecto', 4, 3))
   expect(mosaic('proyecto', 4, 3)).not.toEqual(mosaic('otro', 4, 3))
+})
+
+describe('personaje del menú', () => {
+  const image = { path: 'x/cabeza.webp', alt: '', width: 1600, height: 1600 }
+
+  it('solo se arma con cabeza; las demás capas son opcionales', () => {
+    const url = (path: string) => `/${path}`
+    expect(characterArt({ 'menu-eyes': image }, url)).toBeNull()
+    expect(characterArt({ 'menu-head': image, 'hero-main': image }, url)).toEqual({ ratio: 1, layers: { head: '/x/cabeza.webp' } })
+  })
+
+  it('encuentra lo visible de una capa', () => {
+    const alpha = new Uint8ClampedArray(4 * 4 * 4)
+    expect(visibleBox(alpha, 4, 4)).toBeNull()
+    alpha[(1 * 4 + 2) * 4 + 3] = 255
+    expect(visibleBox(alpha, 4, 4)).toEqual({ left: 0.5, top: 0.25, right: 0.75, bottom: 0.5 })
+  })
+
+  it('las pupilas no se salen de los ojos', () => {
+    const head = { left: 0.2, top: 0.1, right: 0.8, bottom: 0.9 }
+    const eyes = { left: 0.3, top: 0.4, right: 0.7, bottom: 0.56 }
+    const pupils = { left: 0.34, top: 0.44, right: 0.66, bottom: 0.52 }
+    const { center, reach } = readFace({ head, eyes, pupils })
+    expect(center[0]).toBeCloseTo(0.5)
+    expect(reach[0]).toBeLessThan(0.04)
+    expect(reach[1]).toBeLessThan(0.04)
+    expect(readFace({ head }).reach.every((value) => value > 0)).toBe(true)
+  })
 })
