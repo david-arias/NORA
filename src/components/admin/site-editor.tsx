@@ -17,6 +17,7 @@ import {
 import { GlyphPicker, ToolsField } from './discipline-fields'
 import { IconText } from './icon-text'
 import { Icon } from './icons'
+import { CharacterImages } from './character-images'
 import { ListActions } from './list-actions'
 import { SaveBar, type SaveMessage } from './save-bar'
 import { SiteImage } from './site-image'
@@ -37,6 +38,7 @@ const HINTS: Partial<Record<TextKey, string>> = {
   contactLabel: 'También es el botón de la cabecera.',
   email: 'Será visible para cualquiera. Sin correo no se muestran el botón, la página ni el formulario de contacto.',
   availability: 'Aparece en el menú y en la página de contacto.',
+  location: 'Ciudad o zona horaria, al pie del menú. Vacío no se muestra.',
 }
 const LONG: TextKey[] = ['description', 'intro', 'statement']
 
@@ -45,7 +47,7 @@ export function SiteEditor({
   images,
 }: {
   content: SiteContent
-  images: BySlot<{ url: string; alt: string }>
+  images: BySlot<{ url: string; alt: string; width: number; height: number }>
 }) {
   const [content, setContent] = useState(initial)
   const [reasons, setReasons] = useState(initial.reasons.join('\n'))
@@ -220,17 +222,28 @@ export function SiteEditor({
             {field('name')}
             {field('description')}
           </Card>
+          <Card title="Sección de proyectos" hint="Cada proyecto se edita en su propia ficha.">
+            {field('projectsTitle')}
+          </Card>
+        </>,
+        split,
+      )}
+
+      {part(
+        'menu',
+        <>
+          <Card title="Personaje" hint="La cabeza y los ojos siguen al cursor. Se arma con capas del mismo tamaño.">
+            <CharacterImages images={images} visible={section === 'menu'} />
+          </Card>
           <div className="grid gap-5">
-            <Card title="Menú" hint="Los nombres de cada enlace.">
-              <div className="columns">
-                {field('menuHome')}
-                {field('menuProjects')}
-                {field('menuAbout')}
-                {field('menuContact')}
-              </div>
+            <Card title="Enlaces" hint="En el menú se ven en mayúsculas.">
+              {field('menuHome')}
+              {field('menuProjects')}
+              {field('menuAbout')}
+              {field('menuContact')}
             </Card>
-            <Card title="Sección de proyectos" hint="Cada proyecto se edita en su propia ficha.">
-              {field('projectsTitle')}
+            <Card title="Pie del menú" hint="También muestra el correo, la disponibilidad y las redes de Contacto.">
+              {field('location')}
             </Card>
           </div>
         </>,

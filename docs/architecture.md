@@ -21,7 +21,7 @@ La aplicación está construida y probada en local. Falta crear los proyectos de
 | `/admin/proyectos/[id]` | Administrador | Dinámica | Ficha, datos extra, imágenes y publicación |
 | `/admin/proyectos/[id]/vista-previa` | Administrador | Dinámica | Último guardado con el aspecto del sitio |
 
-La página pública `/contacto` existe solo si hay un correo guardado, y «sobre mí» es una sección de la portada que aparece cuando tiene texto o foto.
+La página pública `/contacto` existe solo si hay un correo guardado, y «sobre mí» es una sección de la portada que aparece cuando tiene título, texto o foto; le siguen las cifras, los equipos y las tarjetas de disciplinas, cada parte solo si tiene contenido.
 
 ## Carpetas
 

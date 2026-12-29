@@ -2,10 +2,11 @@ import Link from 'next/link'
 import { Chrome } from '@/components/site/chrome'
 import { wrap } from '@/components/site/ui'
 import { getContent } from '@/lib/content'
+import { characterArt } from '@/lib/character'
 import { hasAbout, hasContact } from '@/lib/site'
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
-  const { site } = await getContent()
+  const { site, imageUrl } = await getContent()
   const contact = hasContact(site)
   const items = [
     { href: '/', label: site.menuHome },
@@ -19,7 +20,8 @@ export default async function PublicLayout({ children }: { children: React.React
       name={site.name}
       items={items}
       cta={contact ? { href: '/contacto', label: site.contactLabel } : null}
-      note={site.availability}
+      footer={{ email: site.email, headline: site.headline, availability: site.availability, location: site.location, links: site.links }}
+      art={characterArt(site.images, imageUrl)}
     >
       <main>{children}</main>
       <footer className="border-t border-iron-grey-300 py-6">

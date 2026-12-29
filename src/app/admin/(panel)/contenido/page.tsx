@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'Contenido del sitio' }
 export default async function SiteContentPage() {
   const { images, ...content } = await fetchSite(await requireAdmin())
   const previews = Object.fromEntries(
-    Object.entries(images).map(([slot, { path, alt }]) => [slot, { alt, url: publicImageUrl(path) }]),
+    Object.entries(images).map(([slot, { path, ...image }]) => [slot, { ...image, url: publicImageUrl(path) }]),
   )
   return <SiteEditor content={content} images={previews} />
 }

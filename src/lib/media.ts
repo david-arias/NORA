@@ -10,6 +10,12 @@ export const SLOT_INFO: Record<FixedSlot, SlotInfo> = {
   'hero-second': { label: 'Imagen secundaria', section: 'portada', effect: 'La portada volverá a mostrar la ilustración provisional en su lugar.' },
   about: { label: 'Tu foto', section: 'sobre-mi', effect: 'La sección «Sobre mí» se quedará sin foto.' },
   'numbers-object': { label: 'Objeto flotante', section: 'sobre-mi', effect: 'Junto a las cifras volverá a verse el dibujo provisional.' },
+  'menu-head': { label: 'Cabeza del menú', section: 'menu', effect: 'El menú volverá a mostrar el personaje provisional.' },
+  'menu-eyes': { label: 'Blanco de los ojos del menú', section: 'menu', effect: 'El personaje del menú se quedará sin el blanco de los ojos.' },
+  'menu-pupils': { label: 'Pupilas del menú', section: 'menu', effect: 'El personaje del menú se quedará sin pupilas.' },
+  'menu-front': { label: 'Relieve del menú', section: 'menu', effect: 'El personaje del menú perderá la capa que va por delante de la cara.' },
+  'menu-body': { label: 'Cuerpo del menú', section: 'menu', effect: 'El personaje del menú se quedará sin cuello ni hombros.' },
+  'menu-lids': { label: 'Párpados del menú', section: 'menu', effect: 'El personaje del menú dejará de parpadear.' },
   ...(Object.fromEntries(STATEMENT_SLOTS.map((slot, index) => [slot, {
     label: `Icono ${index + 1} de la frase`,
     section: 'portada',
