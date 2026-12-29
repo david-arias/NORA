@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readSection } from '../src/lib/admin-sections'
 import { fileSize, timeAgo } from '../src/lib/format'
+import { matchUses } from '../src/lib/media'
 import { publishChecks } from '../src/lib/publish-check'
 
 const complete = {
@@ -19,6 +20,24 @@ describe('publishChecks', () => {
   it('detecta [PENDIENTE], salvo en datos que no se publican', () => {
     expect(missing({ outcome: '[pendiente]' })).toEqual(['Sin textos [PENDIENTE]'])
     expect(missing({ metadata: [{ label: 'x', value: '[PENDIENTE]', is_public: false }] })).toEqual([])
+  })
+})
+
+describe('matchUses', () => {
+  const file = (path: string) => ({ path, bytes: 1, createdAt: '' })
+  const project = { id: 'p', title: 'Marca', status: 'published' as const }
+  it('distingue las imágenes de proyectos, del sitio y sin usar', () => {
+    const [a, b, c] = matchUses(
+      [file('a'), file('b'), file('c')],
+      [{ id: 'i', storage_path: 'a', is_cover: true, project }],
+      [{ slot: 'about', path: 'b' }],
+    )
+    expect(a.use).toMatchObject({ kind: 'project', imageId: 'i', label: 'Marca, portada' })
+    expect(b.use).toMatchObject({ kind: 'site', slot: 'about' })
+    expect(c.use).toBeNull()
+  })
+  it('un hueco desconocido cuenta como en uso', () => {
+    expect(matchUses([file('a')], [], [{ slot: 'nuevo' as never, path: 'a' }])[0].use).not.toBeNull()
   })
 })
 

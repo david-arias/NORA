@@ -53,6 +53,7 @@ function Sidebar({ name, email }: { name: string; email: string }) {
       <nav aria-label="Panel" className="grid gap-1">
         <NavLink href="/admin" icon="home" label="Resumen" current={pathname === '/admin'} />
         <NavLink href="/admin/proyectos" icon="folder" label="Proyectos" current={pathname.startsWith('/admin/proyectos')} />
+        <NavLink href="/admin/media" icon="media" label="Media" current={pathname === '/admin/media'} />
         <p id="nav-content" className="px-3 pt-5 pb-1.5 text-sm text-muted">Contenido del sitio</p>
         <ul aria-labelledby="nav-content" className="grid gap-1">
           {CONTENT_SECTIONS.map(({ id, label }) => (

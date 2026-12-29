@@ -3,6 +3,7 @@
 import { randomUUID } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { getMedia } from '@/lib/admin-media'
 import { requireAdmin } from '@/lib/auth'
 import { IMAGE_BUCKET, SITE_FOLDER } from '@/lib/env'
 import { inspectImage } from '@/lib/images/inspect'
@@ -271,4 +272,32 @@ export async function removeSiteImage(slot: ImageSlot): Promise<ActionResult> {
   return fileError
     ? { ok: false, error: 'La imagen ya no se muestra, pero el archivo no se pudo borrar.' }
     : { ok: true }
+}
+
+/**
+ * Borra una imagen desde Media. El uso se comprueba otra vez aquí: si la imagen ha pasado a
+ * estar en uso desde que se abrió la página, no se borra sin avisar.
+ */
+export async function deleteMedia(path: string, confirmedInUse: boolean): Promise<ActionResult> {
+  await requireAdmin()
+  const item = (await getMedia()).find((file) => file.path === path)
+  if (!item) {
+    revalidatePath('/admin/media')
+    return { ok: true }
+  }
+  if (item.use && !confirmedInUse) {
+    revalidatePath('/admin/media')
+    return { ok: false, error: `Esta imagen ahora está en uso (${item.use.label}). No se ha borrado.` }
+  }
+
+  let result: ActionResult
+  if (item.use?.kind === 'project') result = await deleteImage(item.use.projectId, item.use.imageId)
+  else if (item.use?.kind === 'site') result = await removeSiteImage(item.use.slot)
+  else {
+    const supabase = await requireAdmin()
+    const { error } = await supabase.storage.from(IMAGE_BUCKET).remove([path])
+    result = error ? { ok: false, error: 'No se pudo borrar la imagen. Vuelve a intentarlo.' } : { ok: true }
+  }
+  revalidatePanel()
+  return result
 }

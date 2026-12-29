@@ -16,6 +16,7 @@ La aplicación está construida y probada en local. Falta crear los proyectos de
 | `/admin` | Administrador | Dinámica | Resumen: cifras reales, lo que falta por completar y últimas ediciones |
 | `/admin/proyectos` | Administrador | Dinámica | Tarjetas de proyectos, con filtro por estado |
 | `/admin/contenido` | Administrador | Dinámica | Textos generales, imágenes de la portada, foto, bento, contacto, formulario y menú. Un apartado cada vez, según `?seccion=` |
+| `/admin/media` | Administrador | Dinámica | Todas las imágenes subidas, dónde se usan y borrado con aviso |
 | `/admin/proyectos/nuevo` | Administrador | Dinámica | Crear un borrador |
 | `/admin/proyectos/[id]` | Administrador | Dinámica | Ficha, datos extra, imágenes y publicación |
 | `/admin/proyectos/[id]/vista-previa` | Administrador | Dinámica | Último guardado con el aspecto del sitio |

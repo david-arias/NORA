@@ -9,15 +9,11 @@ import { requireAdmin } from '@/lib/auth'
 import { publicImageUrl } from '@/lib/content'
 import { fetchSite } from '@/lib/content/query'
 import { count, fileSize, timeAgo } from '@/lib/format'
-import { IMAGE_SLOTS, type ImageSlot } from '@/lib/site'
+import { SLOT_INFO } from '@/lib/media'
+import { IMAGE_SLOTS } from '@/lib/site'
 
 export const metadata: Metadata = { title: 'Resumen' }
 
-const SLOTS: Record<ImageSlot, { label: string; section: 'portada' | 'sobre-mi' }> = {
-  'hero-main': { label: 'Imagen principal', section: 'portada' },
-  'hero-second': { label: 'Imagen secundaria', section: 'portada' },
-  about: { label: 'Tu foto', section: 'sobre-mi' },
-}
 const row = 'flex min-h-14 items-center gap-3 rounded-xl px-3 py-2 no-underline transition-colors hover:bg-white/8 hover:text-ink'
 
 export default async function OverviewPage() {
@@ -59,7 +55,7 @@ export default async function OverviewPage() {
   const stats: { href: string; label: string; value: number; note: string; icon: IconName }[] = [
     { href: '/admin/proyectos', label: 'Publicados', value: published.length, note: 'Visibles en el sitio', icon: 'published' },
     { href: '/admin/proyectos', label: 'Borradores', value: drafts.length, note: ready.length ? count(ready.length, 'listo para publicar', 'listos para publicar') : 'Solo los ves tú', icon: 'draft' },
-    { href: '/admin/proyectos', label: 'Imágenes de proyectos', value: images, note: images ? `Ocupan ${fileSize(bytes)}` : 'Aún no hay ninguna', icon: 'image' },
+    { href: '/admin/media', label: 'Imágenes de proyectos', value: images, note: images ? `Ocupan ${fileSize(bytes)}` : 'Aún no hay ninguna', icon: 'image' },
     { href: '#por-completar', label: 'Por completar', value: todo.length, note: todo.length ? 'Abajo tienes la lista' : 'Todo al día', icon: 'pending' },
   ]
 
@@ -109,10 +105,10 @@ export default async function OverviewPage() {
               <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                 {slots.map((slot) => (
                   <li key={slot}>
-                    <Link href={sectionHref(SLOTS[slot].section)} className="grid gap-2 no-underline">
+                    <Link href={sectionHref(SLOT_INFO[slot].section)} className="grid gap-2 no-underline">
                       {/* eslint-disable-next-line @next/next/no-img-element -- miniatura del panel: no gasta transformaciones */}
                       <img src={publicImageUrl(site.images[slot]!.path)} alt="" className="aspect-square w-full rounded-xl border border-white/10 bg-black/30 object-contain p-2" />
-                      {SLOTS[slot].label}
+                      {SLOT_INFO[slot].label}
                     </Link>
                   </li>
                 ))}
