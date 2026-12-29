@@ -1,12 +1,19 @@
 import { sectionHref, type SectionId } from './admin-sections'
-import type { ImageSlot } from './site'
+import { STATEMENT_SLOTS, type ImageSlot } from './site'
 import type { ProjectStatus } from './types'
 
+type SlotInfo = { label: string; section: SectionId; effect: string }
+
 /** Nombre de cada hueco del sitio, dónde se edita y qué pasa si se queda sin imagen. */
-export const SLOT_INFO: Record<ImageSlot, { label: string; section: SectionId; effect: string }> = {
+export const SLOT_INFO: Record<ImageSlot, SlotInfo> = {
   'hero-main': { label: 'Imagen principal', section: 'portada', effect: 'La portada volverá a mostrar la ilustración provisional en su lugar.' },
   'hero-second': { label: 'Imagen secundaria', section: 'portada', effect: 'La portada volverá a mostrar la ilustración provisional en su lugar.' },
   about: { label: 'Tu foto', section: 'sobre-mi', effect: 'La sección «Sobre mí» se quedará sin foto.' },
+  ...(Object.fromEntries(STATEMENT_SLOTS.map((slot, index) => [slot, {
+    label: `Icono ${index + 1} de la frase`,
+    section: 'portada',
+    effect: 'Dejará de aparecer alrededor de la frase. Si era el último icono, vuelven los dibujos provisionales.',
+  }])) as Record<(typeof STATEMENT_SLOTS)[number], SlotInfo>),
 }
 
 export type MediaUse =

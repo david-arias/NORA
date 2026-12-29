@@ -5,6 +5,7 @@ import { saveErrorMessage } from '../src/lib/project-form'
 import { mosaic } from '../src/lib/shapes'
 import { defaultContent, parseContent, readContent } from '../src/lib/site'
 import { slugify } from '../src/lib/slug'
+import { splitBeats } from '../src/lib/statement'
 
 it('crea direcciones válidas', () => {
   expect(slugify('  Diseño & Ilustración: Año 2026! ')).toBe('diseno-ilustracion-ano-2026')
@@ -53,9 +54,33 @@ describe('contenido del sitio', () => {
     for (const change of [
       { headline: '' }, { email: 'sin-arroba' }, { email: 'a@b.co?bcc=x@y.zz' }, { intro: '[Pendiente: texto]' },
       { reasons: [' '] }, { links: [{ label: 'Web', url: 'http://a.co' }] }, { name: 'a'.repeat(61) },
-      { wavePhrases: ['a'.repeat(41)] }, { wavePhrases: Array(9).fill('a') },
+      { wavePhrases: ['a'.repeat(41)] }, { wavePhrases: Array(9).fill('a') }, { statementAccents: Array(9).fill('a') },
       { disciplines: [defaultContent.disciplines[0], defaultContent.disciplines[0]] },
     ]) expect(save(change).ok, JSON.stringify(change)).toBe(false)
+  })
+})
+
+describe('frase animada', () => {
+  const read = (text: string, accents: string[] = []) =>
+    splitBeats(text, accents).map(({ words, glyph }) => words.map((word) => word.text).join(' ') + (glyph ? ' +' : ''))
+
+  it('se corta en las pausas y en las palabras destacadas, sin perder ninguna', () => {
+    expect(read(defaultContent.statement, defaultContent.statementAccents)).toEqual([
+      'Diseño la pieza, +', 'pienso cómo', 'se usa +', 'y la convierto +', 'en código.',
+    ])
+    const marked = splitBeats('¡Código! y nada más', ['código']).flatMap(({ words }) => words)
+    expect(marked.map(({ accent }) => accent)).toEqual([true, false, false, false])
+  })
+
+  it('siempre cambia de color un número impar de veces, nunca al final', () => {
+    for (let length = 1; length <= 60; length++) {
+      const beats = splitBeats(Array(length).fill('voz').join(' '), [])
+      expect(beats.reduce((sum, { words }) => sum + words.length, 0)).toBe(length)
+      const changes = beats.filter(({ glyph }) => glyph).length
+      expect(beats.length === 1 ? changes === 0 : changes % 2 === 1, `${length}`).toBe(true)
+      expect(beats.at(-1)!.glyph).toBe(false)
+    }
+    expect(read('Hola')).toEqual(['Hola'])
   })
 })
 

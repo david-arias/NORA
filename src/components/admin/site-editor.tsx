@@ -18,6 +18,7 @@ import { Icon } from './icons'
 import { ListActions } from './list-actions'
 import { SaveBar, type SaveMessage } from './save-bar'
 import { SiteImage } from './site-image'
+import { StatementIcons } from './statement-icons'
 import { box, Card, PageTitle } from './ui'
 
 const HINTS: Partial<Record<TextKey, string>> = {
@@ -27,7 +28,7 @@ const HINTS: Partial<Record<TextKey, string>> = {
   ringText: 'Da vueltas alrededor de la flecha. Vacío oculta el sello.',
   intro: 'Una o dos frases debajo del titular.',
   description: 'Lo que muestran Google y las redes al compartir el sitio.',
-  statement: 'Se enciende palabra por palabra al bajar.',
+  statement: 'Se arma por partes al bajar la página. Las comas y los puntos marcan las pausas.',
   aboutText: 'Deja una línea en blanco entre párrafos. La sección aparece cuando hay texto o foto.',
   contactLabel: 'También es el botón de la cabecera.',
   email: 'Será visible para cualquiera. Sin correo no se muestran el botón, la página ni el formulario de contacto.',
@@ -45,6 +46,7 @@ export function SiteEditor({
   const [content, setContent] = useState(initial)
   const [reasons, setReasons] = useState(initial.reasons.join('\n'))
   const [wavePhrases, setWavePhrases] = useState(initial.wavePhrases.join('\n'))
+  const [accents, setAccents] = useState(initial.statementAccents.join('\n'))
   const [heroWords, setHeroWords] = useState(initial.heroWords.join('\n'))
   const [alts, setAlts] = useState<Partial<Record<ImageSlot, string>>>(() =>
     Object.fromEntries(Object.entries(images).map(([slot, image]) => [slot, image.alt])),
@@ -95,7 +97,7 @@ export function SiteEditor({
     startTransition(async () => {
       try {
         const result = await saveSite(
-          { ...content, heroWords: heroWords.split('\n'), wavePhrases: wavePhrases.split('\n'), reasons: reasons.split('\n') },
+          { ...content, heroWords: heroWords.split('\n'), wavePhrases: wavePhrases.split('\n'), statementAccents: accents.split('\n'), reasons: reasons.split('\n') },
           alts,
         )
         if (!result.ok) return setMessage({ ok: false, text: result.error })
@@ -237,7 +239,13 @@ export function SiteEditor({
             <Card title="Cinta ondulada" hint="Pasa entre la portada y la frase grande.">
               {lines('Textos de la cinta', 'Uno por línea, hasta 8. Vacío la oculta.', wavePhrases, setWavePhrases)}
             </Card>
-            <Card title="Frase">{field('statement')}</Card>
+            <Card title="Frase animada">
+              {field('statement')}
+              {lines('Palabras destacadas', 'Una por línea, hasta 8, tal como están en la frase. Quedan en azul al terminar.', accents, setAccents)}
+            </Card>
+            <Card title="Iconos de la frase" hint="Aparecen alrededor mientras la frase se arma.">
+              <StatementIcons images={images} />
+            </Card>
           </div>
           <div className="grid gap-5">
             <Card title="Imagen principal">

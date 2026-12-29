@@ -64,11 +64,11 @@ Imágenes generales del sitio, una por hueco del diseño. También se cambian en
 
 | Campo | Uso | Regla |
 | --- | --- | --- |
-| `slot` | Hueco: `hero-main` y `hero-second` (portada) o `about` (foto de «Sobre mí») | Una imagen por hueco |
+| `slot` | Hueco: `hero-main` y `hero-second` (portada), `about` (foto de «Sobre mí») o `statement-1` a `statement-8` (iconos de la frase) | Una imagen por hueco |
 | `path`, `width`, `height` | Archivo en la carpeta propia del sitio y sus medidas | Al cambiarla se borra la anterior |
-| `alt` | Texto alternativo | Obligatorio en la foto; vacío en la portada si la imagen es decorativa |
+| `alt` | Texto alternativo | Obligatorio en la foto; vacío en la portada si la imagen es decorativa y siempre vacío en los iconos |
 
-Sin imágenes de portada, el sitio dibuja dos figuras propias con la D (`src/components/site/hero-figures.tsx`).
+Sin imágenes de portada, el sitio dibuja dos figuras propias con la D (`src/components/site/hero-figures.tsx`). Sin iconos subidos, la frase usa seis dibujos propios (`src/components/site/statement-figures.tsx`).
 
 ### `private.admins`
 
@@ -110,6 +110,6 @@ La base de datos rechaza la publicación si falta el permiso, falta un campo obl
 
 ## Pruebas y reversión
 
-Las migraciones y las [59 pruebas de permisos y reglas](../supabase/tests/database/rls.test.sql) se ejecutaron en un Supabase local completo antes de publicarse, y pasaron todas. Se repiten en cada cambio desde GitHub Actions.
+Las migraciones y las [61 pruebas de permisos y reglas](../supabase/tests/database/rls.test.sql) se ejecutaron en un Supabase local completo antes de publicarse, y pasaron todas. Se repiten en cada cambio desde GitHub Actions.
 
 La [reversión](../supabase/rollback/20261228000000_esquema_inicial.down.sql) borra todos los proyectos. La del [contenido del sitio](../supabase/rollback/20261228040843_contenido_del_sitio.down.sql) borra los textos generales y conserva los proyectos. Ambas requieren un respaldo previo y la aprobación de Devius.

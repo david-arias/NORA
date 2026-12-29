@@ -5,10 +5,12 @@ import { toCard } from '@/components/site/cover'
 import { Hero } from '@/components/site/hero'
 import { ProjectRail } from '@/components/site/project-rail'
 import { Statement } from '@/components/site/statement'
+import { FIGURE_COUNT, StatementFigure } from '@/components/site/statement-figures'
 import { WaveBand } from '@/components/site/wave-band'
 import { quietButton, sectionTitle, wrap } from '@/components/site/ui'
 import { getContent } from '@/lib/content'
-import { hasAbout, hasContact } from '@/lib/site'
+import { hasAbout, hasContact, STATEMENT_SLOTS } from '@/lib/site'
+import { splitBeats } from '@/lib/statement'
 
 const section = 'py-[clamp(72px,10vw,150px)]'
 
@@ -21,6 +23,12 @@ export default async function HomePage() {
   }))
   const contact = hasContact(site)
   const photo = site.images.about
+  const uploaded = STATEMENT_SLOTS.flatMap((slot) => site.images[slot] ?? [])
+  const icons = uploaded.length > 0
+    ? uploaded.map(({ path }) => (
+        <Image key={path} src={imageUrl(path)} alt="" fill sizes="190px" loading="eager" draggable={false} className="object-contain" />
+      ))
+    : Array.from({ length: FIGURE_COUNT }, (_, index) => <StatementFigure key={index} index={index} />)
 
   return (
     <>
@@ -28,7 +36,7 @@ export default async function HomePage() {
 
       {site.wavePhrases.length > 0 && <WaveBand phrases={site.wavePhrases} />}
 
-      {site.statement && <Statement text={site.statement} />}
+      {site.statement && <Statement text={site.statement} beats={splitBeats(site.statement, site.statementAccents)} icons={icons} />}
 
       {hasAbout(site) && (
         <section id="sobre-mi" className={`${wrap} ${section} grid scroll-mt-10 items-center gap-[clamp(28px,6vw,100px)] ${photo ? 'md:grid-cols-[1fr_1.5fr]' : ''}`}>

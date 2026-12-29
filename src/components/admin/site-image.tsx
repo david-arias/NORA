@@ -1,13 +1,12 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { createUpload, removeSiteImage, setSiteImage, type ActionResult } from '@/app/admin/actions'
-import { IMAGE_BUCKET, SITE_FOLDER, supabaseEnv } from '@/lib/env'
-import { IMAGE_TYPES, rejectReason } from '@/lib/images/rules'
+import { removeSiteImage, type ActionResult } from '@/app/admin/actions'
+import { IMAGE_TYPES } from '@/lib/images/rules'
 import type { ImageSlot } from '@/lib/site'
-import { createPublicClient } from '@/lib/supabase/public'
 import { Icon } from './icons'
 import { dangerButton } from './ui'
+import { uploadSiteImage } from './upload-site-image'
 
 /** Sube, cambia o quita una de las imágenes fijas del sitio. */
 export function SiteImage({
@@ -43,16 +42,8 @@ export function SiteImage({
   }
 
   async function upload(file: File): Promise<ActionResult> {
-    const reason = rejectReason(file)
-    if (reason) return { ok: false, error: reason }
     if (required && !alt.trim()) return { ok: false, error: 'Describe tu foto antes de subirla.' }
-    const target = await createUpload(SITE_FOLDER, { type: file.type, size: file.size })
-    if (!target.ok) return target
-    const { error: uploadError } = await createPublicClient(supabaseEnv()!)
-      .storage.from(IMAGE_BUCKET)
-      .uploadToSignedUrl(target.path, target.token, file, { contentType: file.type, cacheControl: '31536000' })
-    if (uploadError) return { ok: false, error: 'La subida falló. Vuelve a intentarlo.' }
-    return setSiteImage(slot, target.path, alt)
+    return uploadSiteImage(slot, file, alt)
   }
 
   return (

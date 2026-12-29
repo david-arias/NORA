@@ -48,12 +48,17 @@ export type SiteContent = Record<TextKey, string> & {
   disciplines: Discipline[]
   heroWords: string[]
   wavePhrases: string[]
+  statementAccents: string[]
   reasons: string[]
   links: SiteLink[]
 }
 
 /** Imágenes que se cambian desde el panel. Cada una ocupa un hueco fijo del diseño. */
-export const IMAGE_SLOTS = ['hero-main', 'hero-second', 'about'] as const
+export const STATEMENT_SLOTS = [
+  'statement-1', 'statement-2', 'statement-3', 'statement-4',
+  'statement-5', 'statement-6', 'statement-7', 'statement-8',
+] as const
+export const IMAGE_SLOTS = ['hero-main', 'hero-second', 'about', ...STATEMENT_SLOTS] as const
 export type ImageSlot = (typeof IMAGE_SLOTS)[number]
 export type SiteImage = { path: string; alt: string; width: number; height: number }
 export type SiteImages = Partial<Record<ImageSlot, SiteImage>>
@@ -72,6 +77,7 @@ export const defaultContent: SiteContent = {
   heroButton: 'Ver proyectos',
   ringText: 'Diseño gráfico ✳ UX/UI ✳ Frontend ✳',
   statement: 'Diseño la pieza, pienso cómo se usa y la convierto en código.',
+  statementAccents: ['pieza', 'usa', 'código'],
   aboutTitle: 'Sobre mí',
   aboutText: '',
   disciplinesTitle: 'Lo que hago',
@@ -129,6 +135,7 @@ export function readContent(raw: unknown): SiteContent {
   }
   if (Array.isArray(input.heroWords)) content.heroWords = input.heroWords.map(text).filter(Boolean)
   if (Array.isArray(input.wavePhrases)) content.wavePhrases = input.wavePhrases.map(text).filter(Boolean)
+  if (Array.isArray(input.statementAccents)) content.statementAccents = input.statementAccents.map(text).filter(Boolean)
   if (Array.isArray(input.reasons)) {
     const reasons = input.reasons.map(text).filter(Boolean)
     if (reasons.length > 0) content.reasons = reasons
@@ -170,6 +177,11 @@ export function parseContent(raw: unknown): { ok: true; content: SiteContent } |
   const wavePhrases = list(raw.wavePhrases).map(text).filter(Boolean)
   if (wavePhrases.length > 8 || wavePhrases.some((item) => item.length > 40)) {
     return fail('La cinta admite 8 textos como máximo, de hasta 40 caracteres.')
+  }
+
+  const statementAccents = list(raw.statementAccents).map(text).filter(Boolean)
+  if (statementAccents.length > 8 || statementAccents.some((item) => item.length > 40)) {
+    return fail('Las palabras destacadas de la frase pueden ser 8 como máximo, de hasta 40 caracteres.')
   }
 
   const reasons = list(raw.reasons).map(text).filter(Boolean)
