@@ -53,6 +53,7 @@ describe('contenido del sitio', () => {
     for (const change of [
       { headline: '' }, { email: 'sin-arroba' }, { email: 'a@b.co?bcc=x@y.zz' }, { intro: '[Pendiente: texto]' },
       { reasons: [' '] }, { links: [{ label: 'Web', url: 'http://a.co' }] }, { name: 'a'.repeat(61) },
+      { wavePhrases: ['a'.repeat(41)] }, { wavePhrases: Array(9).fill('a') },
       { disciplines: [defaultContent.disciplines[0], defaultContent.disciplines[0]] },
     ]) expect(save(change).ok, JSON.stringify(change)).toBe(false)
   })

@@ -38,6 +38,7 @@ export function SiteEditor({
 }) {
   const [content, setContent] = useState(initial)
   const [reasons, setReasons] = useState(initial.reasons.join('\n'))
+  const [wavePhrases, setWavePhrases] = useState(initial.wavePhrases.join('\n'))
   const [heroWords, setHeroWords] = useState(initial.heroWords.join('\n'))
   const [alts, setAlts] = useState<Partial<Record<ImageSlot, string>>>(() =>
     Object.fromEntries(Object.entries(images).map(([slot, image]) => [slot, image.alt])),
@@ -68,7 +69,7 @@ export function SiteEditor({
     startTransition(async () => {
       try {
         const result = await saveSite(
-          { ...content, heroWords: heroWords.split('\n'), reasons: reasons.split('\n') },
+          { ...content, heroWords: heroWords.split('\n'), wavePhrases: wavePhrases.split('\n'), reasons: reasons.split('\n') },
           alts,
         )
         if (!result.ok) return setMessage({ ok: false, text: result.error })
@@ -163,6 +164,19 @@ export function SiteEditor({
         {image('hero-main', 'la imagen principal', 'PNG o WebP con fondo transparente, vertical, de unos 1300 × 1600 px.', 'h-56 w-auto rounded')}
         <h3>Imagen secundaria</h3>
         {image('hero-second', 'la imagen secundaria', 'PNG o WebP con fondo transparente, de unos 1000 × 700 px.', 'h-32 w-auto rounded')}
+        <h3>Cinta ondulada</h3>
+        <label className="field">
+          <span>Textos de la cinta<small>Uno por línea, hasta 8. Pasa entre la portada y la frase grande. Vacío la oculta.</small></span>
+          <textarea
+            rows={4}
+            value={wavePhrases}
+            onChange={(event) => {
+              setWavePhrases(event.target.value)
+              setDirty(true)
+              setMessage(null)
+            }}
+          />
+        </label>
         <h3>Frase</h3>
         {field('statement')}
       </section>

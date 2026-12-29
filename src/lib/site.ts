@@ -47,6 +47,7 @@ export type TextKey = keyof typeof TEXT_FIELDS
 export type SiteContent = Record<TextKey, string> & {
   disciplines: Discipline[]
   heroWords: string[]
+  wavePhrases: string[]
   reasons: string[]
   links: SiteLink[]
 }
@@ -66,6 +67,7 @@ export const defaultContent: SiteContent = {
   heroLine2: 'Interfaces útiles.',
   heroLine3: 'Todo con',
   heroWords: ['diseño', 'intención', 'código', 'detalle'],
+  wavePhrases: ['Diseño gráfico', 'UX/UI', 'Desarrollo frontend'],
   intro: '',
   heroButton: 'Ver proyectos',
   ringText: 'Diseño gráfico ✳ UX/UI ✳ Frontend ✳',
@@ -126,6 +128,7 @@ export function readContent(raw: unknown): SiteContent {
     })).filter((item) => item.id && item.title)
   }
   if (Array.isArray(input.heroWords)) content.heroWords = input.heroWords.map(text).filter(Boolean)
+  if (Array.isArray(input.wavePhrases)) content.wavePhrases = input.wavePhrases.map(text).filter(Boolean)
   if (Array.isArray(input.reasons)) {
     const reasons = input.reasons.map(text).filter(Boolean)
     if (reasons.length > 0) content.reasons = reasons
@@ -162,6 +165,11 @@ export function parseContent(raw: unknown): { ok: true; content: SiteContent } |
   const heroWords = list(raw.heroWords).map(text).filter(Boolean)
   if (heroWords.length > 8 || heroWords.some((item) => item.length > 16)) {
     return fail('Las palabras que rotan pueden ser 8 como máximo, de hasta 16 caracteres.')
+  }
+
+  const wavePhrases = list(raw.wavePhrases).map(text).filter(Boolean)
+  if (wavePhrases.length > 8 || wavePhrases.some((item) => item.length > 40)) {
+    return fail('La cinta admite 8 textos como máximo, de hasta 40 caracteres.')
   }
 
   const reasons = list(raw.reasons).map(text).filter(Boolean)

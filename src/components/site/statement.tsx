@@ -28,7 +28,7 @@ export function Statement({ text }: { text: string }) {
   }, [text])
 
   return (
-    <section ref={section} className={`h-[260vh] transition-colors duration-800 motion-reduce:h-auto ${blue ? 'bg-yale-blue-500' : ''}`}>
+    <section ref={section} className={`relative z-1 h-[260vh] transition-colors duration-800 motion-reduce:h-auto ${blue ? 'bg-yale-blue-500' : ''}`}>
       <div className="sticky top-0 grid h-svh items-center">
         <p className={`${wrap} text-[clamp(2.375rem,7.2vw,7rem)] leading-[1.04] font-bold tracking-[-.035em]`}>
           {words.map((word, index) => (

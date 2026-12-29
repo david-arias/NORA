@@ -5,6 +5,7 @@ import { toCard } from '@/components/site/cover'
 import { Hero } from '@/components/site/hero'
 import { ProjectRail } from '@/components/site/project-rail'
 import { Statement } from '@/components/site/statement'
+import { WaveBand } from '@/components/site/wave-band'
 import { quietButton, sectionTitle, wrap } from '@/components/site/ui'
 import { getContent } from '@/lib/content'
 import { hasAbout, hasContact } from '@/lib/site'
@@ -24,6 +25,8 @@ export default async function HomePage() {
   return (
     <>
       <Hero site={site} contact={contact} imageUrl={imageUrl} />
+
+      {site.wavePhrases.length > 0 && <WaveBand phrases={site.wavePhrases} />}
 
       {site.statement && <Statement text={site.statement} />}
 
