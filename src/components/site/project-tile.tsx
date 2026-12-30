@@ -41,7 +41,7 @@ export function ProjectTile({ project, sizes, className = '', small = false, cap
       {project.sample && <SampleBadge className="absolute top-4 left-4" />}
       <span
         aria-hidden="true"
-        className={`absolute inset-0 flex flex-col gap-3 p-[clamp(18px,2.4vw,40px)] can-hover:items-center can-hover:justify-center can-hover:text-center no-hover:justify-end no-hover:bg-linear-to-t no-hover:from-carbon-black-100/90 no-hover:to-transparent no-hover:to-65% no-hover:pr-24 ${captioned ? 'no-hover:hidden' : ''}`}
+        className={`absolute inset-0 flex flex-col gap-3 p-[clamp(18px,2.4vw,40px)] can-hover:items-center can-hover:justify-center can-hover:text-center no-hover:justify-end no-hover:bg-linear-to-t no-hover:from-carbon-black-100 no-hover:from-15% no-hover:via-carbon-black-100/80 no-hover:via-55% no-hover:to-transparent no-hover:to-90% no-hover:pr-24 ${captioned ? 'no-hover:hidden' : ''}`}
       >
         <span className={`leading-[.95] font-bold tracking-[-.04em] text-balance uppercase ${small ? 'text-[clamp(1.375rem,2.1vw,2.25rem)]' : 'text-[clamp(1.75rem,3.6vw,3.75rem)]'}`}>
           {project.title.split(/\s+/).map((word, index, words) => {
