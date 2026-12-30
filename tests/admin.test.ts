@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readSection } from '../src/lib/admin-sections'
 import { fileSize, timeAgo } from '../src/lib/format'
-import { matchUses } from '../src/lib/media'
+import { matchUses, storageUse } from '../src/lib/media'
 import { publishChecks } from '../src/lib/publish-check'
 
 const complete = {
@@ -48,6 +48,16 @@ describe('matchUses', () => {
   })
 })
 
+describe('storageUse', () => {
+  it('suma lo ocupado, lo libre y lo que se puede liberar', () => {
+    expect(storageUse([{ bytes: 30, use: {} }, { bytes: 20, use: null }], 200))
+      .toEqual({ used: 50, free: 150, percent: 25, unusedCount: 1, unusedBytes: 20 })
+  })
+  it('por encima del límite no hay espacio negativo', () => {
+    expect(storageUse([{ bytes: 300, use: {} }], 200)).toMatchObject({ free: 0, percent: 100 })
+  })
+})
+
 describe('formato del panel', () => {
   const now = Date.parse('2026-12-29T12:00:00Z')
   it('expresa el tiempo transcurrido', () => {
@@ -58,6 +68,7 @@ describe('formato del panel', () => {
   it('expresa el tamaño', () => {
     expect(fileSize(2048)).toBe('2 KB')
     expect(fileSize(1.5 * 1024 * 1024)).toBe('1,5 MB')
+    expect(fileSize(1024 ** 3)).toBe('1 GB')
   })
   it('una sección desconocida abre la primera', () => expect(readSection('nada')).toBe('general'))
 })

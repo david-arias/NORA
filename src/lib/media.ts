@@ -41,6 +41,25 @@ export function slotInfo(slot: ImageSlot, names: Map<string, string>): SlotInfo 
   return SLOT_INFO[slot] ?? { label: slot, section: 'portada', effect: 'Dejará de verse en el sitio.' }
 }
 
+/**
+ * Almacenamiento que incluye el plan gratuito de Supabase (comprobado el 2026-12-30). Lo comparten
+ * todos los proyectos de la organización: https://supabase.com/docs/guides/storage/pricing
+ */
+export const STORAGE_LIMIT = 1024 ** 3
+
+/** Espacio ocupado y libre. El porcentaje no baja de lo que haya ni pasa de 100. */
+export function storageUse(items: { bytes: number; use: unknown }[], limit = STORAGE_LIMIT) {
+  const used = items.reduce((total, item) => total + item.bytes, 0)
+  const unused = items.filter((item) => !item.use)
+  return {
+    used,
+    free: Math.max(0, limit - used),
+    percent: Math.min(100, (used / limit) * 100),
+    unusedCount: unused.length,
+    unusedBytes: unused.reduce((total, item) => total + item.bytes, 0),
+  }
+}
+
 export type MediaUse =
   | { kind: 'site'; slot: ImageSlot; label: string; href: string; effect: string }
   | { kind: 'project'; projectId: string; imageId: string; label: string; href: string; effect: string }
