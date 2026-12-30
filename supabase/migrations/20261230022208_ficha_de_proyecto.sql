@@ -1,6 +1,6 @@
 -- NORA · Ficha de proyecto ampliada: tipo, claves de la solución, galería y marca de ejemplo (POSEIDÓN + MINERVA)
 -- Solo añade columnas con valor inicial. No cambia los proyectos ni las imágenes que ya existen.
--- Reversión: supabase/rollback/20261229151500_ficha_de_proyecto.down.sql
+-- Reversión: supabase/rollback/20261230022208_ficha_de_proyecto.down.sql
 
 alter table public.projects
   add column tagline text check (length(tagline) <= 80),
