@@ -1,6 +1,6 @@
 -- NORA · Teléfono opcional de quien escribe (POSEIDÓN + MINERVA)
 -- Añade una columna y sustituye la función de envío. No cambia ni borra mensajes.
--- Reversión: supabase/rollback/20261230050000_telefono_en_mensajes.down.sql
+-- Reversión: supabase/rollback/20261230043836_telefono_en_mensajes.down.sql
 
 alter table public.contact_messages
   add column phone text not null default ''
