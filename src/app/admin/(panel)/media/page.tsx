@@ -14,7 +14,7 @@ export default async function MediaPage() {
     <>
       <PageTitle
         title="Media"
-        hint={media.length ? `${count(media.length, 'imagen subida', 'imágenes subidas')} entre proyectos y sitio.` : 'Las imágenes que subas aparecerán aquí.'}
+        hint={media.length ? `${count(media.length, 'archivo subido', 'archivos subidos')} entre proyectos y sitio.` : 'Las imágenes que subas aparecerán aquí.'}
       />
       <StorageMeter items={media} />
       <MediaLibrary

@@ -5,16 +5,19 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import type { CharacterArt } from '@/lib/character'
 import type { GlyphName } from '@/lib/glyphs'
+import type { LoaderArt } from '@/lib/loader'
 import type { SiteLink } from '@/lib/site'
 import { Character } from './character'
 import { Glyph } from './glyphs'
 import { CopyButton } from './copy-button'
+import { loaderFade, startVideo, useLoaderVideo } from './loader-video'
 import { button, quietPill, reducedMotion } from './ui'
 
 export type NavItem = { href: string; label: string }
 export type MenuFooter = { email: string; headline: string; availability: string; location: string; links: SiteLink[]; copyLabel: string }
 
 const GLYPHS_BY_ITEM: GlyphName[] = ['estallido', 'molino', 'trebol', 'estrella', 'atomo']
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 const pill = 'inline-flex min-h-11 items-center gap-2.5 rounded-3xl border border-iron-grey-400 px-4.5 py-2 text-ink no-underline'
 
 /** Cabecera, menú a pantalla completa y transición entre páginas. */
@@ -24,6 +27,7 @@ export function Chrome({
   cta,
   footer,
   art,
+  loader: { text: loaderText, art: loaderArt },
   children,
 }: {
   name: string
@@ -31,6 +35,7 @@ export function Chrome({
   cta: NavItem | null
   footer: MenuFooter
   art: CharacterArt | null
+  loader: { text: string; art: LoaderArt | null }
   children: React.ReactNode
 }) {
   const pathname = usePathname()
@@ -45,6 +50,7 @@ export function Chrome({
   const loader = useRef<HTMLDivElement>(null)
   const bar = useRef<HTMLSpanElement>(null)
   const main = useRef<HTMLDivElement>(null)
+  const video = useLoaderVideo(loaderArt?.video ?? null)
   const busy = useRef(false)
   const arrived = useRef<(() => void) | null>(null)
 
@@ -115,23 +121,40 @@ export function Chrome({
       seed.current.style.left = `${x - 42}px`
       seed.current.style.top = `${y - 50}px`
       router.prefetch(href)
+      const started = startVideo(video.current)
       await play(
         seed.current,
         [{ transform: 'scale(0) rotate(-90deg)' }, { transform: `scale(${reach / 38}) rotate(0deg)` }],
         { duration: 520, easing: 'cubic-bezier(.6,0,.2,1)' },
       )
 
+      // La barra avanza mientras carga y solo se completa cuando la página está lista.
+      void play(loader.current, [{ opacity: 0 }, { opacity: 1 }], { duration: 120 })
+      void play(bar.current, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(.85)' }], { duration: 2500, easing: 'cubic-bezier(.1,.8,.3,1)' })
+      setOpen(false)
+      // Si el video no está listo enseguida, la transición sigue sin él.
+      const running = await Promise.race([started, wait(300).then(() => false)])
+      if (running && video.current && loaderArt) {
+        void play(
+          video.current,
+          [{ opacity: 0, transform: 'translateX(-35vw)' }, { opacity: 1, offset: 0.5 }, { opacity: 1, transform: 'translateX(0)' }],
+          { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' },
+        )
+        // Se espera aquí, y no al final, para que la página nueva no gaste su entrada detrás de la cortina.
+        await wait(loaderArt.seconds * 1000)
+      }
+
       const arrival = new Promise<boolean>((resolve) => {
         arrived.current = () => resolve(true)
         setTimeout(() => resolve(false), 10_000)
       })
-      setOpen(false)
       router.push(href)
-      // La barra avanza mientras carga y solo se completa cuando la página está lista.
-      void play(loader.current, [{ opacity: 0 }, { opacity: 1 }], { duration: 120 })
-      void play(bar.current, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(.85)' }], { duration: 2500, easing: 'cubic-bezier(.1,.8,.3,1)' })
       if (!(await arrival)) return window.location.assign(href)
+      const leave = running && video.current
+        ? play(video.current, [{ transform: 'translateX(0)' }, { transform: 'translateX(100vw)' }], { duration: 560, easing: 'cubic-bezier(.6,0,.9,.5)' })
+        : null
       await play(bar.current, [{ transform: 'scaleX(1)' }], { duration: 220, easing: 'ease-out' })
+      if (leave) await wait(140)
       main.current?.focus({ preventScroll: true })
       await play(
         curtain.current,
@@ -142,6 +165,7 @@ export function Chrome({
       arrived.current = null
       busy.current = false
       if (curtain.current) curtain.current.hidden = true
+      video.current?.pause()
       animations.forEach((animation) => animation.cancel())
     }
   }
@@ -284,10 +308,15 @@ export function Chrome({
       <div ref={main} id="contenido" tabIndex={-1} inert={open} className="outline-none">{children}</div>
 
       <div ref={curtain} hidden aria-hidden="true" className="fixed inset-0 z-50 overflow-hidden">
-        <div ref={seed} className="absolute h-[100px] w-[85px] rounded-r-[50px] bg-action" />
-        <div ref={loader} className="absolute inset-x-(--gutter) bottom-10 flex items-center gap-5 text-[1.625rem] font-bold opacity-0">
-          {name}
-          <span className="h-[3px] flex-1 bg-white/25"><span ref={bar} className="block h-full origin-left scale-x-0 bg-white" /></span>
+        <div ref={seed} style={{ backgroundColor: loaderArt?.color }} className="absolute h-[100px] w-[85px] rounded-r-[50px] bg-action" />
+        {loaderArt && (
+          <div className="absolute inset-x-0 top-0 bottom-24 grid place-items-center">
+            <video ref={video} muted loop playsInline preload="auto" tabIndex={-1} className={`h-auto w-[min(100vw,1280px,130svh)] opacity-0 ${loaderFade}`} />
+          </div>
+        )}
+        <div ref={loader} style={{ color: loaderArt?.ink }} className="absolute inset-x-(--gutter) bottom-10 flex items-center gap-5 text-[1.625rem] font-bold opacity-0">
+          {loaderText}
+          <span className="relative h-[3px] flex-1 before:absolute before:inset-0 before:bg-current before:opacity-25"><span ref={bar} className="relative block h-full origin-left [transform:scaleX(0)] bg-current" /></span>
         </div>
       </div>
     </div>

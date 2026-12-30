@@ -11,6 +11,8 @@ const csp = [
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${supabaseOrigin}`,
+  // El video de la transición se descarga entero y se reproduce desde la memoria.
+  `media-src 'self' blob: ${supabaseOrigin}`,
   `connect-src 'self' ${supabaseOrigin}${isDev ? ' ws:' : ''}`,
   "font-src 'self'",
   "object-src 'none'",

@@ -2,6 +2,7 @@
 export const CONTENT_SECTIONS = [
   { id: 'general', label: 'General', hint: 'Tu nombre y los textos para buscadores.', find: 'nombre público descripción buscadores google' },
   { id: 'menu', label: 'Menú', hint: 'Los enlaces y el personaje que sigue al cursor.', find: 'menú principal enlaces inicio navegación personaje cabeza ojos pupilas párpados cuerpo mouse ubicación' },
+  { id: 'transicion', label: 'Transición', hint: 'El loader: lo que se ve al pasar de una página a otra.', find: 'loader cargando carga video animación cortina barra gato correr entre páginas color duración' },
   { id: 'portada', label: 'Portada', hint: 'Lo primero que se ve: titular, imágenes y frase.', find: 'home titular oficio palabras rotan presentación botón sello giratorio imagen principal secundaria cinta frase animada iconos palabras destacadas' },
   { id: 'sobre-mi', label: 'Sobre mí', hint: 'Tu historia, tus cifras y los equipos con los que has trabajado. Lo que dejes vacío no se muestra.', find: 'historia foto biografía about cifras años números objeto flotante equipos clientes empresas logos iconos' },
   { id: 'bento', label: 'Lo que hago', hint: 'Las tarjetas de tus disciplinas, con su imagen y sus herramientas. También ordenan los filtros de proyectos y las opciones del formulario.', find: 'bento disciplinas diseño gráfico ux ui frontend tarjetas imagen personaje herramientas icono' },

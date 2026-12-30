@@ -4,6 +4,7 @@ import { Talk } from '@/components/site/talk'
 import { wrap } from '@/components/site/ui'
 import { getContent } from '@/lib/content'
 import { characterArt } from '@/lib/character'
+import { loaderArt } from '@/lib/loader'
 import { hasAbout, hasContact } from '@/lib/site'
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
@@ -23,6 +24,7 @@ export default async function PublicLayout({ children }: { children: React.React
       cta={contact ? { href: '/contacto', label: site.contactLabel } : null}
       footer={{ email: site.email, headline: site.headline, availability: site.availability, location: site.location, links: site.links, copyLabel: site.talkCopy }}
       art={characterArt(site.images, imageUrl)}
+      loader={{ text: site.loaderText || site.name, art: loaderArt(site, imageUrl) }}
     >
       <main>{children}</main>
       <SiteEnd

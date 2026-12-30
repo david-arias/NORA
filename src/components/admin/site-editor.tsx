@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { saveSite } from '@/app/admin/actions'
 import { CONTENT_SECTIONS, readSection, sectionHref, type SectionId } from '@/lib/admin-sections'
+import { LOADER_MAX_SECONDS } from '@/lib/loader'
 import {
   itemSlot,
   TEXT_FIELDS,
@@ -19,6 +20,7 @@ import { GlyphPicker, ToolPicker } from './discipline-fields'
 import { IconText } from './icon-text'
 import { Icon } from './icons'
 import { CharacterImages } from './character-images'
+import { LoaderVideoField } from './loader-video-field'
 import { ListActions } from './list-actions'
 import { SaveBar, type SaveMessage } from './save-bar'
 import { SiteImage } from './site-image'
@@ -45,6 +47,7 @@ const HINTS: Partial<Record<TextKey, string>> = {
   talkDetails: 'Lleva a la página del formulario.',
   talkOpenTitle: 'Va encima de las etiquetas.',
   availability: 'Aparece en el menú y en la página de contacto.',
+  loaderText: 'Abajo, mientras carga. Vacío muestra tu nombre público.',
   location: 'Ciudad o zona horaria, al pie del menú y de cada página. Vacío no se muestra.',
 }
 const LONG: TextKey[] = ['description', 'intro', 'statement', 'projectsIntro']
@@ -257,6 +260,50 @@ export function SiteEditor({
               {field('location')}
             </Card>
           </div>
+        </>,
+        split,
+      )}
+
+      {part(
+        'transicion',
+        <>
+          <Card title="Video" hint="Se ve mientras se pasa de una página a otra. El color de la pantalla se toma del borde del video.">
+            <LoaderVideoField
+              url={images['loader-video']?.url ?? null}
+              color={content.loaderColor}
+              text={content.loaderText || content.name}
+              onColorSaved={(loaderColor) => setContent((current) => ({ ...current, loaderColor }))}
+            />
+          </Card>
+          <Card title="Ajustes">
+            <label className="check">
+              <input type="checkbox" checked={content.loaderVideo} onChange={(event) => set('loaderVideo', event.target.checked)} />
+              Mostrar el video en la transición
+            </label>
+            <label className="field">
+              <span>
+                Tiempo del video en pantalla: {content.loaderSeconds.toLocaleString('es')} s
+                <small>Lo mínimo que se ve, aunque la página cargue antes. Más tiempo hace más lento navegar.</small>
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={LOADER_MAX_SECONDS}
+                step={0.25}
+                value={content.loaderSeconds}
+                onChange={(event) => set('loaderSeconds', Number(event.target.value))}
+                className="accent-accent"
+              />
+            </label>
+            <label className="field">
+              <span>
+                Color de la pantalla
+                <small>Se ajusta solo al cambiar el video. Cámbialo si se nota el borde.</small>
+              </span>
+              <input type="color" value={content.loaderColor} onChange={(event) => set('loaderColor', event.target.value)} className="h-12 p-1.5" />
+            </label>
+            {field('loaderText')}
+          </Card>
         </>,
         split,
       )}

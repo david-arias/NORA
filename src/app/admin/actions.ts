@@ -10,7 +10,9 @@ import { isMessageStatus } from '@/lib/contact'
 import { contactEmail } from '@/lib/contact-email'
 import { IMAGE_BUCKET, SITE_FOLDER } from '@/lib/env'
 import { inspectImage } from '@/lib/images/inspect'
-import { IMAGE_TYPES, isImageMime, isProjectImagePath, isUuid, rejectReason } from '@/lib/images/rules'
+import { inspectVideo } from '@/lib/images/inspect-video'
+import { IMAGE_TYPES, isFolderVideoPath, isImageMime, isProjectImagePath, isUuid, rejectReason, rejectVideoReason } from '@/lib/images/rules'
+import { isHexColor, LOADER_SAMPLE_COLOR } from '@/lib/loader'
 import { notify } from '@/lib/notify'
 import { saveErrorMessage, type ProjectInput } from '@/lib/project-form'
 import { isImageSlot, isItemSlot, itemNames, parseContent, type BySlot, type ImageSlot, type SiteContent } from '@/lib/site'
@@ -243,7 +245,7 @@ export async function saveSite(input: SiteContent, alts: BySlot<string>): Promis
 export async function setSiteImage(slot: ImageSlot, path: string, altText: string): Promise<ActionResult> {
   const supabase = await requireAdmin()
   const alt = String(altText).trim()
-  if (!isImageSlot(slot) || !isProjectImagePath(path, SITE_FOLDER) || alt.length > 300) {
+  if (!isImageSlot(slot) || slot === 'loader-video' || !isProjectImagePath(path, SITE_FOLDER) || alt.length > 300) {
     return { ok: false, error: 'Petición no válida.' }
   }
   if (slot === 'about' && !alt) return { ok: false, error: 'Describe tu foto antes de subirla.' }
@@ -275,12 +277,62 @@ export async function removeSiteImage(slot: ImageSlot): Promise<ActionResult> {
   const supabase = await requireAdmin()
   const { data, error } = await supabase.from('site_images').delete().eq('slot', slot).select('path').maybeSingle()
   if (error) return { ok: false, error: 'No se pudo quitar la imagen. Vuelve a intentarlo.' }
+  // Vuelve el video incluido, y con él su color.
+  if (slot === 'loader-video') await setLoaderColor(supabase, LOADER_SAMPLE_COLOR)
   revalidateEverything()
   if (!data) return { ok: true }
   const { error: fileError } = await supabase.storage.from(IMAGE_BUCKET).remove([data.path])
   return fileError
-    ? { ok: false, error: 'La imagen ya no se muestra, pero el archivo no se pudo borrar.' }
+    ? { ok: false, error: 'Ya no se muestra, pero el archivo no se pudo borrar.' }
     : { ok: true }
+}
+
+/** Cambia solo el color de la transición, sin tocar el resto del contenido. */
+async function setLoaderColor(supabase: Supabase, loaderColor: string): Promise<boolean> {
+  const { data } = await supabase.from('site_content').select('content').single()
+  if (!data) return false
+  const { error } = await supabase.from('site_content').update({ content: { ...data.content, loaderColor } }).eq('id', true)
+  return !error
+}
+
+export async function createLoaderUpload(
+  file: { type: string; size: number },
+): Promise<{ ok: true; path: string; token: string } | { ok: false; error: string }> {
+  const supabase = await requireAdmin()
+  const reason = rejectVideoReason(file)
+  if (reason) return { ok: false, error: reason }
+  const path = `${SITE_FOLDER}/${randomUUID()}.mp4`
+  const { data, error } = await supabase.storage.from(IMAGE_BUCKET).createSignedUploadUrl(path)
+  if (error) return { ok: false, error: 'No se pudo preparar la subida. Vuelve a intentarlo.' }
+  return { ok: true, path, token: data.token }
+}
+
+/** Pone el video de la transición junto con el color de su borde. */
+export async function setLoaderVideo(path: string, color: string): Promise<ActionResult> {
+  const supabase = await requireAdmin()
+  if (!isFolderVideoPath(path, SITE_FOLDER) || !isHexColor(color)) return { ok: false, error: 'Petición no válida.' }
+
+  const bucket = supabase.storage.from(IMAGE_BUCKET)
+  const { data: blob, error: downloadError } = await bucket.download(path)
+  if (downloadError) return { ok: false, error: 'La subida no terminó. Vuelve a intentarlo.' }
+  const video = inspectVideo(Buffer.from(await blob.arrayBuffer()))
+  if (!video) {
+    await bucket.remove([path])
+    return { ok: false, error: 'El archivo no es un MP4 con video H.264. Expórtalo con ese códec para que se vea en todos los navegadores.' }
+  }
+
+  const { data: previous } = await supabase.from('site_images').select('path').eq('slot', 'loader-video').maybeSingle()
+  const { error } = await supabase.from('site_images').upsert({
+    slot: 'loader-video', path, alt: '', ...video, updated_at: new Date().toISOString(),
+  })
+  if (error) {
+    await bucket.remove([path])
+    return { ok: false, error: 'No se pudo guardar el video. Vuelve a intentarlo.' }
+  }
+  const colored = await setLoaderColor(supabase, color)
+  if (previous && previous.path !== path) await bucket.remove([previous.path])
+  revalidateEverything()
+  return colored ? { ok: true } : { ok: false, error: 'El video ya está puesto, pero su color de fondo no se guardó. Pulsa «Guardar y publicar».' }
 }
 
 /**

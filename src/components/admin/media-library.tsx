@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useRef, useState, useSyncExternalStore, useTransition } from 'react'
 import { deleteMedia } from '@/app/admin/actions'
+import { isVideoPath } from '@/lib/images/rules'
 import type { MediaItem } from '@/lib/media'
 import { Icon } from './icons'
 import { dangerButton } from './ui'
@@ -54,6 +55,17 @@ function useView(): [View, (view: View) => void] {
 
 const format = (item: Item) => item.path.split('.').pop()!.toUpperCase()
 
+const isVideo = (item: Item) => isVideoPath(item.path)
+
+function Thumb({ item, className }: { item: Item; className: string }) {
+  return isVideo(item) ? (
+    <video src={item.url} muted playsInline preload="metadata" className={className} />
+  ) : (
+    // eslint-disable-next-line @next/next/no-img-element -- miniatura del panel: no gasta transformaciones
+    <img src={item.url} alt="" loading="lazy" className={className} />
+  )
+}
+
 function UseBadge({ used }: { used: boolean }) {
   return (
     <span
@@ -104,7 +116,7 @@ export function MediaLibrary({ items }: { items: Item[] }) {
         const result = await deleteMedia(target.path, target.use !== null)
         if (!result.ok) return setError(result.error)
         dialog.current?.close()
-        setDone('Imagen borrada.')
+        setDone(isVideo(target) ? 'Video borrado.' : 'Imagen borrada.')
       } catch {
         setError('No hay conexión. Vuelve a intentarlo.')
       }
@@ -115,7 +127,7 @@ export function MediaLibrary({ items }: { items: Item[] }) {
     <button type="button" className={dangerButton} title="Eliminar" onClick={() => ask(item)}>
       <Icon name="trash" />
       <span className="sr-only">
-        Eliminar imagen: {item.use?.label ?? 'sin usar'}, {item.size}
+        Eliminar {isVideo(item) ? 'video' : 'imagen'}: {item.use?.label ?? 'sin usar'}, {item.size}
       </span>
     </button>
   )
@@ -192,9 +204,8 @@ export function MediaLibrary({ items }: { items: Item[] }) {
           {visible.map((item) => (
             <li key={item.path} className="pane grid grid-rows-[auto_1fr] overflow-hidden">
               <a href={item.url} target="_blank" rel="noopener" className="relative block aspect-[4/3] bg-black/30">
-                {/* eslint-disable-next-line @next/next/no-img-element -- miniatura del panel: no gasta transformaciones */}
-                <img src={item.url} alt="" loading="lazy" className="absolute inset-0 size-full object-contain p-3" />
-                <span className="sr-only">Abrir la imagen en otra pestaña: {item.use?.label ?? 'sin usar'}</span>
+                <Thumb item={item} className="absolute inset-0 size-full object-contain p-3" />
+                <span className="sr-only">Abrir {isVideo(item) ? 'el video' : 'la imagen'} en otra pestaña: {item.use?.label ?? 'sin usar'}</span>
                 <span className="absolute top-3 left-3">
                   <UseBadge used={item.use !== null} />
                 </span>
@@ -233,9 +244,8 @@ export function MediaLibrary({ items }: { items: Item[] }) {
                 <tr key={item.path} className="border-b border-white/8 transition-colors last:border-0 hover:bg-white/5">
                   <td className="w-20 py-2.5 pl-3 md:w-24 md:pl-5">
                     <a href={item.url} target="_blank" rel="noopener" className="block h-14 w-16 rounded-lg bg-black/35">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- miniatura del panel: no gasta transformaciones */}
-                      <img src={item.url} alt="" loading="lazy" className="size-full object-contain p-1" />
-                      <span className="sr-only">Abrir la imagen en otra pestaña: {item.use?.label ?? 'sin usar'}</span>
+                      <Thumb item={item} className="size-full object-contain p-1" />
+                      <span className="sr-only">Abrir {isVideo(item) ? 'el video' : 'la imagen'} en otra pestaña: {item.use?.label ?? 'sin usar'}</span>
                     </a>
                   </td>
                   <td className="px-3 py-2.5">
@@ -268,12 +278,11 @@ export function MediaLibrary({ items }: { items: Item[] }) {
       >
         {target && (
           <div className="grid gap-5">
-            {/* eslint-disable-next-line @next/next/no-img-element -- miniatura del panel: no gasta transformaciones */}
-            <img src={target.url} alt="" className="h-44 w-full rounded-xl bg-black/40 object-contain p-2" />
+            <Thumb item={target} className="h-44 w-full rounded-xl bg-black/40 object-contain p-2" />
             <div className="grid gap-2">
               <h2 id="media-title" className="flex items-center gap-2">
                 {target.use && <Icon name="alert" className="size-6 text-danger" />}
-                {target.use ? 'Esta imagen está en uso' : '¿Eliminar esta imagen?'}
+                {`${target.use ? '' : '¿Eliminar '}${isVideo(target) ? 'este video' : 'esta imagen'}${target.use ? ' está en uso' : '?'}`.replace(/^e/, 'E')}
               </h2>
               <div id="media-text" className="grid gap-2">
                 {target.use && (

@@ -2,6 +2,7 @@
 // Lo que falta en la base de datos usa estos textos iniciales; lo que se guarda vacío no se muestra.
 
 import { GLYPHS, type GlyphName } from './glyphs'
+import { isHexColor, LOADER_MAX_SECONDS, LOADER_SAMPLE_COLOR } from './loader'
 import { slugify } from './slug'
 import { plainName } from './tools'
 
@@ -65,6 +66,7 @@ export const TEXT_FIELDS = {
   sentTitle: { label: 'Título al terminar', max: 60, required: true },
   sentText: { label: 'Texto al terminar', max: 200 },
   mailSubject: { label: 'Asunto del aviso', max: 100, required: true },
+  loaderText: { label: 'Texto junto a la barra', max: 40 },
 } as const satisfies Record<string, { label: string; max: number; required?: boolean }>
 
 export type TextKey = keyof typeof TEXT_FIELDS
@@ -81,6 +83,10 @@ export type SiteContent = Record<TextKey, string> & {
   reasons: string[]
   sendNotes: string[]
   links: SiteLink[]
+  /** Transición entre páginas: video encendido, color de la pantalla y tiempo mínimo a la vista. */
+  loaderVideo: boolean
+  loaderColor: string
+  loaderSeconds: number
 }
 
 /** Imágenes que se cambian desde el panel. Cada una ocupa un hueco fijo del diseño. */
@@ -92,7 +98,7 @@ export const STATEMENT_SLOTS = [
 export const MENU_SLOTS = ['menu-head', 'menu-eyes', 'menu-pupils', 'menu-front', 'menu-body', 'menu-lids'] as const
 /** Capas del personaje que saluda al final del sitio: ver src/lib/talk.ts. */
 export const TALK_SLOTS = ['talk-body', 'talk-arm', 'talk-face'] as const
-export const IMAGE_SLOTS = ['hero-main', 'hero-second', 'about', 'numbers-object', ...MENU_SLOTS, ...TALK_SLOTS, ...STATEMENT_SLOTS] as const
+export const IMAGE_SLOTS = ['hero-main', 'hero-second', 'about', 'numbers-object', 'loader-video', ...MENU_SLOTS, ...TALK_SLOTS, ...STATEMENT_SLOTS] as const
 export type FixedSlot = (typeof IMAGE_SLOTS)[number]
 /** Cada disciplina, herramienta y equipo tiene además su propio hueco. */
 export type ItemKind = 'discipline' | 'tool' | 'team'
@@ -186,6 +192,10 @@ export const defaultContent: SiteContent = {
   ],
   reasons: ['Una oferta de trabajo', 'Una colaboración', 'Un proyecto que viste aquí', 'Otra cosa'],
   links: [],
+  loaderText: '',
+  loaderVideo: true,
+  loaderColor: LOADER_SAMPLE_COLOR,
+  loaderSeconds: 1,
 }
 
 const MAX_ITEMS = 12
@@ -220,6 +230,11 @@ export function readContent(raw: unknown): SiteContent {
     if (typeof input[key] !== 'string') continue
     const value = text(input[key])
     if (value || !('required' in TEXT_FIELDS[key])) content[key] = value
+  }
+  if (typeof input.loaderVideo === 'boolean') content.loaderVideo = input.loaderVideo
+  if (isHexColor(text(input.loaderColor))) content.loaderColor = text(input.loaderColor).toLowerCase()
+  if (typeof input.loaderSeconds === 'number' && Number.isFinite(input.loaderSeconds)) {
+    content.loaderSeconds = Math.min(LOADER_MAX_SECONDS, Math.max(0, input.loaderSeconds))
   }
   if (Array.isArray(input.tools)) content.tools = readBrands(input.tools)
   if (Array.isArray(input.disciplines)) {

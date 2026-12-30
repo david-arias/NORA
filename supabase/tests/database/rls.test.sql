@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(92);
+select plan(99);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'admin@example.test'),
@@ -70,6 +70,8 @@ select lives_ok($$insert into projects (slug, title) values ('nuevo', 'Nuevo')$$
 select throws_ok('select * from private.admins', '42501', null, 'admin no puede ampliar la lista de administradores');
 select lives_ok($$insert into storage.objects (bucket_id, name) values ('project-images', '10000000-0000-0000-0000-000000000001/20000000-0000-0000-0000-000000000003.webp')$$, 'admin sube a una ruta válida');
 select throws_ok($$insert into storage.objects (bucket_id, name) values ('project-images', 'suelto.svg')$$, '42501', null, 'admin no sube fuera del formato');
+select lives_ok($$insert into storage.objects (bucket_id, name) values ('project-images', '00000000-0000-4000-8000-000000000000/20000000-0000-0000-0000-000000000021.mp4')$$, 'admin sube un video a la carpeta del sitio');
+select throws_ok($$insert into storage.objects (bucket_id, name) values ('project-images', '10000000-0000-0000-0000-000000000001/20000000-0000-0000-0000-000000000021.mp4')$$, '42501', null, 'los proyectos no admiten video');
 select lives_ok($$update project_images set alt_text = 'Alt' where alt_text is null$$, 'admin edita imágenes');
 select lives_ok($$update projects set status = 'published', permission_confirmed = true, summary='r', problem='p', role='x', solution='s' where slug = 'borrador'$$, 'admin publica un proyecto completo');
 
@@ -140,6 +142,11 @@ select lives_ok($$update site_images set slot = 'menu-head' where slot = 'team-u
 select throws_ok($$update site_images set slot = 'menu-Head' where slot = 'menu-head'$$, '23514', null, 'los huecos del menú solo llevan minúsculas, números y guiones');
 delete from site_images where slot = 'menu-head';
 select throws_ok($$update site_images set path = '10000000-0000-0000-0000-000000000001/20000000-0000-0000-0000-000000000014.png'$$, '23514', null, 'la imagen debe estar en la carpeta del sitio');
+select throws_ok($$insert into site_images (slot, path, width, height) values ('hero-second', '00000000-0000-4000-8000-000000000000/20000000-0000-0000-0000-000000000022.mp4', 1, 1)$$, '23514', null, 'un hueco de imagen no admite video');
+select throws_ok($$insert into site_images (slot, path, width, height) values ('loader-video', '00000000-0000-4000-8000-000000000000/20000000-0000-0000-0000-000000000022.png', 1, 1)$$, '23514', null, 'la transición no admite una imagen');
+select throws_ok($$insert into site_images (slot, path, width, height) values ('loader-video', '10000000-0000-0000-0000-000000000001/20000000-0000-0000-0000-000000000022.mp4', 1, 1)$$, '23514', null, 'el video debe estar en la carpeta del sitio');
+select lives_ok($$insert into site_images (slot, path, width, height) values ('loader-video', '00000000-0000-4000-8000-000000000000/20000000-0000-0000-0000-000000000022.mp4', 1, 1)$$, 'la transición admite su video');
+select lives_ok($$delete from site_images where slot = 'loader-video'$$, 'el video se quita');
 
 set local role anon;
 set local request.jwt.claims = '{"role":"anon"}';

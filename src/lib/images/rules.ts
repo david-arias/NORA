@@ -25,3 +25,18 @@ export function rejectReason(file: { type: string; size: number }): string | nul
   if (file.size === 0) return 'El archivo está vacío.'
   return null
 }
+
+export const VIDEO_MIME = 'video/mp4'
+/** Se descarga entero antes de la primera transición: por eso el límite es bajo. */
+export const MAX_VIDEO_BYTES = 2 * 1024 * 1024
+
+export const isVideoPath = (path: string) => path.endsWith('.mp4')
+export const isFolderVideoPath = (path: string, folder: string) =>
+  isUuid(folder) && new RegExp(`^${folder}/${UUID}\\.mp4$`).test(path)
+
+export function rejectVideoReason(file: { type: string; size: number }): string | null {
+  if (file.type !== VIDEO_MIME) return 'Formato no admitido. Usa un video MP4.'
+  if (file.size > MAX_VIDEO_BYTES) return 'Pesa más de 2 MB. Recórtalo a unos segundos, quítale el sonido y expórtalo con menos calidad.'
+  if (file.size === 0) return 'El archivo está vacío.'
+  return null
+}
