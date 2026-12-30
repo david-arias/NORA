@@ -10,7 +10,8 @@ export function timeAgo(iso: string, now = Date.now()): string {
 }
 
 export function fileSize(bytes: number): string {
-  const [value, unit] = bytes < 1024 * 1024 ? [bytes / 1024, 'KB'] : [bytes / 1024 / 1024, 'MB']
+  const mega = 1024 * 1024
+  const [value, unit] = bytes < mega ? [bytes / 1024, 'KB'] : bytes < 1024 * mega ? [bytes / mega, 'MB'] : [bytes / 1024 / mega, 'GB']
   return `${new Intl.NumberFormat('es', { maximumFractionDigits: 1 }).format(value)} ${unit}`
 }
 
