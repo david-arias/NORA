@@ -4,7 +4,7 @@ import { useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { saveSite } from '@/app/admin/actions'
 import { CONTENT_SECTIONS, readSection, sectionHref, type SectionId } from '@/lib/admin-sections'
-import { LOADER_MAX_SECONDS } from '@/lib/loader'
+import { LOADER_MAX_SECONDS, LOADER_SIZE } from '@/lib/loader'
 import {
   itemSlot,
   TEXT_FIELDS,
@@ -267,10 +267,11 @@ export function SiteEditor({
       {part(
         'transicion',
         <>
-          <Card title="Video" hint="Se ve mientras se pasa de una página a otra. El color de la pantalla se toma del borde del video.">
+          <Card title="Video" hint="Se ve mientras se pasa de una página a otra. El fondo liso del video se vuelve transparente, y la pantalla toma su color.">
             <LoaderVideoField
               url={images['loader-video']?.url ?? null}
               color={content.loaderColor}
+              size={content.loaderSize}
               text={content.loaderText || content.name}
               onColorSaved={(loaderColor) => setContent((current) => ({ ...current, loaderColor }))}
             />
@@ -297,8 +298,23 @@ export function SiteEditor({
             </label>
             <label className="field">
               <span>
+                Tamaño del video: {content.loaderSize} %
+                <small>Del ancho de la pantalla. En el celular se ve más grande para que no se pierda.</small>
+              </span>
+              <input
+                type="range"
+                min={LOADER_SIZE.min}
+                max={LOADER_SIZE.max}
+                step={5}
+                value={content.loaderSize}
+                onChange={(event) => set('loaderSize', Number(event.target.value))}
+                className="accent-accent"
+              />
+            </label>
+            <label className="field">
+              <span>
                 Color de la pantalla
-                <small>Se ajusta solo al cambiar el video. Cámbialo si se nota el borde.</small>
+                <small>Se ajusta solo al cambiar el video. Puedes elegir otro.</small>
               </span>
               <input type="color" value={content.loaderColor} onChange={(event) => set('loaderColor', event.target.value)} className="h-12 p-1.5" />
             </label>

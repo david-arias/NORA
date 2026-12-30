@@ -2,7 +2,7 @@
 // Lo que falta en la base de datos usa estos textos iniciales; lo que se guarda vacío no se muestra.
 
 import { GLYPHS, type GlyphName } from './glyphs'
-import { isHexColor, LOADER_MAX_SECONDS, LOADER_SAMPLE_COLOR } from './loader'
+import { isHexColor, LOADER_MAX_SECONDS, LOADER_SAMPLE_COLOR, LOADER_SIZE } from './loader'
 import { slugify } from './slug'
 import { plainName } from './tools'
 
@@ -83,10 +83,11 @@ export type SiteContent = Record<TextKey, string> & {
   reasons: string[]
   sendNotes: string[]
   links: SiteLink[]
-  /** Transición entre páginas: video encendido, color de la pantalla y tiempo mínimo a la vista. */
+  /** Transición entre páginas: video encendido, color de la pantalla, tiempo mínimo a la vista y ancho. */
   loaderVideo: boolean
   loaderColor: string
   loaderSeconds: number
+  loaderSize: number
 }
 
 /** Imágenes que se cambian desde el panel. Cada una ocupa un hueco fijo del diseño. */
@@ -195,7 +196,8 @@ export const defaultContent: SiteContent = {
   loaderText: '',
   loaderVideo: true,
   loaderColor: LOADER_SAMPLE_COLOR,
-  loaderSeconds: 0.5,
+  loaderSeconds: 1.25,
+  loaderSize: 50,
 }
 
 const MAX_ITEMS = 12
@@ -235,6 +237,9 @@ export function readContent(raw: unknown): SiteContent {
   if (isHexColor(text(input.loaderColor))) content.loaderColor = text(input.loaderColor).toLowerCase()
   if (typeof input.loaderSeconds === 'number' && Number.isFinite(input.loaderSeconds)) {
     content.loaderSeconds = Math.min(LOADER_MAX_SECONDS, Math.max(0, input.loaderSeconds))
+  }
+  if (typeof input.loaderSize === 'number' && Number.isFinite(input.loaderSize)) {
+    content.loaderSize = Math.min(LOADER_SIZE.max, Math.max(LOADER_SIZE.min, input.loaderSize))
   }
   if (Array.isArray(input.tools)) content.tools = readBrands(input.tools)
   if (Array.isArray(input.disciplines)) {

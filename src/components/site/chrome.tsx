@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 import type { CharacterArt } from '@/lib/character'
 import type { GlyphName } from '@/lib/glyphs'
 import type { LoaderArt } from '@/lib/loader'
@@ -10,6 +10,7 @@ import type { SiteLink } from '@/lib/site'
 import { Character } from './character'
 import { Glyph } from './glyphs'
 import { CopyButton } from './copy-button'
+import { paintKeyed } from './keyed-video'
 import { loaderFade, startVideo, useLoaderVideo } from './loader-video'
 import { button, quietPill, reducedMotion } from './ui'
 
@@ -51,6 +52,8 @@ export function Chrome({
   const bar = useRef<HTMLSpanElement>(null)
   const main = useRef<HTMLDivElement>(null)
   const video = useLoaderVideo(loaderArt?.video ?? null)
+  const runners = useRef<HTMLDivElement>(null)
+  const picture = useRef<HTMLCanvasElement>(null)
   const busy = useRef(false)
   const arrived = useRef<(() => void) | null>(null)
 
@@ -110,6 +113,7 @@ export function Chrome({
     if (!curtain.current || !seed.current || !loader.current || !bar.current) return router.push(href)
     busy.current = true
     const animations: Animation[] = []
+    let stopPainting: (() => void) | undefined
     const play = (element: HTMLElement, frames: Keyframe[], options: KeyframeAnimationOptions) => {
       const animation = element.animate(frames, { fill: 'forwards', ...options })
       animations.push(animation)
@@ -134,9 +138,10 @@ export function Chrome({
       setOpen(false)
       // Si el video no está listo enseguida, la transición sigue sin él.
       const running = await Promise.race([started, wait(300).then(() => false)])
-      if (running && video.current && loaderArt) {
+      if (running && video.current && picture.current && runners.current && loaderArt) {
+        stopPainting = paintKeyed(video.current, picture.current)
         void play(
-          video.current,
+          runners.current,
           [{ opacity: 0, transform: 'translateX(-35vw)' }, { opacity: 1, offset: 0.5 }, { opacity: 1, transform: 'translateX(0)' }],
           { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' },
         )
@@ -150,8 +155,8 @@ export function Chrome({
       })
       router.push(href)
       if (!(await arrival)) return window.location.assign(href)
-      const leave = running && video.current
-        ? play(video.current, [{ transform: 'translateX(0)' }, { transform: 'translateX(100vw)' }], { duration: 560, easing: 'cubic-bezier(.6,0,.9,.5)' })
+      const leave = running && runners.current
+        ? play(runners.current, [{ transform: 'translateX(0)' }, { transform: 'translateX(100vw)' }], { duration: 560, easing: 'cubic-bezier(.6,0,.9,.5)' })
         : null
       await play(bar.current, [{ transform: 'scaleX(1)' }], { duration: 220, easing: 'ease-out' })
       if (leave) await wait(140)
@@ -165,6 +170,7 @@ export function Chrome({
       arrived.current = null
       busy.current = false
       if (curtain.current) curtain.current.hidden = true
+      stopPainting?.()
       video.current?.pause()
       animations.forEach((animation) => animation.cancel())
     }
@@ -311,7 +317,14 @@ export function Chrome({
         <div ref={seed} style={{ backgroundColor: loaderArt?.color }} className="absolute h-[100px] w-[85px] rounded-r-[50px] bg-action" />
         {loaderArt && (
           <div className="absolute inset-x-0 top-0 bottom-24 grid place-items-center">
-            <video ref={video} muted loop playsInline preload="auto" tabIndex={-1} className={`h-auto w-[min(100vw,1280px,130svh)] opacity-0 ${loaderFade}`} />
+            <div
+              ref={runners}
+              style={{ '--size': `${loaderArt.size}vw` } as CSSProperties}
+              className={`relative w-[min(var(--size),130svh)] opacity-0 portrait:w-[min(calc(var(--size)*1.8),100vw)] ${loaderFade}`}
+            >
+              <video ref={video} muted loop playsInline preload="auto" tabIndex={-1} className="block h-auto w-full" />
+              <canvas ref={picture} className="absolute inset-0 size-full opacity-0" />
+            </div>
           </div>
         )}
         <div ref={loader} style={{ color: loaderArt?.ink }} className="absolute inset-x-(--gutter) bottom-10 flex items-center gap-5 text-[1.625rem] font-bold opacity-0">

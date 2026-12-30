@@ -5,8 +5,10 @@ export const LOADER_SAMPLE = '/loader/loader.mp4'
 /** Color del borde de ese video, para que se funda con la pantalla. */
 export const LOADER_SAMPLE_COLOR = '#28abe8'
 export const LOADER_MAX_SECONDS = 3
+/** Ancho del video, en porcentaje del ancho de la pantalla. */
+export const LOADER_SIZE = { min: 25, max: 100 }
 
-export type LoaderArt = { video: string; color: string; ink: string; seconds: number }
+export type LoaderArt = { video: string; color: string; ink: string; seconds: number; size: number }
 
 export const isHexColor = (value: string) => /^#[0-9a-f]{6}$/i.test(value)
 
@@ -28,6 +30,7 @@ export function loaderArt(site: Site, imageUrl: (path: string) => string): Loade
     color: site.loaderColor,
     ink: inkOn(site.loaderColor),
     seconds: site.loaderSeconds,
+    size: site.loaderSize,
   }
 }
 

@@ -1,11 +1,12 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import { createLoaderUpload, removeSiteImage, setLoaderVideo, type ActionResult } from '@/app/admin/actions'
 import { IMAGE_BUCKET, SITE_FOLDER, supabaseEnv } from '@/lib/env'
 import { rejectVideoReason, VIDEO_MIME } from '@/lib/images/rules'
 import { edgeColor, inkOn, LOADER_SAMPLE, LOADER_SAMPLE_COLOR } from '@/lib/loader'
 import { createPublicClient } from '@/lib/supabase/public'
+import { paintKeyed } from '../site/keyed-video'
 import { loaderFade } from '../site/loader-video'
 import { Icon } from './icons'
 import { dangerButton } from './ui'
@@ -51,15 +52,44 @@ async function upload(file: File, color: string): Promise<ActionResult> {
   return setLoaderVideo(target.path, color)
 }
 
+function Preview({ url, size }: { url: string; size: number }) {
+  const video = useRef<HTMLVideoElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const stop = useRef<() => void>(undefined)
+  useEffect(() => () => stop.current?.(), [])
+  return (
+    <div style={{ width: `${size}%` }} className={`relative max-h-full place-self-center ${loaderFade}`}>
+      <video
+        ref={video}
+        src={url}
+        crossOrigin="anonymous"
+        aria-label="Vista previa del video"
+        autoPlay
+        muted
+        loop
+        playsInline
+        onPlaying={() => {
+          stop.current?.()
+          if (video.current && canvas.current) stop.current = paintKeyed(video.current, canvas.current)
+        }}
+        className="block h-auto w-full"
+      />
+      <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 size-full opacity-0" />
+    </div>
+  )
+}
+
 /** Video de la transición, con una vista previa que se compone igual que en el sitio. */
 export function LoaderVideoField({
   url,
   color,
+  size,
   text,
   onColorSaved,
 }: {
   url: string | null
   color: string
+  size: number
   text: string
   onColorSaved: (color: string) => void
 }) {
@@ -90,8 +120,8 @@ export function LoaderVideoField({
 
   return (
     <div className="grid gap-4">
-      <div style={{ backgroundColor: color, color: inkOn(color) }} className="grid aspect-video grid-rows-[minmax(0,1fr)_auto] overflow-hidden rounded-2xl border border-white/10">
-        <video key={url ?? ''} src={url ?? LOADER_SAMPLE} aria-label="Vista previa del video" autoPlay muted loop playsInline className={`size-full object-contain ${loaderFade}`} />
+      <div style={{ backgroundColor: color, color: inkOn(color) }} className="grid aspect-video grid-cols-1 grid-rows-[minmax(0,1fr)_auto] overflow-hidden rounded-2xl border border-white/10">
+        <Preview key={url ?? ''} url={url ?? LOADER_SAMPLE} size={size} />
         <div aria-hidden="true" className="flex items-center gap-3 px-5 pb-4 font-bold">
           {text}
           <span className="h-0.5 flex-1 bg-current opacity-30" />

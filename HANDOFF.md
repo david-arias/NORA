@@ -37,7 +37,7 @@ Los diez System Prompts están en [docs/prompts/](docs/prompts/). El [Catálogo 
 | Base visual: Ubuntu, paleta propia sobre fondo negro, detalles azules y Tailwind en todo el proyecto | Tomada el 2026-12-27 | Devius |
 | Composición del sitio: menú de cristal, transición con la D, frase, bento, carrusel y formulario por pasos | Tomada: Devius aprobó el prototipo. Se mejora elemento por elemento | Devius |
 | Todo el contenido se administra desde el panel | Tomada: `/admin/contenido` para lo general y una ficha por proyecto | Devius |
-| Transición entre páginas con el video de Devius, administrable en `/admin/contenido?seccion=transicion` | Tomada el 2026-12-30: versión corta, 0,5 s de video como mínimo | Devius |
+| Transición entre páginas con el video de Devius, administrable en `/admin/contenido?seccion=transicion` | Tomada el 2026-12-30: 1,25 s de video como mínimo y a la mitad del ancho de la pantalla | Devius |
 | Dominio | `[PENDIENTE]` | Devius, con la propuesta de ÉTER |
 | Forma de contacto | Tomada el 2026-12-30: correo a la vista, con botón de copiar, y formulario por pasos que guarda la respuesta en `/admin/mensajes`. El aviso por correo espera la clave de Resend de Devius | Devius |
 | Dónde se ejecutan los agentes | `[PENDIENTE]` | Devius |

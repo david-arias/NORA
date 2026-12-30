@@ -30,6 +30,8 @@ describe('video de la transición', () => {
   })
   it('corrige valores imposibles', () => {
     expect(readContent({ loaderSeconds: 99 }).loaderSeconds).toBe(3)
+    expect(readContent({ loaderSize: 5 }).loaderSize).toBe(25)
+    expect(readContent({ loaderSize: null }).loaderSize).toBe(defaultContent.loaderSize)
     expect(readContent({ loaderSeconds: 'x', loaderColor: 'red' })).toMatchObject({ loaderSeconds: defaultContent.loaderSeconds, loaderColor: defaultContent.loaderColor })
   })
   it('elige el texto legible y el color del borde', () => {
