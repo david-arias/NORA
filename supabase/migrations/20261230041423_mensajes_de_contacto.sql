@@ -1,6 +1,6 @@
 -- NORA · Mensajes del formulario de contacto (POSEIDÓN + MINERVA)
 -- Solo añade: no modifica ni borra nada existente.
--- Reversión: supabase/rollback/20261230050000_mensajes_de_contacto.down.sql
+-- Reversión: supabase/rollback/20261230041423_mensajes_de_contacto.down.sql
 
 create table public.contact_messages (
   id         uuid primary key default gen_random_uuid(),

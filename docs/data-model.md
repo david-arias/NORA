@@ -129,4 +129,4 @@ La base de datos rechaza la publicación si falta el permiso, falta un campo obl
 
 Las [89 pruebas de permisos y reglas](../supabase/tests/database/rls.test.sql) se ejecutan en un Supabase completo en cada cambio desde GitHub Actions.
 
-La [reversión](../supabase/rollback/20261228000000_esquema_inicial.down.sql) borra todos los proyectos. La del [contenido del sitio](../supabase/rollback/20261228040843_contenido_del_sitio.down.sql) borra los textos generales y conserva los proyectos. La de los [mensajes](../supabase/rollback/20261230050000_mensajes_de_contacto.down.sql) borra todas las respuestas recibidas. Todas requieren un respaldo previo y la aprobación de Devius.
+La [reversión](../supabase/rollback/20261228000000_esquema_inicial.down.sql) borra todos los proyectos. La del [contenido del sitio](../supabase/rollback/20261228040843_contenido_del_sitio.down.sql) borra los textos generales y conserva los proyectos. La de los [mensajes](../supabase/rollback/20261230041423_mensajes_de_contacto.down.sql) borra todas las respuestas recibidas. Todas requieren un respaldo previo y la aprobación de Devius.
