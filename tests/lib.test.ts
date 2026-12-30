@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { splitGlyphs } from '../src/lib/glyphs'
 import { characterArt, readFace, visibleBox } from '../src/lib/character'
@@ -8,6 +9,7 @@ import { mosaic } from '../src/lib/shapes'
 import { defaultContent, parseContent, readContent } from '../src/lib/site'
 import { slugify } from '../src/lib/slug'
 import { splitBeats } from '../src/lib/statement'
+import { teamLogo } from '../src/lib/team-logos'
 import { toolLogo } from '../src/lib/tools'
 
 it('crea direcciones válidas', () => {
@@ -170,4 +172,13 @@ describe('personaje del menú', () => {
     expect(reach[1]).toBeLessThan(0.04)
     expect(readFace({ head }).reach.every((value) => value > 0)).toBe(true)
   })
+})
+
+it('da a cada marca conocida su logo incluido y deja sin logo a las demás', () => {
+  for (const name of ['La Santé', 'Telefónica', 'Nestlé', 'Banco BHD León', 'Full 80s', 'Facol']) {
+    const logo = teamLogo(name)
+    expect(logo, name).not.toBeNull()
+    expect(existsSync(`public${logo!.url}`), name).toBe(true)
+  }
+  expect(teamLogo('Marca desconocida')).toBeNull()
 })

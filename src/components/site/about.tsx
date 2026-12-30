@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import { itemSlot, type Site } from '@/lib/site'
+import { teamLogo } from '@/lib/team-logos'
 import { TeamLogo } from './brand-logo'
 import { CountUp } from './count-up'
 import { Crosses } from './crosses'
@@ -106,7 +107,8 @@ export function Teams({ site, imageUrl }: Props) {
           names={site.teams.map(({ name }) => name)}
           marks={site.teams.map((item) => {
             const logo = site.images[itemSlot('team', item.id)]
-            return logo ? <TeamLogo key={item.id} logo={logo} url={imageUrl(logo.path)} color={item.color} /> : null
+            const mark = logo ? { ...logo, url: imageUrl(logo.path) } : teamLogo(item.name)
+            return mark && <TeamLogo key={item.id} logo={mark} color={item.color} />
           })}
           labelledBy={site.teamsTitle ? 'equipos' : undefined}
         />

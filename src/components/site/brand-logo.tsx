@@ -1,4 +1,5 @@
-import type { Brand, SiteImage } from '@/lib/site'
+import type { Brand } from '@/lib/site'
+import type { TeamMark } from '@/lib/team-logos'
 import { initials, toolLogo } from '@/lib/tools'
 
 /**
@@ -32,11 +33,11 @@ export function ToolLogo({ tool, url, className }: { tool: Pick<Brand, 'name' | 
 }
 
 /** Logo de un equipo. Los anchos y los cuadrados ocupan una superficie parecida. */
-export function TeamLogo({ logo, url, color }: { logo: Pick<SiteImage, 'width' | 'height'>; url: string; color: boolean }) {
+export function TeamLogo({ logo, color }: { logo: TeamMark; color: boolean }) {
   const ratio = logo.width / logo.height
   return (
     <span className="mx-auto block max-w-full" style={{ width: Math.round(Math.min(200, Math.sqrt(7000 * ratio))), aspectRatio: ratio }}>
-      <Uploaded url={url} color={color} className="size-full" />
+      <Uploaded url={logo.url} color={color} className="size-full" />
     </span>
   )
 }

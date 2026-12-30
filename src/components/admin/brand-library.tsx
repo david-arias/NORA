@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { ToolLogo } from '@/components/site/brand-logo'
 import { IMAGE_TYPES } from '@/lib/images/rules'
 import { itemSlot, type Brand, type BySlot, type Tool } from '@/lib/site'
+import { teamLogo } from '@/lib/team-logos'
 import { plainName, TOOL_LOGOS } from '@/lib/tools'
 import { Icon } from './icons'
 import { ListActions } from './list-actions'
@@ -118,7 +119,8 @@ export function BrandLibrary<T extends Item>({ kind, items, images, onChange }: 
       {items.length === 0 ? <p className="text-muted">{copy.empty}</p> : (
         <ul className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr))]">
           {items.map((item, index) => {
-            const url = images[itemSlot(kind, item.id)]?.url ?? null
+            const uploaded = images[itemSlot(kind, item.id)]?.url ?? null
+            const url = uploaded ?? (kind === 'team' ? teamLogo(item.name)?.url ?? null : null)
             const name = item.name || `${copy.one} ${index + 1}`
             const loading = busy.includes(item.id)
             return (
@@ -159,7 +161,7 @@ export function BrandLibrary<T extends Item>({ kind, items, images, onChange }: 
                   disabled={loading}
                   onChange={(next) => onChange(() => next)}
                   onRemove={() => {
-                    if (url && !window.confirm(`¿Quitar «${name}»? Al guardar se borra también su logo.`)) return
+                    if (uploaded && !window.confirm(`¿Quitar «${name}»? Al guardar se borra también su logo.`)) return
                     onChange((current) => current.filter(({ id }) => id !== item.id))
                   }}
                 />

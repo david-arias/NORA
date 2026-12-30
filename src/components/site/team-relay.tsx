@@ -38,7 +38,7 @@ export function TeamRelay({ names, marks, labelledBy }: { names: string[]; marks
       <span
         key={`${from}-${motion}`}
         style={{ animationDelay: `${slot * 130 + (motion === 'animate-relay-in' ? 380 : 0)}ms` }}
-        className={`col-start-1 row-start-1 grid w-full place-items-center ${motion} ${index % 2 ? 'font-normal text-muted' : 'font-bold'}`}
+        className={`col-start-1 row-start-1 grid w-full grid-cols-1 place-items-center ${motion} ${index % 2 ? 'font-normal text-muted' : 'font-bold'}`}
       >
         {marks[index] ?? names[index]}
       </span>
@@ -60,7 +60,7 @@ export function TeamRelay({ names, marks, labelledBy }: { names: string[]; marks
         {Array.from({ length: Math.min(SLOTS, names.length) }, (_, slot) => (
           <div
             key={slot}
-            className="grid min-h-24 flex-1 basis-0 place-items-center overflow-hidden text-center text-[clamp(1.25rem,2vw,1.875rem)] leading-tight tracking-[-.03em] text-balance max-lg:nth-[n+4]:hidden max-sm:nth-[n+3]:hidden"
+            className="grid min-h-24 flex-1 grid-cols-1 basis-0 place-items-center overflow-hidden text-center text-[clamp(1.25rem,2vw,1.875rem)] leading-tight tracking-[-.03em] text-balance max-lg:nth-[n+4]:hidden max-sm:nth-[n+3]:hidden"
           >
             {before !== null && name(before, slot, 'animate-relay-out')}
             {name(now, slot, before === null ? '' : 'animate-relay-in')}
