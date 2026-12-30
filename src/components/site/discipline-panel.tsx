@@ -3,6 +3,7 @@ import { itemSlot, type Discipline, type Site } from '@/lib/site'
 import { ToolLogo } from './brand-logo'
 import { Glyph } from './glyphs'
 import { StatementFigure } from './statement-figures'
+import { longestWord } from './ui'
 
 const FIGURES = [2, 3, 1, 0, 5, 4]
 
@@ -21,7 +22,7 @@ export function DisciplinePanel({ site, item, index, imageUrl }: {
         <span className="grid size-14 place-items-center rounded-[18px] bg-action text-white max-lg:absolute max-lg:top-5 max-lg:left-5 lg:size-[84px] lg:rounded-3xl">
           <Glyph name={item.glyph} className="size-[56%]" />
         </span>
-        <h3 className="text-[clamp(2rem,8.4cqi,4.25rem)] leading-[1.04] tracking-[-.04em] [overflow-wrap:anywhere] uppercase">{item.title}</h3>
+        <h3 style={{ '--word': longestWord(item.title) } as React.CSSProperties} className="text-[min(clamp(2rem,8.4cqi,4.25rem),calc(150cqi/var(--word)))] leading-[1.04] tracking-[-.04em] [overflow-wrap:anywhere] uppercase lg:w-[140%] lg:text-[min(clamp(2rem,8.4cqi,4.25rem),calc(118cqi/var(--word)))]">{item.title}</h3>
         {item.text && <p className="max-w-[30em] text-[1.125rem] leading-snug lg:text-xl">{item.text}</p>}
         {tools.length > 0 && (
           <ul aria-label={`Herramientas de ${item.title}`} className="flex flex-wrap gap-2.5">

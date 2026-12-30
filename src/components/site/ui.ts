@@ -12,3 +12,7 @@ export const bigTitle = 'text-[clamp(2.5rem,8vw,7.75rem)] leading-[.98] font-bol
 export const bigText = 'text-[clamp(1.25rem,2.35vw,2.125rem)] leading-[1.42] tracking-[-.015em] text-pretty'
 export const pill = 'inline-flex min-h-10 items-center gap-2 rounded-full border border-iron-grey-400 px-4 text-ink no-underline'
 export const linkPill = `${pill} transition-colors duration-300 hover:border-accent hover:text-accent`
+
+/** Letras de la palabra más larga: con ellas el tamaño se ajusta para no partirla. */
+export const longestWord = (...titles: string[]) =>
+  Math.max(1, ...titles.flatMap((title) => title.split(/[\s-]+/)).map((word) => [...word].length))
