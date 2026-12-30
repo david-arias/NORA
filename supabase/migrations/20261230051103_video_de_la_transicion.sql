@@ -1,7 +1,7 @@
 -- NORA · Video de la transición entre páginas (POSEIDÓN + MINERVA)
 -- Admite un MP4 en el bucket, solo en la carpeta del sitio y solo para el hueco loader-video.
 -- No toca los archivos ni las filas que ya existen. El límite del bucket sigue en 2 MB.
--- Reversión: supabase/rollback/20261230060000_video_de_la_transicion.down.sql
+-- Reversión: supabase/rollback/20261230051103_video_de_la_transicion.down.sql
 
 update storage.buckets
    set allowed_mime_types = array['image/webp', 'image/avif', 'image/jpeg', 'image/png', 'video/mp4']

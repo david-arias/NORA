@@ -195,7 +195,7 @@ export const defaultContent: SiteContent = {
   loaderText: '',
   loaderVideo: true,
   loaderColor: LOADER_SAMPLE_COLOR,
-  loaderSeconds: 1,
+  loaderSeconds: 0.5,
 }
 
 const MAX_ITEMS = 12
