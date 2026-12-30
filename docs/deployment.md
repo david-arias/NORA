@@ -23,6 +23,8 @@ Los cambios de esquema futuros van en un archivo nuevo de `supabase/migrations/`
 
 Hecho el 2026-12-27: el proyecto `nora` está en la cuenta personal de Devius (plan Hobby), conectado a `david-arias/NORA`, con `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` en producción. Cada cambio en `main` se publica solo.
 
+Opcional: `RESEND_API_KEY`, solo en producción, activa el aviso por correo de cada mensaje de contacto. La crea y la guarda Devius; los pasos y una prueba están en `/admin/mensajes`. Sin dominio propio, Resend solo entrega al correo con el que se creó la cuenta.
+
 Usa siempre la clave que empieza por `sb_publishable_`, nunca la que empieza por `sb_secret_`. Si cambias una variable, vuelve a publicar: se aplica al construir el sitio.
 
 ## 3. Primer acceso

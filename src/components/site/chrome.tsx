@@ -8,10 +8,11 @@ import type { GlyphName } from '@/lib/glyphs'
 import type { SiteLink } from '@/lib/site'
 import { Character } from './character'
 import { Glyph } from './glyphs'
-import { button, reducedMotion } from './ui'
+import { CopyButton } from './copy-button'
+import { button, quietPill, reducedMotion } from './ui'
 
 export type NavItem = { href: string; label: string }
-export type MenuFooter = { email: string; headline: string; availability: string; location: string; links: SiteLink[] }
+export type MenuFooter = { email: string; headline: string; availability: string; location: string; links: SiteLink[]; copyLabel: string }
 
 const GLYPHS_BY_ITEM: GlyphName[] = ['estallido', 'molino', 'trebol', 'estrella', 'atomo']
 const pill = 'inline-flex min-h-11 items-center gap-2.5 rounded-3xl border border-iron-grey-400 px-4.5 py-2 text-ink no-underline'
@@ -258,9 +259,12 @@ export function Chrome({
 
         <div className="relative z-1 flex shrink-0 flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-iron-grey-400 bg-ground py-5">
           {footer.email ? (
-            <a href={`mailto:${footer.email}`} className="text-[clamp(1.375rem,3.4vw,3.25rem)] leading-tight font-bold tracking-[-.035em] break-all text-ink no-underline transition-colors hover:text-accent">
-              {footer.email}
-            </a>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
+              <a href={`mailto:${footer.email}`} className="text-[clamp(1.375rem,3.4vw,3.25rem)] leading-tight font-bold tracking-[-.035em] break-all text-ink no-underline transition-colors hover:text-accent">
+                {footer.email}
+              </a>
+              <CopyButton text={footer.email} label={footer.copyLabel} className={quietPill} />
+            </div>
           ) : (
             <p className="text-[clamp(1.25rem,2.2vw,2rem)] leading-tight font-bold tracking-[-.025em]">{footer.headline}</p>
           )}

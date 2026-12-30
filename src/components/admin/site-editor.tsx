@@ -59,6 +59,7 @@ export function SiteEditor({
   const [content, setContent] = useState(initial)
   const [talkOpen, setTalkOpen] = useState(initial.talkOpen.join('\n'))
   const [talkGreetings, setTalkGreetings] = useState(initial.talkGreetings.join('\n'))
+  const [sendNotes, setSendNotes] = useState(initial.sendNotes.join('\n'))
   const [reasons, setReasons] = useState(initial.reasons.join('\n'))
   const [wavePhrases, setWavePhrases] = useState(initial.wavePhrases.join('\n'))
   const [accents, setAccents] = useState(initial.statementAccents.join('\n'))
@@ -118,7 +119,7 @@ export function SiteEditor({
     startTransition(async () => {
       try {
         const result = await saveSite(
-          { ...content, heroWords: heroWords.split('\n'), wavePhrases: wavePhrases.split('\n'), statementAccents: accents.split('\n'), numbersLines: numbersLines.split('\n'), reasons: reasons.split('\n'), talkOpen: talkOpen.split('\n'), talkGreetings: talkGreetings.split('\n') },
+          { ...content, heroWords: heroWords.split('\n'), wavePhrases: wavePhrases.split('\n'), statementAccents: accents.split('\n'), numbersLines: numbersLines.split('\n'), reasons: reasons.split('\n'), sendNotes: sendNotes.split('\n'), talkOpen: talkOpen.split('\n'), talkGreetings: talkGreetings.split('\n') },
           alts,
         )
         if (!result.ok) return setMessage({ ok: false, text: result.error })
@@ -504,9 +505,15 @@ export function SiteEditor({
             {field('topicTitle')}
             {field('topicOther')}
             {field('personTitle')}
+            {field('messageLabel')}
           </Card>
           <Card title="Revisión y envío">
             {field('reviewTitle')}
+            {field('sendLabel')}
+            {field('sendNotesTitle')}
+            {lines('Notas junto al envío', 'Una por línea, hasta 5. Vacío las oculta.', sendNotes, setSendNotes)}
+            {field('sentTitle')}
+            {field('sentText')}
             {field('mailSubject')}
           </Card>
         </>,

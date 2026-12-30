@@ -16,7 +16,7 @@ export function WaveBand({ phrases }: { phrases: string[] }) {
   // Copias suficientes para cubrir el ancho sin huecos.
   useEffect(() => {
     const group = track.current!.children[0] as HTMLElement
-    const fit = () => setCopies(Math.ceil(band.current!.offsetWidth / Math.max(1, group.offsetWidth)) + 1)
+    const fit = () => setCopies(Math.ceil((band.current?.offsetWidth ?? 0) / Math.max(1, group.offsetWidth)) + 1)
     const observer = new ResizeObserver(fit)
     observer.observe(band.current!)
     observer.observe(group)

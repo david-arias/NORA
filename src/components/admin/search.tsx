@@ -39,6 +39,7 @@ export function PanelSearch({ projects }: { projects: SearchProject[] }) {
     ...CONTENT_SECTIONS.map(({ id, label, find }) => ({
       href: sectionHref(id), label, note: 'Contenido del sitio', icon: id, find: `${label} ${find}`,
     })),
+    { href: '/admin/mensajes', label: 'Mensajes', note: 'Contacto', icon: 'mensajes', find: 'mensajes respuestas formulario contacto correos bandeja pendientes contactados archivados' },
     { href: '/admin/media', label: 'Media', note: 'Imágenes', icon: 'media', find: 'media imágenes fotos archivos sin usar eliminar borrar' },
     { href: '/admin/proyectos/nuevo', label: 'Nuevo proyecto', note: 'Crear', icon: 'plus', find: 'nuevo proyecto crear añadir' },
   ]

@@ -17,11 +17,14 @@ La aplicación está construida y probada en local. Falta crear los proyectos de
 | `/admin/proyectos` | Administrador | Dinámica | Tarjetas de proyectos, con filtro por estado |
 | `/admin/contenido` | Administrador | Dinámica | Textos generales, imágenes de la portada, foto, bento, contacto, formulario y menú. Un apartado cada vez, según `?seccion=` |
 | `/admin/media` | Administrador | Dinámica | Todas las imágenes subidas, dónde se usan y borrado con aviso |
+| `/admin/mensajes` | Administrador | Dinámica | Respuestas del formulario: estados, responder y borrar. También el estado del aviso por correo |
 | `/admin/proyectos/nuevo` | Administrador | Dinámica | Crear un borrador |
 | `/admin/proyectos/[id]` | Administrador | Dinámica | Ficha, datos extra, imágenes y publicación |
 | `/admin/proyectos/[id]/vista-previa` | Administrador | Dinámica | Último guardado con el aspecto del sitio |
 
 Todas las páginas públicas, salvo `/contacto`, terminan con la sección «¿Hablamos?» (`src/components/site/talk.tsx`), que hace de pie. La página pública `/contacto` existe solo si hay un correo guardado, y «sobre mí» es una sección de la portada que aparece cuando tiene título, texto o foto; le siguen las cifras, los equipos, las tarjetas de disciplinas y la cinta de tecnologías, cada parte solo si tiene contenido.
+
+El formulario de `/contacto` envía a una acción del servidor (`src/app/(public)/contacto/actions.ts`), que guarda la respuesta en Supabase y, si existe `RESEND_API_KEY`, avisa por correo después de contestar al visitante (`src/lib/notify.ts`). Si el envío falla, se ofrece escribir desde el correo propio.
 
 ## Carpetas
 

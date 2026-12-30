@@ -31,7 +31,7 @@ export function ProjectMarquee({ projects, label, reverse = false, small = false
   useEffect(() => {
     const group = track.current!.children[0] as HTMLElement
     const observer = new ResizeObserver(() =>
-      setCopies(Math.ceil(box.current!.offsetWidth / Math.max(1, group.offsetWidth)) + 1))
+      setCopies(Math.ceil((box.current?.offsetWidth ?? 0) / Math.max(1, group.offsetWidth)) + 1))
     observer.observe(box.current!)
     observer.observe(group)
     return () => observer.disconnect()

@@ -21,7 +21,7 @@ export default async function PublicLayout({ children }: { children: React.React
       name={site.name}
       items={items}
       cta={contact ? { href: '/contacto', label: site.contactLabel } : null}
-      footer={{ email: site.email, headline: site.headline, availability: site.availability, location: site.location, links: site.links }}
+      footer={{ email: site.email, headline: site.headline, availability: site.availability, location: site.location, links: site.links, copyLabel: site.talkCopy }}
       art={characterArt(site.images, imageUrl)}
     >
       <main>{children}</main>

@@ -57,8 +57,13 @@ export const TEXT_FIELDS = {
   topicTitle: { label: 'Pregunta 2: tema', max: 80, required: true },
   topicOther: { label: 'Opción extra de la pregunta 2', max: 60, required: true },
   personTitle: { label: 'Pregunta 3: datos', max: 80, required: true },
+  messageLabel: { label: 'Campo para el mensaje', max: 60, required: true },
   reviewTitle: { label: 'Título de la revisión', max: 80, required: true },
-  mailSubject: { label: 'Asunto del correo', max: 100, required: true },
+  sendLabel: { label: 'Botón de enviar', max: 30, required: true },
+  sendNotesTitle: { label: 'Título de las notas', max: 60 },
+  sentTitle: { label: 'Título al terminar', max: 60, required: true },
+  sentText: { label: 'Texto al terminar', max: 200 },
+  mailSubject: { label: 'Asunto del aviso', max: 100, required: true },
 } as const satisfies Record<string, { label: string; max: number; required?: boolean }>
 
 export type TextKey = keyof typeof TEXT_FIELDS
@@ -73,6 +78,7 @@ export type SiteContent = Record<TextKey, string> & {
   talkOpen: string[]
   talkGreetings: string[]
   reasons: string[]
+  sendNotes: string[]
   links: SiteLink[]
 }
 
@@ -163,7 +169,13 @@ export const defaultContent: SiteContent = {
   topicTitle: '¿Con qué tiene que ver?',
   topicOther: 'Aún no lo sé',
   personTitle: '¿A quién le respondo?',
-  reviewTitle: 'Revisa tu mensaje',
+  messageLabel: 'Cuéntame más (opcional)',
+  reviewTitle: '¿Todo listo?',
+  sendLabel: 'Enviar mensaje',
+  sendNotesTitle: 'Qué pasa después',
+  sendNotes: ['Tu mensaje me llega directo desde aquí.', 'Te respondo al correo que dejaste.', 'Solo uso tus datos para responderte.'],
+  sentTitle: '¡Mensaje enviado!',
+  sentText: 'Gracias por escribir. Te respondo al correo que dejaste.',
   mailSubject: 'Contacto desde el portafolio',
   disciplines: [
     { id: 'diseno-grafico', title: 'Diseño gráfico', text: 'Identidad, composición y piezas visuales.', glyph: 'd', tools: ['herramienta-1', 'herramienta-2', 'herramienta-3'] },
@@ -248,6 +260,7 @@ export function readContent(raw: unknown): SiteContent {
   if (Array.isArray(input.teams)) content.teams = readBrands(input.teams).map(({ id, name, color }) => ({ id, name, color }))
   if (Array.isArray(input.talkOpen)) content.talkOpen = input.talkOpen.map(text).filter(Boolean)
   if (Array.isArray(input.talkGreetings)) content.talkGreetings = input.talkGreetings.map(text).filter(Boolean)
+  if (Array.isArray(input.sendNotes)) content.sendNotes = input.sendNotes.map(text).filter(Boolean)
   if (Array.isArray(input.reasons)) {
     const reasons = input.reasons.map(text).filter(Boolean)
     if (reasons.length > 0) content.reasons = reasons
@@ -328,6 +341,11 @@ export function parseContent(raw: unknown): { ok: true; content: SiteContent } |
   if (reasons.length === 0) return fail('El formulario necesita al menos un motivo.')
   if (reasons.length > MAX_ITEMS || reasons.some((item) => item.length > 60)) {
     return fail(`Los motivos pueden ser ${MAX_ITEMS} como máximo, de hasta 60 caracteres.`)
+  }
+
+  const sendNotes = list(raw.sendNotes).map(text).filter(Boolean)
+  if (sendNotes.length > 5 || sendNotes.some((item) => item.length > 120)) {
+    return fail('Las notas del envío pueden ser 5 como máximo, de hasta 120 caracteres.')
   }
 
   const links = list(raw.links).filter(isRecord)

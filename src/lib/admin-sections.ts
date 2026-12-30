@@ -8,7 +8,7 @@ export const CONTENT_SECTIONS = [
   { id: 'herramientas', label: 'Herramientas', hint: 'Tu biblioteca de herramientas y tecnologías, con sus logos. De aquí se eligen las de cada tarjeta y las de la cinta.', find: 'tecnologías logos logotipos stack cinta software programas iconos' },
   { id: 'proyectos', label: 'Textos de proyectos', hint: 'Los títulos de la sección y de la ficha. Cada proyecto se edita en su propia página.', find: 'mis proyectos títulos ficha detalle galería problema solución resultado siguiente relacionados' },
   { id: 'contacto', label: 'Contacto', hint: 'La sección final del sitio: cómo te escriben, dónde más te encuentran y el personaje que saluda.', find: 'hablamos talk personaje saludo saluda brazo globo etiquetas abierto a copiar pie correo email disponibilidad redes enlaces linkedin instagram github' },
-  { id: 'formulario', label: 'Formulario', hint: 'Las preguntas del formulario de contacto, paso a paso.', find: 'motivos preguntas asunto correo revisión' },
+  { id: 'formulario', label: 'Formulario', hint: 'Las preguntas del formulario de contacto, paso a paso.', find: 'motivos preguntas asunto correo revisión enviar notas gracias mensaje enviado aviso' },
 ] as const
 
 export type SectionId = (typeof CONTENT_SECTIONS)[number]['id']

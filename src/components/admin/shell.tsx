@@ -12,7 +12,7 @@ import { iconButton } from './ui'
 
 const CONTENT = '/admin/contenido'
 
-function NavLink({ href, icon, label, current }: { href: string; icon: IconName; label: string; current: boolean }) {
+function NavLink({ href, icon, label, current, badge = 0 }: { href: string; icon: IconName; label: string; current: boolean; badge?: number }) {
   // Cambiar de apartado dentro del contenido no pide nada al servidor ni pierde lo escrito.
   const onClick = (event: MouseEvent) => {
     if (location.pathname !== CONTENT || !href.startsWith(`${CONTENT}?`)) return
@@ -34,11 +34,16 @@ function NavLink({ href, icon, label, current }: { href: string; icon: IconName;
     >
       <Icon name={icon} className={`size-5 ${current ? 'text-accent' : ''}`} />
       {label}
+      {badge > 0 && (
+        <span className="ml-auto rounded-full bg-action px-2 py-0.5 text-sm font-bold text-ink tabular-nums">
+          {badge}<span className="sr-only"> sin atender</span>
+        </span>
+      )}
     </Link>
   )
 }
 
-function Sidebar({ name, email }: { name: string; email: string }) {
+function Sidebar({ name, email, unread }: { name: string; email: string; unread: number }) {
   const pathname = usePathname()
   const section = readSection(useSearchParams().get('seccion'))
   return (
@@ -54,6 +59,7 @@ function Sidebar({ name, email }: { name: string; email: string }) {
         <NavLink href="/admin" icon="home" label="Resumen" current={pathname === '/admin'} />
         <NavLink href="/admin/proyectos" icon="folder" label="Proyectos" current={pathname.startsWith('/admin/proyectos')} />
         <NavLink href="/admin/media" icon="media" label="Media" current={pathname === '/admin/media'} />
+        <NavLink href="/admin/mensajes" icon="mensajes" label="Mensajes" current={pathname === '/admin/mensajes'} badge={unread} />
         <p id="nav-content" className="px-3 pt-5 pb-1.5 text-sm text-muted">Contenido del sitio</p>
         <ul aria-labelledby="nav-content" className="grid gap-1">
           {CONTENT_SECTIONS.map(({ id, label }) => (
@@ -78,11 +84,13 @@ export function PanelShell({
   name,
   email,
   projects,
+  unread,
   children,
 }: {
   name: string
   email: string
   projects: SearchProject[]
+  unread: number
   children: React.ReactNode
 }) {
   const drawer = useRef<HTMLDialogElement>(null)
@@ -94,7 +102,7 @@ export function PanelShell({
     <div className="panel panel-backdrop min-h-dvh lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
       <a href="#contenido" className="skip-link">Saltar al contenido</a>
       <aside className="sticky top-0 hidden h-dvh border-r border-white/10 bg-white/4 lg:block">
-        <Sidebar name={name} email={email} />
+        <Sidebar name={name} email={email} unread={unread} />
       </aside>
       <dialog
         ref={drawer}
@@ -107,13 +115,17 @@ export function PanelShell({
         <button type="button" className={`${iconButton} absolute top-4 right-4 z-10`} onClick={() => drawer.current?.close()}>
           <Icon name="close" /><span className="sr-only">Cerrar menú</span>
         </button>
-        <Sidebar name={name} email={email} />
+        <Sidebar name={name} email={email} unread={unread} />
       </dialog>
 
       <div>
         <header className="sticky top-0 z-30 flex items-center gap-3 px-4 py-3 backdrop-blur-xl sm:px-8 lg:py-5">
           <button type="button" className={`${iconButton} lg:hidden`} onClick={() => drawer.current?.showModal()}>
-            <Icon name="menu" /><span className="sr-only">Abrir menú</span>
+            <span className="relative">
+              <Icon name="menu" />
+              {unread > 0 && <span aria-hidden="true" className="absolute -top-1.5 -right-1.5 size-2.5 rounded-full bg-accent" />}
+            </span>
+            <span className="sr-only">Abrir menú{unread > 0 && ', hay mensajes nuevos'}</span>
           </button>
           <PanelSearch projects={projects} />
           <a href="/" target="_blank" rel="noopener" className={`${iconButton} ml-auto sm:flex sm:w-auto sm:gap-2 sm:px-4`}>

@@ -3,9 +3,11 @@ import Link from 'next/link'
 import { Icon, type IconName } from '@/components/admin/icons'
 import { StatusRing } from '@/components/admin/status-ring'
 import { Card, PageTitle } from '@/components/admin/ui'
+import { getMessages } from '@/lib/admin-messages'
 import { getProjectSummaries } from '@/lib/admin-project'
 import { sectionHref } from '@/lib/admin-sections'
 import { requireAdmin } from '@/lib/auth'
+import { MESSAGE_STATUS } from '@/lib/contact'
 import { publicImageUrl } from '@/lib/content'
 import { fetchSite } from '@/lib/content/query'
 import { count, fileSize, timeAgo } from '@/lib/format'
@@ -18,12 +20,15 @@ const row = 'flex min-h-14 items-center gap-3 rounded-xl px-3 py-2 no-underline 
 
 export default async function OverviewPage() {
   const supabase = await requireAdmin()
-  const [projects, site, saved] = await Promise.all([
+  const [projects, site, saved, messages] = await Promise.all([
     getProjectSummaries(),
     fetchSite(supabase),
     supabase.from('site_content').select('content, updated_at').single(),
+    getMessages(),
   ])
 
+  const fresh = messages.filter(({ status }) => status === 'new')
+  const waiting = messages.filter(({ status }) => status === 'pending')
   const published = projects.filter((project) => project.status === 'published')
   const drafts = projects.filter((project) => project.status === 'draft')
   const ready = drafts.filter((project) => project.missing.length === 0)
@@ -126,6 +131,26 @@ export default async function OverviewPage() {
           </Card>
         </div>
         <div className="grid gap-5">
+          <Card title="Mensajes" action={<Link href="/admin/mensajes" className="inline-flex min-h-11 items-center">Ver todos</Link>}>
+            {fresh.length + waiting.length === 0 ? (
+              <p className="text-muted">{messages.length ? 'No queda nada por atender.' : 'Aquí verás a quien te escriba desde el formulario.'}</p>
+            ) : (
+              <ul className="-mx-3 grid">
+                {[...fresh, ...waiting].slice(0, 4).map(({ id, name, reason, status, created_at }) => (
+                  <li key={id}>
+                    <Link href="/admin/mensajes" className={row}>
+                      <span className={`size-2.5 shrink-0 rounded-full ${status === 'new' ? 'bg-accent' : 'border border-iron-grey-800'}`} />
+                      <span className="grid flex-1">
+                        <span className="truncate font-medium">{name}</span>
+                        <span className="truncate text-[.9375rem] text-muted">{MESSAGE_STATUS[status].label}: {reason}</span>
+                      </span>
+                      <time dateTime={created_at} className="text-sm text-muted">{timeAgo(created_at)}</time>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
           <Card title="Estado de los proyectos"><StatusRing projects={projects} /></Card>
           <Card title="Últimas ediciones">
             {recent.length === 0 ? <p className="text-muted">Todavía no has guardado nada.</p> : (

@@ -55,7 +55,9 @@ Consultados el 2026-12-27 en la documentación oficial. Hay que volver a comprob
 
 ### Qué está expuesto
 
-El sitio público, `/login`, `/admin`, la API de datos de Supabase y el bucket de imágenes. No hay registro de usuarios ni formularios para visitantes. El formulario de contacto solo prepara un correo en el dispositivo del visitante: no envía datos al servidor.
+El sitio público, `/login`, `/admin`, la API de datos de Supabase y el bucket de imágenes. No hay registro de usuarios.
+
+Desde el 2026-12-30 el formulario de contacto guarda la respuesta en `contact_messages`. Los visitantes solo pueden llamar a `send_contact_message`, que comprueba tamaños y limita los envíos: 3 por hora y correo, 80 al día en total. No pueden leer nada. Son datos personales de terceros: solo los ve la cuenta autorizada con segundo factor, no salen en los registros del servidor y se borran desde el panel.
 
 ### Claves
 
@@ -63,6 +65,7 @@ El sitio público, `/login`, `/admin`, la API de datos de Supabase y el bucket d
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Navegador y servidor | Pública |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Navegador y servidor | Pública: solo alcanza lo que permite RLS |
+| `RESEND_API_KEY` | Solo en Vercel, en el servidor | Enviar los avisos de contacto. Opcional: sin ella, los mensajes se guardan igual |
 | `SUPABASE_DB_URL` | Solo el equipo de Devius, para respaldos | **Elevado:** acceso completo a la base de datos |
 
 **El MVP no usa la clave secreta de Supabase** (`sb_secret_…`), que se salta RLS. El panel actúa con la sesión de Devius y el sitio lee con la clave pública. Así, una filtración en Vercel no entrega el control de los datos. Si una función futura la necesitara, nunca llevaría el prefijo `NEXT_PUBLIC_` y requeriría un nuevo ADR.

@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(73);
+select plan(89);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'admin@example.test'),
@@ -154,6 +154,34 @@ set local request.jwt.claims = '{"role":"authenticated","aal":"aal2","sub":"0000
 select is((select count(*)::int from site_images), 1, 'otra cuenta no borra imágenes');
 select lives_ok($$insert into site_images (slot, path, width, height) values ('hero-second', '00000000-0000-4000-8000-000000000000/20000000-0000-0000-0000-000000000016.png', 1, 1)$$, 'admin pone imágenes');
 select lives_ok($$delete from site_images where slot = 'hero-main'$$, 'admin quita imágenes');
+
+-- Mensajes del formulario
+set local role anon;
+set local request.jwt.claims = '{"role":"anon"}';
+select lives_ok($$select send_contact_message('Una oferta', array['UX'], ' Ana ', 'ana@example.test', 'Hola')$$, 'un visitante envía un mensaje');
+select throws_ok('select * from contact_messages', '42501', null, 'un visitante no lee mensajes');
+select throws_ok($$insert into contact_messages (reason, name, email) values ('x', 'x', 'x@example.test')$$, '42501', null, 'un visitante no escribe en la tabla');
+select throws_ok($$select send_contact_message('Una oferta', '{}', 'Ana', 'sin-arroba', '')$$, '23514', null, 'el correo debe ser válido');
+select throws_ok($$select send_contact_message('Una oferta', '{}', E'Ana\nBcc: x', 'ana@example.test', '')$$, '23514', null, 'el nombre no admite saltos de línea');
+select throws_ok($$select send_contact_message('Una oferta', '{}', 'Ana', 'ana@example.test', repeat('a', 2001))$$, '23514', null, 'el mensaje tiene un máximo');
+select lives_ok($$select send_contact_message('Otra cosa', null, 'Ana', 'ANA@example.test', null) from generate_series(1, 2)$$, 'admite tres por hora');
+select throws_ok($$select send_contact_message('Otra cosa', null, 'Ana', 'ana@example.test', null)$$, 'P0429', null, 'frena el cuarto del mismo correo');
+
+set local role authenticated;
+set local request.jwt.claims = '{"role":"authenticated","aal":"aal2","sub":"00000000-0000-0000-0000-00000000000b"}';
+select is((select count(*)::int from contact_messages), 0, 'otra cuenta no lee mensajes');
+delete from contact_messages;
+set local request.jwt.claims = '{"role":"authenticated","aal":"aal1","sub":"00000000-0000-0000-0000-00000000000a"}';
+select is((select count(*)::int from contact_messages), 0, 'admin sin MFA no lee mensajes');
+delete from contact_messages;
+set local request.jwt.claims = '{"role":"authenticated","aal":"aal2","sub":"00000000-0000-0000-0000-00000000000a"}';
+select is((select count(*)::int from contact_messages), 3, 'admin lee los mensajes y nadie más los borró');
+select is((select name || '/' || status from contact_messages where message = 'Hola'), 'Ana/new', 'entra limpio y como nuevo');
+select lives_ok($$update contact_messages set status = 'pending' where message = 'Hola'$$, 'admin cambia el estado');
+select throws_ok($$update contact_messages set status = 'otro'$$, '23514', null, 'solo existen los estados previstos');
+select throws_ok($$update contact_messages set message = 'x'$$, '42501', null, 'nadie reescribe un mensaje');
+delete from contact_messages where message = 'Hola';
+select is((select count(*)::int from contact_messages), 2, 'admin borra un mensaje');
 
 select * from finish();
 rollback;

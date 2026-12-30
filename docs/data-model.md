@@ -76,6 +76,18 @@ Imágenes generales del sitio, una por hueco del diseño. También se cambian en
 
 Sin imágenes de portada, el sitio dibuja dos figuras propias con la D (`src/components/site/hero-figures.tsx`). Sin iconos subidos, la frase usa seis dibujos propios (`src/components/site/statement-figures.tsx`). Sin `menu-head`, el menú muestra un personaje propio (`src/lib/character-sample.ts`); el movimiento está en `src/components/site/character-engine.ts` y deduce de las imágenes dónde están la cara y los ojos. Sin `talk-body`, la sección final muestra el personaje del menú; el brazo gira sobre su extremo inferior, que se deduce de la imagen (`src/lib/talk.ts`).
 
+### `contact_messages`
+
+Respuestas del formulario de contacto. Son datos personales: solo los ve el panel.
+
+| Campo | Uso | Regla |
+| --- | --- | --- |
+| `reason`, `topics` | Motivo y temas elegidos | Hasta 60 caracteres el motivo y 12 temas |
+| `name`, `email`, `message` | Quién escribe y qué cuenta | 100, 200 y 2.000 caracteres. El mensaje es opcional |
+| `status` | `new`, `pending`, `contacted` o `archived` | Es lo único que se puede cambiar |
+
+Un visitante solo puede llamar a `send_contact_message`: no lee la tabla ni escribe en ella directamente. La función admite 3 mensajes por hora y correo, y 80 al día en total. Los límites de tamaño se repiten en `src/lib/contact.ts`: si cambian, cambiar ambos.
+
 ### `private.admins`
 
 Cuentas que pueden usar el panel. No se expone por la API: solo se modifica desde el editor SQL de Supabase.
@@ -97,6 +109,8 @@ En ambos, cada imagen se amplía en un visor que se maneja con teclado. No hay u
 | --- | --- | --- | --- | --- |
 | Leer lo publicado | Sí | No por la API con sesión | No por la API con sesión | Sí |
 | Leer borradores y datos internos | No | No | No | Sí |
+| Enviar un mensaje de contacto | Sí | No | No | No |
+| Leer, clasificar o borrar mensajes | No | No | No | Sí |
 | Crear, editar o borrar | No | No | No | Sí |
 | Listar, subir o borrar archivos | No | No | No | Sí |
 | Cambiar administradores | No | No | No | No, solo desde Supabase |
@@ -113,6 +127,6 @@ La base de datos rechaza la publicación si falta el permiso, falta un campo obl
 
 ## Pruebas y reversión
 
-Las migraciones y las [73 pruebas de permisos y reglas](../supabase/tests/database/rls.test.sql) se ejecutaron en un Supabase local completo antes de publicarse, y pasaron todas. Se repiten en cada cambio desde GitHub Actions.
+Las [89 pruebas de permisos y reglas](../supabase/tests/database/rls.test.sql) se ejecutan en un Supabase completo en cada cambio desde GitHub Actions.
 
-La [reversión](../supabase/rollback/20261228000000_esquema_inicial.down.sql) borra todos los proyectos. La del [contenido del sitio](../supabase/rollback/20261228040843_contenido_del_sitio.down.sql) borra los textos generales y conserva los proyectos. Ambas requieren un respaldo previo y la aprobación de Devius.
+La [reversión](../supabase/rollback/20261228000000_esquema_inicial.down.sql) borra todos los proyectos. La del [contenido del sitio](../supabase/rollback/20261228040843_contenido_del_sitio.down.sql) borra los textos generales y conserva los proyectos. La de los [mensajes](../supabase/rollback/20261230050000_mensajes_de_contacto.down.sql) borra todas las respuestas recibidas. Todas requieren un respaldo previo y la aprobación de Devius.

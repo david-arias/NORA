@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { splitGlyphs } from '../src/lib/glyphs'
 import { characterArt, readFace, visibleBox } from '../src/lib/character'
-import { mailLink, personError } from '../src/lib/contact'
+import { contactMessage, mailLink, personError, readAnswers } from '../src/lib/contact'
 import { moveItem } from '../src/lib/move-item'
 import { saveErrorMessage } from '../src/lib/project-form'
 import { mosaic } from '../src/lib/shapes'
@@ -131,7 +131,7 @@ describe('frase animada', () => {
 })
 
 it('prepara el correo sin que los datos alteren el enlace', () => {
-  const answers = { reason: 'Otra cosa', topics: ['UX/UI'], name: 'Ana & cc=x', mail: 'ana@example.com' }
+  const answers = { reason: 'Otra cosa', topics: ['UX/UI'], name: 'Ana & cc=x', mail: 'ana@example.com', message: '' }
   const link = new URL(mailLink({ email: 'yo@example.com', mailSubject: 'Hola' }, answers))
   expect(link.pathname).toBe('yo@example.com')
   expect([...link.searchParams.keys()]).toEqual(['subject', 'body'])
@@ -139,6 +139,16 @@ it('prepara el correo sin que los datos alteren el enlace', () => {
   expect(personError({ name: '', mail: '' })?.field).toBe('name')
   expect(personError({ name: 'Ana', mail: 'ana@' })?.field).toBe('mail')
   expect(personError(answers)).toBeNull()
+})
+
+it('el servidor solo acepta respuestas completas y dentro de los límites', () => {
+  const good = { reason: 'Otra cosa', topics: ['UX/UI'], name: ' Ana\nBcc: x ', mail: ' ana@example.com ', message: ' Hola ' }
+  expect(readAnswers(good)).toEqual({ reason: 'Otra cosa', topics: ['UX/UI'], name: 'Ana Bcc: x', mail: 'ana@example.com', message: 'Hola' })
+  expect(contactMessage({ ...good, message: 'Hola' })).toContain('Hola')
+  for (const wrong of [
+    null, 'texto', {}, { ...good, name: ' ' }, { ...good, mail: 'ana' }, { ...good, topics: 'UX' }, { ...good, topics: [1] },
+    { ...good, reason: '' }, { ...good, message: 'a'.repeat(2001) }, { ...good, topics: Array(13).fill('x') },
+  ]) expect(readAnswers(wrong)).toBeNull()
 })
 
 it('la composición de una portada es siempre la misma', () => {

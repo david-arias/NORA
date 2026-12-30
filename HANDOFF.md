@@ -38,7 +38,7 @@ Los diez System Prompts están en [docs/prompts/](docs/prompts/). El [Catálogo 
 | Composición del sitio: menú de cristal, transición con la D, frase, bento, carrusel y formulario por pasos | Tomada: Devius aprobó el prototipo. Se mejora elemento por elemento | Devius |
 | Todo el contenido se administra desde el panel | Tomada: `/admin/contenido` para lo general y una ficha por proyecto | Devius |
 | Dominio | `[PENDIENTE]` | Devius, con la propuesta de ÉTER |
-| Forma de contacto | Formulario que prepara un correo, sin servidor. El correo es `[PENDIENTE]`: se escribe en el panel | Devius |
+| Forma de contacto | Tomada el 2026-12-30: correo a la vista, con botón de copiar, y formulario por pasos que guarda la respuesta en `/admin/mensajes`. El aviso por correo espera la clave de Resend de Devius | Devius |
 | Dónde se ejecutan los agentes | `[PENDIENTE]` | Devius |
 | Métricas de éxito | `[PENDIENTE]` | Devius |
 

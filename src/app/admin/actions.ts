@@ -5,9 +5,12 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { getMedia } from '@/lib/admin-media'
 import { requireAdmin } from '@/lib/auth'
+import { fetchSite } from '@/lib/content/query'
+import { isMessageStatus } from '@/lib/contact'
 import { IMAGE_BUCKET, SITE_FOLDER } from '@/lib/env'
 import { inspectImage } from '@/lib/images/inspect'
 import { IMAGE_TYPES, isImageMime, isProjectImagePath, isUuid, rejectReason } from '@/lib/images/rules'
+import { notify } from '@/lib/notify'
 import { saveErrorMessage, type ProjectInput } from '@/lib/project-form'
 import { isImageSlot, isItemSlot, itemNames, parseContent, type BySlot, type ImageSlot, type SiteContent } from '@/lib/site'
 import { slugify } from '@/lib/slug'
@@ -306,4 +309,35 @@ export async function deleteMedia(path: string, confirmedInUse: boolean): Promis
   }
   revalidatePanel()
   return result
+}
+
+export async function setMessageStatus(id: string, status: string): Promise<ActionResult> {
+  const supabase = await requireAdmin()
+  if (!isUuid(id) || !isMessageStatus(status)) return { ok: false, error: 'Petición no válida.' }
+  const { data, error } = await supabase.from('contact_messages').update({ status }).eq('id', id).select('id')
+  if (error) return { ok: false, error: 'No se pudo cambiar el estado. Vuelve a intentarlo.' }
+  revalidatePanel()
+  return data.length ? { ok: true } : { ok: false, error: 'Ese mensaje ya no existe.' }
+}
+
+export async function deleteMessage(id: string): Promise<ActionResult> {
+  const supabase = await requireAdmin()
+  if (!isUuid(id)) return { ok: false, error: 'Petición no válida.' }
+  const { error } = await supabase.from('contact_messages').delete().eq('id', id)
+  if (error) return { ok: false, error: 'No se pudo borrar. Vuelve a intentarlo.' }
+  revalidatePanel()
+  return { ok: true }
+}
+
+/** Manda un aviso de prueba al correo de contacto guardado. */
+export async function testNotification(): Promise<ActionResult> {
+  const supabase = await requireAdmin()
+  const { email } = await fetchSite(supabase)
+  if (!email) return { ok: false, error: 'Guarda antes tu correo de contacto.' }
+  const problem = await notify({
+    to: email,
+    subject: 'Prueba de avisos de NORA',
+    text: 'Los avisos funcionan. Recibirás un correo como este cada vez que alguien envíe el formulario.',
+  })
+  return problem ? { ok: false, error: problem } : { ok: true }
 }

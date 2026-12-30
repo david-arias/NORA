@@ -19,7 +19,7 @@ export function Marquee({ items }: { items: React.ReactNode[] }) {
   useEffect(() => {
     const group = track.current!.children[0] as HTMLElement
     const observer = new ResizeObserver(() =>
-      setCopies(Math.ceil(band.current!.offsetWidth / Math.max(1, group.offsetWidth)) + 1))
+      setCopies(Math.ceil((band.current?.offsetWidth ?? 0) / Math.max(1, group.offsetWidth)) + 1))
     observer.observe(band.current!)
     observer.observe(group)
     return () => observer.disconnect()
