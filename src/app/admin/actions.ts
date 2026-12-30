@@ -7,6 +7,7 @@ import { getMedia } from '@/lib/admin-media'
 import { requireAdmin } from '@/lib/auth'
 import { fetchSite } from '@/lib/content/query'
 import { isMessageStatus } from '@/lib/contact'
+import { contactEmail } from '@/lib/contact-email'
 import { IMAGE_BUCKET, SITE_FOLDER } from '@/lib/env'
 import { inspectImage } from '@/lib/images/inspect'
 import { IMAGE_TYPES, isImageMime, isProjectImagePath, isUuid, rejectReason } from '@/lib/images/rules'
@@ -332,12 +333,19 @@ export async function deleteMessage(id: string): Promise<ActionResult> {
 /** Manda un aviso de prueba al correo de contacto guardado. */
 export async function testNotification(): Promise<ActionResult> {
   const supabase = await requireAdmin()
-  const { email } = await fetchSite(supabase)
+  const { email, name, reasons } = await fetchSite(supabase)
   if (!email) return { ok: false, error: 'Guarda antes tu correo de contacto.' }
   const problem = await notify({
     to: email,
     subject: 'Prueba de avisos de NORA',
-    text: 'Los avisos funcionan. Recibirás un correo como este cada vez que alguien envíe el formulario.',
+    ...contactEmail({
+      reason: reasons[0],
+      topics: ['Tema de ejemplo'],
+      name: 'Persona de ejemplo',
+      mail: email,
+      phone: '',
+      message: 'Los avisos funcionan. Recibirás un correo como este cada vez que alguien envíe el formulario.',
+    }, name),
   })
   return problem ? { ok: false, error: problem } : { ok: true }
 }

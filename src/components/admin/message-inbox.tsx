@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from 'react'
 import { deleteMessage, setMessageStatus } from '@/app/admin/actions'
-import { MESSAGE_STATUS, type ContactMessage, type MessageStatus } from '@/lib/contact'
+import { MESSAGE_STATUS, callLink, replyLink, whatsappLink, type ContactMessage, type MessageStatus } from '@/lib/contact'
 import { Icon } from './icons'
 import { dangerButton } from './ui'
 
@@ -88,6 +88,7 @@ export function MessageInbox({ items }: { items: Item[] }) {
                   <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${DOT[item.status]}`} />{item.name}
                 </h2>
                 <a href={`mailto:${item.email}`} className="wrap-anywhere text-muted">{item.email}</a>
+                {item.phone && <a href={callLink(item.phone)} className="text-muted">{item.phone}</a>}
               </div>
               <time dateTime={item.created_at} title={item.date} className="text-[.9375rem] text-muted">{item.ago}</time>
             </div>
@@ -110,9 +111,17 @@ export function MessageInbox({ items }: { items: Item[] }) {
                   {STATUSES.map((status) => <option key={status} value={status}>{MESSAGE_STATUS[status].label}</option>)}
                 </select>
               </label>
-              <a className="button button-quiet" href={`mailto:${item.email}?subject=${encodeURIComponent(`Re: ${item.reason}`)}`}>
+              <a className="button button-quiet" href={replyLink(item.email, item.reason)}>
                 <Icon name="contacto" />Responder
               </a>
+              {item.phone && (
+                <>
+                  <a className="button button-quiet" href={whatsappLink(item.phone)} target="_blank" rel="noopener">
+                    <Icon name="whatsapp" />WhatsApp
+                  </a>
+                  <a className="button button-quiet" href={callLink(item.phone)}><Icon name="phone" />Llamar</a>
+                </>
+              )}
               <button
                 type="button"
                 className={`${dangerButton} ml-auto`}

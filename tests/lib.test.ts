@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { splitGlyphs } from '../src/lib/glyphs'
 import { characterArt, readFace, visibleBox } from '../src/lib/character'
 import { contactMessage, mailLink, personError, readAnswers } from '../src/lib/contact'
+import { contactEmail } from '../src/lib/contact-email'
 import { moveItem } from '../src/lib/move-item'
 import { saveErrorMessage } from '../src/lib/project-form'
 import { mosaic } from '../src/lib/shapes'
@@ -131,24 +132,36 @@ describe('frase animada', () => {
 })
 
 it('prepara el correo sin que los datos alteren el enlace', () => {
-  const answers = { reason: 'Otra cosa', topics: ['UX/UI'], name: 'Ana & cc=x', mail: 'ana@example.com', message: '' }
+  const answers = { reason: 'Otra cosa', topics: ['UX/UI'], name: 'Ana & cc=x', mail: 'ana@example.com', phone: '', message: '' }
   const link = new URL(mailLink({ email: 'yo@example.com', mailSubject: 'Hola' }, answers))
   expect(link.pathname).toBe('yo@example.com')
   expect([...link.searchParams.keys()]).toEqual(['subject', 'body'])
   expect(link.searchParams.get('body')).toContain('Ana & cc=x')
-  expect(personError({ name: '', mail: '' })?.field).toBe('name')
-  expect(personError({ name: 'Ana', mail: 'ana@' })?.field).toBe('mail')
+  expect(personError({ name: '', mail: '', phone: '' })?.field).toBe('name')
+  expect(personError({ name: 'Ana', mail: 'ana@', phone: '' })?.field).toBe('mail')
   expect(personError(answers)).toBeNull()
 })
 
 it('el servidor solo acepta respuestas completas y dentro de los límites', () => {
-  const good = { reason: 'Otra cosa', topics: ['UX/UI'], name: ' Ana\nBcc: x ', mail: ' ana@example.com ', message: ' Hola ' }
-  expect(readAnswers(good)).toEqual({ reason: 'Otra cosa', topics: ['UX/UI'], name: 'Ana Bcc: x', mail: 'ana@example.com', message: 'Hola' })
+  const good = { reason: 'Otra cosa', topics: ['UX/UI'], name: ' Ana\nBcc: x ', mail: ' ana@example.com ', phone: ' +57 300 123 4567 ', message: ' Hola ' }
+  expect(readAnswers(good)).toEqual({ reason: 'Otra cosa', topics: ['UX/UI'], name: 'Ana Bcc: x', mail: 'ana@example.com', phone: '+57 300 123 4567', message: 'Hola' })
   expect(contactMessage({ ...good, message: 'Hola' })).toContain('Hola')
   for (const wrong of [
     null, 'texto', {}, { ...good, name: ' ' }, { ...good, mail: 'ana' }, { ...good, topics: 'UX' }, { ...good, topics: [1] },
-    { ...good, reason: '' }, { ...good, message: 'a'.repeat(2001) }, { ...good, topics: Array(13).fill('x') },
+    { ...good, reason: '' }, { ...good, phone: '300 123 4567' }, { ...good, phone: '+57' }, { ...good, message: 'a'.repeat(2001) }, { ...good, topics: Array(13).fill('x') },
   ]) expect(readAnswers(wrong)).toBeNull()
+})
+
+it('el aviso escapa lo que escribe el visitante y solo ofrece llamar si hay teléfono', () => {
+  const answers = { reason: 'Otra <b>cosa</b>', topics: ['UX'], name: '<img src=x>', mail: '"a"\'@x.com', phone: '', message: 'Uno\n<script>dos</script>' }
+  const { html, text } = contactEmail(answers, 'Devius')
+  expect(html).not.toMatch(/<img|<script|<b>cosa/)
+  expect(html).toContain('Uno<br>&lt;script&gt;')
+  expect(html).not.toContain('wa.me')
+  expect(text).toContain('/admin/mensajes')
+  const { html: call } = contactEmail({ ...answers, phone: '+57 (300) 123-4567' }, 'Devius')
+  expect(call).toContain('https://wa.me/573001234567')
+  expect(call).toContain('tel:+573001234567')
 })
 
 it('la composición de una portada es siempre la misma', () => {

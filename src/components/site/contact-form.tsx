@@ -13,7 +13,7 @@ const STEPS = ['Motivo', 'Detalles', 'Tus datos', 'Enviar']
 const REASON_GLYPHS: GlyphName[] = ['trebol', 'molino', 'flor', 'rayos', 'estrella', 'puntos', 'estallido', 'atomo']
 
 type Texts = Pick<SiteContent,
-  | 'email' | 'availability' | 'reasonTitle' | 'reasons' | 'topicTitle' | 'topicOther' | 'personTitle' | 'messageLabel'
+  | 'email' | 'availability' | 'reasonTitle' | 'reasons' | 'topicTitle' | 'topicOther' | 'personTitle' | 'phoneLabel' | 'messageLabel'
   | 'reviewTitle' | 'sendLabel' | 'sendNotesTitle' | 'sendNotes' | 'sentTitle' | 'sentText' | 'mailSubject' | 'menuHome'>
 type Topic = { title: string; glyph: GlyphName }
 
@@ -45,9 +45,10 @@ export function ContactForm({ texts, topics }: { texts: Texts; topics: Topic[] }
   const [picked, setPicked] = useState<string[]>([])
   const [name, setName] = useState('')
   const [mail, setMail] = useState('')
+  const [phone, setPhone] = useState('')
   const [message, setMessage] = useState('')
   const [trap, setTrap] = useState('')
-  const [error, setError] = useState<{ field: 'topics' | 'name' | 'mail' | 'send'; text: string } | null>(null)
+  const [error, setError] = useState<{ field: 'topics' | 'name' | 'mail' | 'phone' | 'send'; text: string } | null>(null)
   const [sent, setSent] = useState(false)
   const [sending, startSending] = useTransition()
   const form = useRef<HTMLFormElement>(null)
@@ -66,7 +67,7 @@ export function ContactForm({ texts, topics }: { texts: Texts; topics: Topic[] }
     setStep(next)
   }
 
-  const answers = { reason, topics: picked, name, mail, message }
+  const answers = { reason, topics: picked, name, mail, phone, message }
   const options: Topic[] = [...topics, { title: texts.topicOther, glyph: 'asterisco' }]
   const title = sent ? texts.sentTitle : [texts.reasonTitle, texts.topicTitle, texts.personTitle, texts.reviewTitle][step]
 
@@ -110,7 +111,7 @@ export function ContactForm({ texts, topics }: { texts: Texts; topics: Topic[] }
   const review = [
     { label: 'Motivo', value: reason, step: 0 },
     { label: 'Detalles', value: picked.join(', '), step: 1 },
-    { label: 'De', value: `${name.trim()} · ${mail.trim()}`, step: 2 },
+    { label: 'De', value: [name, mail, phone].map((item) => item.trim()).filter(Boolean).join(' · '), step: 2 },
     ...(message.trim() ? [{ label: 'Mensaje', value: message.trim(), step: 2 }] : []),
   ]
 
@@ -223,14 +224,32 @@ export function ContactForm({ texts, topics }: { texts: Texts; topics: Topic[] }
                   }}
                 />
               </label>
-              <label className="text-muted md:col-span-2">
+              <label className="text-muted">
+                {texts.phoneLabel}
+                <input
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  placeholder="+57 300 123 4567"
+                  value={phone}
+                  maxLength={CONTACT_LIMITS.phone}
+                  aria-invalid={error?.field === 'phone'}
+                  aria-describedby="aviso"
+                  className={`${input} text-[clamp(1.3rem,2.6vw,2.25rem)]`}
+                  onChange={(event) => {
+                    setPhone(event.target.value)
+                    setError(null)
+                  }}
+                />
+              </label>
+              <label className="text-muted">
                 {texts.messageLabel}
                 <textarea
                   name="message"
-                  rows={2}
+                  rows={1}
                   value={message}
                   maxLength={CONTACT_LIMITS.message}
-                  className={`${input} field-sizing-content max-h-[40svh] resize-none text-[clamp(1.2rem,1.9vw,1.6rem)]`}
+                  className={`${input} field-sizing-content min-h-[calc(clamp(1.3rem,2.6vw,2.25rem)*1.55+26px)] max-h-[40svh] resize-none text-[clamp(1.2rem,1.9vw,1.6rem)]`}
                   onChange={(event) => setMessage(event.target.value)}
                 />
               </label>

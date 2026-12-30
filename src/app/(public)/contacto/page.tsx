@@ -15,7 +15,7 @@ export default async function ContactPage() {
   const { site } = await getContent()
   if (!hasContact(site)) notFound()
   const {
-    email, availability, reasonTitle, reasons, topicTitle, topicOther, personTitle, messageLabel, reviewTitle,
+    email, availability, reasonTitle, reasons, topicTitle, topicOther, personTitle, phoneLabel, messageLabel, reviewTitle,
     sendLabel, sendNotesTitle, sendNotes, sentTitle, sentText, mailSubject, menuHome,
   } = site
 
@@ -24,7 +24,7 @@ export default async function ContactPage() {
       <div>
         <ContactForm
           texts={{
-            email, availability, reasonTitle, reasons, topicTitle, topicOther, personTitle, messageLabel, reviewTitle,
+            email, availability, reasonTitle, reasons, topicTitle, topicOther, personTitle, phoneLabel, messageLabel, reviewTitle,
             sendLabel, sendNotesTitle, sendNotes, sentTitle, sentText, mailSubject, menuHome,
           }}
           topics={site.disciplines.map(({ title, glyph }) => ({ title, glyph }))}

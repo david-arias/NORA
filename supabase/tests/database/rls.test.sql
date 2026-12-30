@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(89);
+select plan(92);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'admin@example.test'),
@@ -164,6 +164,8 @@ select throws_ok($$insert into contact_messages (reason, name, email) values ('x
 select throws_ok($$select send_contact_message('Una oferta', '{}', 'Ana', 'sin-arroba', '')$$, '23514', null, 'el correo debe ser válido');
 select throws_ok($$select send_contact_message('Una oferta', '{}', E'Ana\nBcc: x', 'ana@example.test', '')$$, '23514', null, 'el nombre no admite saltos de línea');
 select throws_ok($$select send_contact_message('Una oferta', '{}', 'Ana', 'ana@example.test', repeat('a', 2001))$$, '23514', null, 'el mensaje tiene un máximo');
+select lives_ok($$select send_contact_message('Llamada', '{}', 'Luz', 'luz@example.test', '', ' +57 (300) 123-4567 ')$$, 'admite un teléfono con código de país');
+select throws_ok($$select send_contact_message('Llamada', '{}', 'Luz', 'luz@example.test', '', '300 123 4567')$$, '23514', null, 'el teléfono necesita el código del país');
 select lives_ok($$select send_contact_message('Otra cosa', null, 'Ana', 'ANA@example.test', null) from generate_series(1, 2)$$, 'admite tres por hora');
 select throws_ok($$select send_contact_message('Otra cosa', null, 'Ana', 'ana@example.test', null)$$, 'P0429', null, 'frena el cuarto del mismo correo');
 
@@ -175,13 +177,14 @@ set local request.jwt.claims = '{"role":"authenticated","aal":"aal1","sub":"0000
 select is((select count(*)::int from contact_messages), 0, 'admin sin MFA no lee mensajes');
 delete from contact_messages;
 set local request.jwt.claims = '{"role":"authenticated","aal":"aal2","sub":"00000000-0000-0000-0000-00000000000a"}';
-select is((select count(*)::int from contact_messages), 3, 'admin lee los mensajes y nadie más los borró');
+select is((select count(*)::int from contact_messages), 4, 'admin lee los mensajes y nadie más los borró');
 select is((select name || '/' || status from contact_messages where message = 'Hola'), 'Ana/new', 'entra limpio y como nuevo');
+select is((select phone from contact_messages where name = 'Luz'), '+57 (300) 123-4567', 'el teléfono se guarda sin espacios sobrantes');
 select lives_ok($$update contact_messages set status = 'pending' where message = 'Hola'$$, 'admin cambia el estado');
 select throws_ok($$update contact_messages set status = 'otro'$$, '23514', null, 'solo existen los estados previstos');
 select throws_ok($$update contact_messages set message = 'x'$$, '42501', null, 'nadie reescribe un mensaje');
 delete from contact_messages where message = 'Hola';
-select is((select count(*)::int from contact_messages), 2, 'admin borra un mensaje');
+select is((select count(*)::int from contact_messages), 3, 'admin borra un mensaje');
 
 select * from finish();
 rollback;

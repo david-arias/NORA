@@ -84,6 +84,7 @@ Respuestas del formulario de contacto. Son datos personales: solo los ve el pane
 | --- | --- | --- |
 | `reason`, `topics` | Motivo y temas elegidos | Hasta 60 caracteres el motivo y 12 temas |
 | `name`, `email`, `message` | Quién escribe y qué cuenta | 100, 200 y 2.000 caracteres. El mensaje es opcional |
+| `phone` | Teléfono o WhatsApp | Opcional. Con el código del país (`+57…`), de 7 a 15 cifras |
 | `status` | `new`, `pending`, `contacted` o `archived` | Es lo único que se puede cambiar |
 
 Un visitante solo puede llamar a `send_contact_message`: no lee la tabla ni escribe en ella directamente. La función admite 3 mensajes por hora y correo, y 80 al día en total. Los límites de tamaño se repiten en `src/lib/contact.ts`: si cambian, cambiar ambos.
@@ -127,6 +128,6 @@ La base de datos rechaza la publicación si falta el permiso, falta un campo obl
 
 ## Pruebas y reversión
 
-Las [89 pruebas de permisos y reglas](../supabase/tests/database/rls.test.sql) se ejecutan en un Supabase completo en cada cambio desde GitHub Actions.
+Las [92 pruebas de permisos y reglas](../supabase/tests/database/rls.test.sql) se ejecutan en un Supabase completo en cada cambio desde GitHub Actions.
 
 La [reversión](../supabase/rollback/20261228000000_esquema_inicial.down.sql) borra todos los proyectos. La del [contenido del sitio](../supabase/rollback/20261228040843_contenido_del_sitio.down.sql) borra los textos generales y conserva los proyectos. La de los [mensajes](../supabase/rollback/20261230041423_mensajes_de_contacto.down.sql) borra todas las respuestas recibidas. Todas requieren un respaldo previo y la aprobación de Devius.

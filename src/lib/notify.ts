@@ -6,14 +6,14 @@ export const canNotify = () => Boolean(process.env.RESEND_API_KEY)
  * Aviso por correo con Resend. Sin dominio propio, Resend solo entrega al correo con el que se creó
  * la cuenta. Devuelve el motivo si no sale; nunca lanza: el mensaje ya está guardado en el panel.
  */
-export async function notify({ to, subject, text, replyTo }: { to: string; subject: string; text: string; replyTo?: string }): Promise<string | null> {
+export async function notify({ to, subject, text, html, replyTo }: { to: string; subject: string; text: string; html: string; replyTo?: string }): Promise<string | null> {
   const key = process.env.RESEND_API_KEY
   if (!key) return 'Falta la clave RESEND_API_KEY en Vercel.'
   try {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: 'NORA <onboarding@resend.dev>', to: [to], subject, text, reply_to: replyTo }),
+      body: JSON.stringify({ from: 'NORA <onboarding@resend.dev>', to: [to], subject, text, html, reply_to: replyTo }),
       signal: AbortSignal.timeout(8000),
     })
     if (response.ok) return null

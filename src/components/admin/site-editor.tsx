@@ -505,6 +505,7 @@ export function SiteEditor({
             {field('topicTitle')}
             {field('topicOther')}
             {field('personTitle')}
+            {field('phoneLabel')}
             {field('messageLabel')}
           </Card>
           <Card title="Revisión y envío">

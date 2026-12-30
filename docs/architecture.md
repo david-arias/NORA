@@ -24,7 +24,7 @@ La aplicación está construida y probada en local. Falta crear los proyectos de
 
 Todas las páginas públicas, salvo `/contacto`, terminan con la sección «¿Hablamos?» (`src/components/site/talk.tsx`), que hace de pie. La página pública `/contacto` existe solo si hay un correo guardado, y «sobre mí» es una sección de la portada que aparece cuando tiene título, texto o foto; le siguen las cifras, los equipos, las tarjetas de disciplinas y la cinta de tecnologías, cada parte solo si tiene contenido.
 
-El formulario de `/contacto` envía a una acción del servidor (`src/app/(public)/contacto/actions.ts`), que guarda la respuesta en Supabase y, si existe `RESEND_API_KEY`, avisa por correo después de contestar al visitante (`src/lib/notify.ts`). Si el envío falla, se ofrece escribir desde el correo propio.
+El formulario de `/contacto` envía a una acción del servidor (`src/app/(public)/contacto/actions.ts`), que guarda la respuesta en Supabase y, si existe `RESEND_API_KEY`, avisa por correo después de contestar al visitante (`src/lib/notify.ts`). El diseño de ese correo está en `src/lib/contact-email.ts`, con los colores de `globals.css` escritos a mano: si cambia la paleta, cambiar ambos. Si el envío falla, se ofrece escribir desde el correo propio.
 
 ## Carpetas
 

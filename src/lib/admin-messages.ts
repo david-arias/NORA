@@ -9,7 +9,7 @@ export async function getMessages(): Promise<ContactMessage[]> {
   const supabase = await requireAdmin()
   const { data, error } = await supabase
     .from('contact_messages')
-    .select('id, reason, topics, name, email, message, status, created_at')
+    .select('id, reason, topics, name, email, phone, message, status, created_at')
     .order('created_at', { ascending: false })
     .limit(500)
   if (error) throw new Error('No se pudieron leer los mensajes', { cause: error })

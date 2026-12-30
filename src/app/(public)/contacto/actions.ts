@@ -1,9 +1,10 @@
 'use server'
 
 import { after } from 'next/server'
-import { contactMessage, readAnswers } from '@/lib/contact'
+import { readAnswers } from '@/lib/contact'
+import { contactEmail } from '@/lib/contact-email'
 import { getContent } from '@/lib/content'
-import { siteUrl, supabaseEnv } from '@/lib/env'
+import { supabaseEnv } from '@/lib/env'
 import { canNotify, notify } from '@/lib/notify'
 import { createPublicClient } from '@/lib/supabase/public'
 
@@ -23,6 +24,7 @@ export async function sendMessage(input: unknown, trap: unknown): Promise<SendRe
     p_name: answers.name,
     p_email: answers.mail,
     p_message: answers.message,
+    p_phone: answers.phone,
   })
   if (error) {
     if (error.code === 'P0429') return { ok: false, error: 'Ya recibí varios mensajes seguidos. Prueba de nuevo más tarde.' }
@@ -38,7 +40,7 @@ export async function sendMessage(input: unknown, trap: unknown): Promise<SendRe
       const problem = await notify({
         to: site.email,
         subject: `${site.mailSubject}: ${answers.name}`,
-        text: `${contactMessage(answers)}\n\nVer en el panel: ${new URL('/admin/mensajes', siteUrl())}`,
+        ...contactEmail(answers, site.name),
         replyTo: answers.mail,
       })
       if (problem) console.error('No salió el aviso de contacto:', problem)
